@@ -395,7 +395,7 @@ function seg(v){
 
 /* ---------- sound and voice ---------- */
 let ac=null;
-function actx(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function actx(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){ac=null}return ac}
 function tone(f,t0,dur,type='square',vol=.1){const c=actx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
 const beep=()=>tone(2350,0,.12);
 const click=()=>tone(1300,0,.04,'square',.05);
@@ -403,10 +403,11 @@ const coin=()=>{tone(2600,0,.09,'triangle',.18);tone(3300,.05,.12,'triangle',.12
 const ching=()=>{tone(1568,0,.55,'triangle',.25);tone(2093,.13,.8,'triangle',.25)};
 const err=()=>{tone(330,0,.14);tone(250,.15,.2)};
 let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function pickV(){try{const vs=speechSynthesis.getVoices();zhV=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
 try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
-function say(t){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=.95;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
-function prime(){actx();if(primed)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!voiceOn)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=.95;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function prime(){actx();if(primed)return;const ua=navigator.userActivation;if(ua&&!ua.isActive)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speakItem(it){
   if(it.code&&it.code[0]==='K')return `${it.p}元`;
   if(it.reg||it.demo)return `這是${it.n}，${it.p}元`;
@@ -584,7 +585,8 @@ document.addEventListener('keydown',e=>{
 function focusChip(){const on=document.hasFocus();$('#chip').classList.toggle('on',on);$('#chipT').textContent=on?'掃描槍已就緒':'點一下畫面，掃描槍才收得到'}
 addEventListener('focus',focusChip);addEventListener('blur',focusChip);
 $('#chip').addEventListener('click',()=>{try{window.focus()}catch(e){}focusChip();prime()});
-document.addEventListener('pointerdown',()=>{prime();setTimeout(focusChip,0)},{passive:true});
+document.addEventListener('pointerdown',()=>{setTimeout(focusChip,0)},{passive:true});
+for(const ev of ['touchend','click'])document.addEventListener(ev,prime,{capture:true,passive:true});
 
 /* ---------- barcode reading (camera and photos) ---------- */
 let zx=null;
