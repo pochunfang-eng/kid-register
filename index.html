@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小小收銀機</title>
+<meta name="theme-color" content="#8fd3ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="收銀機">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a toy for a small child: bright and cheerful; the parents' notes stay calm
+   IDEA a real supermarket checkout: green LCD price window, chunky keys, receipt tape, cash drawer, a live scanner window
+   PICTURE the register itself, drawn large: product photo and 7-segment price, keypad, drawer that springs open
+   COLOUR sky-blue ground, tomato-red register (blue in product-entry mode), white receipt paper, sunflower key
+   TYPE Huninn (rounded Taiwanese face) for everything, Noto Sans TC on the receipt; system fonts offline
+   LAYOUT laptop and iPad: register 3/5 left, receipt 2/5 right, shelf below; phone: register, receipt, shelf stacked */
+:root{color-scheme:light dark;--bg:light-dark(#8fd3ff,#0f2238);--ink:light-dark(#13202c,#eef5fb);--soft:light-dark(#2b4a62,#a9c3d8);--card:light-dark(#ffffff,#18324e);--line:light-dark(#cfe4f3,#2a4866);--reg:#e8433b;--reg2:#b42b25;--regl:#ff7b6c;--dr1:#cf3a33;--dr2:#9c241f;--key:#fff8ec;--keyink:#1f1a14;--keysh:#c9b99c;--sun:#ffc928;--sun2:#d99a00;--lcd:#0d2818;--seg:#8dff6a;--paper:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Huninn','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+button,input,label{font:inherit;color:inherit}
+button,label[for]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.wrap{max-width:1240px;margin:0 auto;padding:max(clamp(16px,3vw,36px),calc(env(safe-area-inset-top) + 10px)) max(16px,4vw,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,4vw,env(safe-area-inset-left))}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 auto 0 0;font-weight:400}
+h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:#e0a33a;flex:none}
+.chip.on .dot{background:#22c063;box-shadow:0 0 0 4px #22c06333}
+.modes{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--card);border:2px solid var(--line)}
+.modes button{min-height:40px;padding:4px 16px;border:0;border-radius:999px;background:none;font-size:16px}
+.modes button.on{background:var(--ink);color:var(--card)}
+.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(16px,2.5vw,28px)}
+.reg{background:linear-gradient(165deg,var(--regl),var(--reg) 30%,var(--reg2));border-radius:30px 30px 16px 16px;padding:clamp(14px,2.4vw,24px) clamp(14px,2.4vw,24px) 0;box-shadow:inset 0 3px 0 #ffffff66,inset 0 -6px 0 #0002,0 12px 0 -4px #0003;display:flex;flex-direction:column;gap:16px}
+.reg.rm{--regl:#74b6ff;--reg:#2f7de1;--reg2:#1d5bb0;--dr1:#2a6fcc;--dr2:#1a4f96}
+.disp{background:var(--lcd);border-radius:16px;padding:12px 18px 10px;box-shadow:inset 0 0 0 4px #000a,inset 0 8px 18px #000c;color:var(--seg)}
+.disp.flash{animation:fl .35s}
+@keyframes fl{from{background:#1f5a2f}}
+.dname{font-size:clamp(19px,2.6vw,24px);min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dname small{font-size:14px;margin-left:10px;padding:1px 8px;border:1px solid #8dff6a88;border-radius:6px;vertical-align:3px}
+.drow{display:flex;align-items:flex-end;gap:12px}
+.dph{width:clamp(64px,11vw,100px);aspect-ratio:1;border-radius:12px;background:#fff;color:#333;flex:none;overflow:hidden;display:grid;place-items:center;align-self:center;box-shadow:0 0 0 3px #8dff6a55}
+.dph img{width:100%;height:100%;object-fit:contain}
+.dph svg{width:72%;height:72%}
+.dph b{font-size:34px;font-weight:400}
+.cur{font-size:20px;padding-bottom:8px;opacity:.85;white-space:nowrap}
+#seg{flex:1;height:clamp(70px,11vw,104px)}
+#seg .off{fill:var(--seg);opacity:.09}
+#seg .on{fill:var(--seg);filter:drop-shadow(0 0 3px #8dff6a99)}
+.dsub{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#c3f7b1}
+.deck{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.k{min-height:56px;border:0;border-radius:14px;background:var(--key);color:var(--keyink);font-size:26px;box-shadow:0 5px 0 var(--keysh);transition:transform .06s,box-shadow .06s}
+.k:active{transform:translateY(4px);box-shadow:0 1px 0 var(--keysh)}
+.k.fn{font-size:18px;background:#ffe3ad}
+.side{display:flex;flex-direction:column;gap:12px}
+.big{flex:1;min-height:64px;border:0;border-radius:16px;font-size:clamp(21px,2.6vw,28px);display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;white-space:nowrap;padding:0 10px;transition:transform .06s,box-shadow .06s}
+.big:active{transform:translateY(4px)}
+.cam{background:var(--key);color:var(--keyink);box-shadow:0 6px 0 var(--keysh)}
+.cam svg{width:28px;height:28px;flex:none}
+.pay{background:var(--sun);color:#3a2600;box-shadow:0 6px 0 var(--sun2);flex:1.4}
+.drawer{display:grid;grid-template-rows:0fr 44px;border:0;padding:0;margin:0 -10px;border-radius:12px 12px 16px 16px;background:linear-gradient(var(--dr1),var(--dr2));box-shadow:inset 0 3px 0 #ffffff40,0 8px 0 #0003;transition:grid-template-rows .35s cubic-bezier(.3,1.5,.5,1),transform .35s}
+.drawer.open{grid-template-rows:1fr 44px;transform:translateY(10px)}
+.slots{min-height:0;overflow:hidden}
+.sl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px 4px}
+.sl i{height:42px;border-radius:5px;background:var(--m);box-shadow:inset 0 -6px 0 #0002}
+.sl i.co{background:radial-gradient(circle at 30% 35%,#fff9 0 3px,transparent 4px),radial-gradient(circle,var(--m) 0 9px,transparent 10px) 0 0/22px 22px,#5a1612}
+.front{display:flex;align-items:center;justify-content:center}
+.front::after{content:"";width:84px;height:12px;border-radius:6px;background:#0004;box-shadow:inset 0 2px 0 #0003}
+.rcpt{display:flex;flex-direction:column;gap:12px}
+.paper{flex:1;position:relative;background:var(--paper);color:#222;border-radius:6px 6px 0 0;padding:18px 18px 16px;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:16px;display:flex;flex-direction:column;min-height:340px;margin-bottom:10px;box-shadow:0 8px 16px -10px #0005}
+.paper::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:conic-gradient(from 135deg at top,var(--paper) 90deg,#0000 0) 0 0/16px 100% repeat-x}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:#555;border-bottom:2px dashed #ccc;padding-bottom:10px}
+.rh b{font-size:20px;color:#222;width:100%;font-family:'Huninn',sans-serif;font-weight:400}
+.lines{list-style:none;margin:0;padding:6px 0;flex:1 1 0;min-height:120px;overflow-y:auto}
+.ln{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dotted #ddd}
+.ln.new{animation:nw .9s}
+@keyframes nw{from{background:#fff1b8}}
+.th{width:40px;height:40px;border-radius:8px;background:#f2f2f2;overflow:hidden;display:grid;place-items:center;color:#666;flex:none}
+.th img{width:100%;height:100%;object-fit:contain;background:#fff}
+.th svg{width:32px;height:32px}
+.th b{font-size:18px;font-weight:500}
+.nm{border:0;background:none;padding:4px 0;text-align:left;font-weight:700;line-height:1.25;min-height:40px}
+.nm small{display:block;font-weight:500;font-size:13px;color:#777;overflow-wrap:anywhere}
+.nm small i{font-style:normal;white-space:nowrap}
+.q{color:#666;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p{font-weight:700;white-space:nowrap;text-align:right;min-width:3ch;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:4px}
+.ctl button{width:36px;height:36px;border-radius:10px;border:1.5px solid #ccc;background:#f6f6f6;color:#333;font-size:18px;line-height:1}
+.empty{color:#888;padding:28px 0;text-align:center}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:2px dashed #ccc;padding-top:10px}
+.tot .tt{font-size:22px;white-space:nowrap}
+.tot .tt b{font-size:30px}
+.payln{font-size:14px;color:#555;min-height:1.4em;text-align:right}
+.stamp{position:absolute;right:18px;top:64px;transform:rotate(-12deg);border:4px solid #d6342c;color:#d6342c;font-size:28px;padding:2px 14px;border-radius:10px;font-family:'Huninn',sans-serif;opacity:.85;pointer-events:none}
+.rbtns{display:flex;flex-wrap:wrap;gap:10px}
+.rbtns button,.row button,.row .btn{flex:1 1 auto;min-height:48px;border-radius:14px;padding:6px 14px;font-size:17px}
+.sec{border:2px solid var(--line);background:var(--card)}
+.pri{border:0;background:var(--sun);color:#3a2600;box-shadow:0 4px 0 var(--sun2)}
+.pri:disabled{opacity:.45;box-shadow:none}
+.shelf,.parents{margin-top:40px}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:6px}
+.sh p{margin:0;color:var(--soft);font-size:16px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.tools .pri,.tb{min-height:48px;border-radius:14px;padding:6px 18px;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+#q{flex:1 1 200px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-size:17px}
+.store{margin:0 0 12px;font-size:14px;color:var(--soft)}
+.sub{font-size:19px;font-weight:400;margin:18px 0 10px}
+.sub span{font-size:15px;color:var(--soft);margin-left:6px}
+.none{color:var(--soft);margin:6px 0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:4px 10px;padding:12px;border-radius:18px;border:2px solid var(--line);background:var(--card);text-align:left;transition:transform .1s}
+.card:active{transform:scale(.97)}
+.ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--c,#8aa) 22%,transparent)}
+.ic.ph{border-radius:12px;background:#fff}
+.ic img{width:100%;height:100%;object-fit:contain}
+.ic svg{width:42px;height:42px}
+.ic b{font-size:24px;font-weight:400}
+.cn{font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.cn small{display:block;font-size:15px;color:var(--soft)}
+.bc{grid-column:1/-1;background:#fff;border-radius:8px;padding:6px 8px 2px;margin-top:6px;color:#111;text-align:center}
+.bc svg{display:block;width:100%;max-width:220px;margin:0 auto}
+.ctext{display:block;font:14px/2.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.parents h2{margin-bottom:14px}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pg article{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px}
+.pg h3{font-size:19px;margin:0 0 6px;font-weight:400}
+.pg p,.pg ul,.pg ol{margin:0 0 8px;font-size:16px;font-family:'Noto Sans TC','PingFang TC',sans-serif;font-weight:500}
+.pg ul,.pg ol{padding-left:1.3em}
+.ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));z-index:9}
+.sheet{width:min(520px,100%);max-height:calc(100% - 8px);overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.sheet.wide{width:min(600px,100%)}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;font-size:24px;line-height:1}
+.ptot{font-size:20px}
+.ptot b{font-size:40px;font-weight:400;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{min-height:48px;border-radius:14px;border:2px solid var(--line);background:none;font-size:19px}
+.tab.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.money{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mo{min-height:56px;border:0;color:#222;font-size:20px;box-shadow:inset 0 -5px 0 #0002;background:var(--m)}
+.mo.bill{border-radius:8px;color:#fff;text-shadow:0 1px 2px #0006}
+.mo.coin{border-radius:50%;aspect-ratio:1;width:min(68px,100%);justify-self:center;min-height:0;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--m);box-shadow:inset 0 0 0 4px #0001,inset 0 -4px 0 #0002}
+.mo:active{transform:scale(.94)}
+.pstat{display:flex;justify-content:space-between;gap:10px;font-size:20px;flex-wrap:wrap}
+.pstat b{font-size:26px;font-weight:400}
+#pChange.ok{color:#139a4c}
+.row{display:flex;gap:10px}
+.term{display:grid;place-items:center;gap:12px;padding:18px;border-radius:18px;background:#24272d;color:#eaf6ee}
+.tscreen{background:#0d2818;color:var(--seg);padding:8px 18px;border-radius:8px;font-size:20px;min-width:12em;text-align:center}
+.ccard{width:170px;height:106px;border-radius:12px;background:linear-gradient(135deg,#3d6fe0,#7a4be0);position:relative;transition:transform .5s cubic-bezier(.3,1.4,.5,1);box-shadow:0 6px 12px #0006}
+.ccard::before{content:"";position:absolute;left:18px;top:34px;width:32px;height:24px;border-radius:5px;background:linear-gradient(135deg,#f6d77a,#c9a23d)}
+.ccard.tap{transform:translateY(-14px) rotate(-6deg)}
+.pdg{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:start}
+.phbox{aspect-ratio:1;border-radius:16px;background:#fff;border:2px dashed #b9cfe0;display:grid;place-items:center;overflow:hidden;color:#888;font-size:15px}
+.phbox img{width:100%;height:100%;object-fit:contain}
+.phbtns{display:flex;flex-direction:column;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;padding:4px 12px;font-size:17px}
+.fields{display:flex;flex-direction:column;gap:6px}
+.fl{font-size:15px;color:var(--soft);margin-top:6px}
+.sheet input:not(.vh){min-height:48px;border-radius:12px;border:2px solid var(--line);background:none;padding:6px 12px;font-size:18px}
+.sheet input[readonly]{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+.err{margin:0;color:#e0453c;font-size:15px;min-height:1.3em}
+.camov{position:fixed;inset:0;background:#000;z-index:10;color:#fff;overflow:hidden}
+.camov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.win{position:absolute;left:8%;right:8%;top:30%;height:24%;border-radius:20px;border:3px solid #fff;box-shadow:0 0 0 100vmax #0009;transition:border-color .2s}
+.win.hit{border-color:var(--seg)}
+.win i{position:absolute;left:5%;right:5%;top:50%;height:3px;border-radius:2px;background:#ff3b30;box-shadow:0 0 10px #ff3b30;animation:sweep 1.4s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-38%)}to{transform:translateY(38%)}}
+.camtop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);padding:0 20px;text-align:center;font-size:20px;line-height:1.35;text-shadow:0 1px 4px #000}
+.cambot{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.camlast{display:flex;align-items:center;gap:12px;background:#fffffff0;color:#222;border-radius:18px;padding:10px 14px}
+.camlast .th{width:56px;height:56px}
+.camlast b{display:block;font-size:22px;font-weight:400;line-height:1.2}
+.camlast small{font-size:15px;color:#555}
+.cambot .sec{background:#ffffffe6;color:#222;border-color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;max-width:calc(100% - 32px);text-align:center}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.main{grid-template-columns:minmax(0,1fr)}.paper{min-height:260px}.lines{flex:none;overflow:visible}}
+@media(max-width:520px){.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
+@media(max-width:420px){.deck{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}.big{min-height:58px;font-size:20px}.pay{flex:1}.cam svg{width:24px;height:24px}.k{min-height:52px}.money{gap:8px}.mo{font-size:17px}.card{grid-template-columns:44px minmax(0,1fr);padding:10px}.ic{width:44px;height:44px}.ic svg{width:32px;height:32px}.cn{font-size:17px}.ln{grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:6px}.th{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>小小收銀機</h1>
+  <div class="modes" role="group" aria-label="模式"><button id="mSell" class="on" type="button" aria-pressed="true">收銀</button><button id="mReg" type="button" aria-pressed="false">登錄商品</button></div>
+  <button class="chip" id="chip" type="button"><span class="dot"></span><span id="chipT">點一下畫面，掃描槍才收得到</span></button>
+  <button class="chip" id="voice" type="button" aria-pressed="true">語音：開</button>
+</header>
+
+<main class="main">
+  <section class="reg" id="reg" aria-label="收銀機">
+    <div class="disp" id="disp">
+      <div class="dname" id="dname" aria-live="polite">歡迎光臨，請掃描商品</div>
+      <div class="drow"><span class="dph" id="dph" hidden></span><span class="cur" id="cur">NT$</span><svg id="seg" viewBox="0 0 280 76" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"></svg></div>
+      <div class="dsub"><span>共 <b id="dCnt">0</b> 件</span><span>合計 <b id="dTot">0</b> 元</span></div>
+    </div>
+    <div class="deck">
+      <div class="pad" id="pad"></div>
+      <div class="side">
+        <button class="big cam" id="camBtn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="4" fill="#3b3f46"/><path d="M11 9l2-4h6l2 4z" fill="#3b3f46"/><circle cx="16" cy="18" r="6" fill="#9fd3ff" stroke="#fff" stroke-width="2"/></svg>相機掃描</button>
+        <input class="vh" type="file" id="photo" accept="image/*" capture="environment">
+        <button class="big pay" id="checkout" type="button">結帳</button>
+      </div>
+    </div>
+    <button class="drawer" id="drawer" type="button" aria-label="錢櫃，按一下開關"><span class="slots"><span class="sl"><i style="--m:#4a7cc2"></i><i style="--m:#b5653f"></i><i style="--m:#d24b43"></i><i class="co" style="--m:#e1b23a"></i><i class="co" style="--m:#c7ccd2"></i></span></span><span class="front"></span></button>
+  </section>
+
+  <aside class="rcpt">
+    <div class="paper">
+      <div class="rh"><b>小小超市</b><span id="rDate"></span><span>收據 No.<span id="rNo">0001</span></span></div>
+      <ol class="lines" id="lines"></ol>
+      <div class="tot"><span>共 <b id="rCnt">0</b> 件</span><span class="tt">合計 NT$ <b id="rTot">0</b></span></div>
+      <div class="payln" id="payln"></div>
+      <div class="stamp" id="stamp" hidden>已付款</div>
+    </div>
+    <div class="rbtns"><button class="sec" id="undo" type="button">取消上一件</button><button class="sec" id="clear" type="button">清空</button><button class="pri" id="next" type="button" hidden>下一位客人</button></div>
+  </aside>
+</main>
+
+<section class="shelf" id="shelf">
+  <div class="sh"><h2>貨架</h2><p id="shHint">沒有掃描槍也能玩：點一下商品就會「嗶」一聲加進收據。</p></div>
+  <div class="tools" id="tools" hidden>
+    <button class="pri" id="addP" type="button">＋ 新增商品</button>
+    <button class="sec tb" id="expP" type="button">備份商品</button>
+    <label class="sec tb" for="impF">匯入商品</label><input class="vh" type="file" id="impF" accept="application/json,.json">
+    <input id="q" type="search" placeholder="找商品名稱或條碼" autocomplete="off" aria-label="找商品">
+  </div>
+  <p class="store" id="store"></p>
+  <div id="shelfBody"></div>
+</section>
+
+<section class="parents">
+  <h2>給爸爸媽媽</h2>
+  <div class="pg">
+    <article>
+      <h3>登錄家裡的商品</h3>
+      <ol>
+        <li>按上方「登錄商品」，收銀機會變藍色。</li>
+        <li>用相機或掃描槍掃商品條碼，或按「新增商品」自己輸入號碼。</li>
+        <li>按「拍照」拍商品，打上名字和價錢，按「儲存」。</li>
+        <li>切回「收銀」，之後一掃就會出現照片、名字和價錢，還會唸出來。</li>
+      </ol>
+      <p>在「登錄商品」裡點貨架上的商品，可以修改或刪除。</p>
+    </article>
+    <article>
+      <h3>相機和掃描槍</h3>
+      <ul>
+        <li>按「相機掃描」，把條碼放進框框裡就會「嗶」。同一個商品要再掃一次，先移開再對準。第一次會問能不能用相機，請按「允許」。</li>
+        <li>藍牙掃描槍選「HID／鍵盤模式」的款式，在 iPhone 的「設定 › 藍牙」配對後就能直接掃。</li>
+        <li>連著掃描槍時 iPhone 的螢幕鍵盤可能不會出現：多數掃描槍連按兩下按鈕可以叫出鍵盤，或先關掉掃描槍再打字。</li>
+      </ul>
+    </article>
+    <article>
+      <h3>備份和換裝置</h3>
+      <ul>
+        <li>商品和照片存在這台裝置的這個 App 裡，不用網路也能玩。</li>
+        <li>從主畫面打開的 App 和 Safari 裡的網頁是分開存的，請在主畫面的 App 裡登錄商品。</li>
+        <li>在「登錄商品」按「備份商品」，可以用 AirDrop 傳到 iPad 或存到「檔案」；另一台按「匯入商品」選那個檔案就好。換手機前記得先備份。</li>
+      </ul>
+    </article>
+    <article>
+      <h3>聲音和小提醒</h3>
+      <ul>
+        <li>掃到會唸出「這是乖乖，25 元」。沒有聲音：檢查 iPhone 側邊的靜音開關和音量，以及上方的「語音」是不是開著。</li>
+        <li>讓孩子不會跳出去：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕。</li>
+        <li>沒登錄的條碼會依號碼給固定價格。條碼開頭看登記地：471 台灣、45／49 日本、690–699 中國、978 書。</li>
+      </ul>
+    </article>
+  </div>
+</section>
+</div>
+
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
+  <div class="sheet">
+    <div class="ph"><h2 id="pT">結帳</h2><button class="x" id="pX" type="button" aria-label="關閉">×</button></div>
+    <div class="ptot">應付 <b>NT$ <span id="pTot">0</span></b></div>
+    <div class="tabs"><button class="tab on" id="mCash" type="button">現金</button><button class="tab" id="mCard" type="button">刷卡</button></div>
+    <div id="cashBox" style="display:flex;flex-direction:column;gap:14px">
+      <div class="money" id="money"></div>
+      <div class="pstat"><span>收 <b id="pGiven">0</b> 元</span><span id="pChange">還差 0 元</span></div>
+      <div class="row"><button class="sec" id="pReset" type="button">重來</button><button class="sec" id="pExact" type="button">剛好</button><button class="pri" id="pDone" type="button" disabled>收錢完成</button></div>
+    </div>
+    <div id="cardBox" hidden>
+      <div class="term"><div class="ccard" id="ccard"></div><div class="tscreen" id="tscr">請感應卡片</div></div>
+      <div class="row" style="margin-top:14px"><button class="pri" id="pTap" type="button">嗶！感應付款</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="pd" hidden role="dialog" aria-modal="true" aria-labelledby="pdT">
+  <form class="sheet wide" id="pdF" novalidate>
+    <div class="ph"><h2 id="pdT">登錄商品</h2><button class="x" id="pdX" type="button" aria-label="關閉">×</button></div>
+    <div class="pdg" id="phRow">
+      <div class="phbox"><img id="phImg" alt="商品照片" hidden><span id="phNone">還沒有照片</span></div>
+      <div class="phbtns">
+        <label class="btn sec" for="phCam">拍照</label><input class="vh" type="file" id="phCam" accept="image/*" capture="environment">
+        <label class="btn sec" for="phPick">從相簿選</label><input class="vh" type="file" id="phPick" accept="image/*">
+        <button class="btn sec" type="button" id="phDel" hidden>拿掉照片</button>
+        <p class="hint">照片會縮成小方圖，拍到整個商品就好。</p>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="fields" id="codeRow"><label class="fl" for="pdC">條碼</label><input id="pdC" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="用掃描槍掃，或輸入號碼"><p class="hint" id="pdO"></p></div>
+      <label class="fl" for="pdN">名稱</label><input id="pdN" maxlength="16" autocomplete="off" placeholder="例如：乖乖">
+      <label class="fl" for="pdP">價格（元）</label><input id="pdP" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="25">
+    </div>
+    <p class="err" id="pdE" aria-live="polite"></p>
+    <div class="row"><button class="sec" type="button" id="pdDel" hidden>刪除</button><button class="pri" type="submit" id="pdS">儲存</button></div>
+  </form>
+</div>
+
+<div class="camov" id="camOv" hidden role="dialog" aria-modal="true" aria-label="相機掃描">
+  <video id="camV" playsinline muted autoplay></video>
+  <div class="win" id="win" aria-hidden="true"><i></i></div>
+  <div class="camtop" id="camMsg">把條碼放進框框裡</div>
+  <div class="cambot">
+    <div class="camlast" id="camLast" hidden></div>
+    <div class="row"><label class="btn sec" for="photo" id="camPhoto" hidden>改用拍照</label><button class="pri" id="camDone" type="button">完成</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+const ICONS={
+ milk:'<path d="M14 16L24 6l10 10v26H14z" fill="#fff" stroke="#3a7bd5" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 16h20" stroke="#3a7bd5" stroke-width="2.5"/><rect x="18" y="24" width="12" height="10" rx="2" fill="#3a7bd5"/>',
+ apple:'<circle cx="19" cy="28" r="12" fill="#e5342f"/><circle cx="29" cy="28" r="12" fill="#e5342f"/><circle cx="16" cy="23" r="3" fill="#fff6"/><path d="M24 17q1-6 5-8" stroke="#6b3d1e" stroke-width="2.5" fill="none"/><path d="M26 13q6-4 10 0-5 4-10 0z" fill="#3aa85a"/>',
+ bread:'<path d="M10 22q0-12 14-12t14 12q-4 2-4 4v14H14V26q0-2-4-4z" fill="#d98e3a"/><path d="M16 23q0-7 8-7t8 7v14H16z" fill="#fbe3b3"/>',
+ banana:'<path d="M9 13q3 25 29 23 4-2 2-4-21 0-25-20z" fill="#ffd23f" stroke="#c99a00" stroke-width="2" stroke-linejoin="round"/><path d="M8 11l3 3" stroke="#6b4a10" stroke-width="3" stroke-linecap="round"/>',
+ cookie:'<circle cx="24" cy="24" r="16" fill="#d9954a"/><circle cx="24" cy="24" r="16" fill="none" stroke="#b97530" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="#5a3418"/><circle cx="29" cy="21" r="2.6" fill="#5a3418"/><circle cx="21" cy="30" r="2.6" fill="#5a3418"/><circle cx="31" cy="31" r="2" fill="#5a3418"/>',
+ juice:'<rect x="15" y="14" width="18" height="28" rx="4" fill="#ff9f1c"/><rect x="19" y="6" width="10" height="9" rx="2" fill="#2d9a4e"/><circle cx="24" cy="29" r="6" fill="#ffe3a3"/><path d="M24 23v12M18 29h12" stroke="#ff9f1c" stroke-width="1.5"/>',
+ egg:'<ellipse cx="18" cy="27" rx="9" ry="12" fill="#fff3df" stroke="#d8b98a" stroke-width="2"/><ellipse cx="31" cy="28" rx="9" ry="12" fill="#fff3df" stroke="#d8b98a" stroke-width="2"/>',
+ pudding:'<path d="M12 38l4-22h16l4 22z" fill="#f7c35f"/><path d="M16 16q8-6 16 0l-1 5q-7-3-14 0z" fill="#8a4b1f"/><rect x="9" y="38" width="30" height="4" rx="2" fill="#9fb3c8"/>'
+};
+const PRODUCTS=[{n:'鮮奶',p:45,c:'#3a7bd5',i:'milk'},{n:'蘋果',p:30,c:'#e5342f',i:'apple'},{n:'吐司',p:55,c:'#d98e3a',i:'bread'},{n:'香蕉',p:25,c:'#e8b800',i:'banana'},{n:'餅乾',p:35,c:'#b97530',i:'cookie'},{n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice'},{n:'雞蛋',p:75,c:'#c9a46a',i:'egg'},{n:'布丁',p:20,c:'#8a4b1f',i:'pudding'}];
+
+/* ---------- EAN-13 ---------- */
+const chk=d=>{let s=0;for(let i=0;i<12;i++)s+=(+d[i])*(i%2?3:1);return String((10-s%10)%10)};
+PRODUCTS.forEach((p,i)=>{const b='2004710000'+String(i+1).padStart(2,'0');p.code=b+chk(b)});
+const DEMO=Object.fromEntries(PRODUCTS.map(p=>[p.code,p]));
+const isEAN=c=>/^\d{13}$/.test(c)&&chk(c)===c[12];
+const EL=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const ER=EL.map(s=>s.replace(/./g,c=>c==='0'?'1':'0'));
+const EG=ER.map(s=>[...s].reverse().join(''));
+const PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function ean(code){
+  const d=[...code].map(Number),par=PAR[d[0]];
+  let bits='101';
+  for(let i=1;i<=6;i++)bits+=(par[i-1]==='L'?EL:EG)[d[i]];
+  bits+='01010';
+  for(let i=7;i<=12;i++)bits+=ER[d[i]];
+  bits+='101';
+  let r='',x=0;
+  while(x<95){if(bits[x]==='1'){let w=1;while(bits[x+w]==='1')w++;const g=x<3||(x>=45&&x<50)||x>=92;r+=`<rect x="${x+9}" y="0" width="${w}" height="${g?56:50}"/>`;x+=w}else x++}
+  const t=(s,cx)=>`<text x="${cx}" y="62" text-anchor="middle">${s}</text>`;
+  return `<svg viewBox="0 0 113 64" role="img" aria-label="條碼 ${code}"><g fill="#111">${r}</g><g fill="#111" font-size="10" font-family="ui-monospace,Menlo,monospace" letter-spacing="1.4">${t(d[0],4)}${t(code.slice(1,7),33)}${t(code.slice(7),80)}</g></svg>`;
+}
+function barcode(c){if(isEAN(c))return ean(c);if(/^\d{12}$/.test(c)&&isEAN('0'+c))return ean('0'+c);return `<span class="ctext">${esc(c)}</span>`}
+
+/* ---------- 7-segment display ---------- */
+const SG={a:[5,0,24,6],b:[29,5,6,27],c:[29,35,6,27],d:[5,61,24,6],e:[-1,35,6,27],f:[-1,5,6,27],g:[5,30.5,24,6]};
+const DG=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+function seg(v){
+  const s=String(v).replace(/\D/g,'').slice(-6).padStart(6,' ');
+  let o='';
+  for(let i=0;i<6;i++){
+    const on=s[i]===' '?'':DG[+s[i]];
+    o+=`<g transform="translate(${i*45+16} 4) skewX(-7)">`+Object.entries(SG).map(([k,[x,y,w,h]])=>`<rect class="${on.includes(k)?'on':'off'}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')+'</g>';
+  }
+  return o;
+}
+
+/* ---------- sound and voice ---------- */
+let ac=null;
+function actx(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(f,t0,dur,type='square',vol=.1){const c=actx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+const beep=()=>tone(2350,0,.12);
+const click=()=>tone(1300,0,.04,'square',.05);
+const coin=()=>{tone(2600,0,.09,'triangle',.18);tone(3300,.05,.12,'triangle',.12)};
+const ching=()=>{tone(1568,0,.55,'triangle',.25);tone(2093,.13,.8,'triangle',.25)};
+const err=()=>{tone(330,0,.14);tone(250,.15,.2)};
+let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
+function pickV(){try{const vs=speechSynthesis.getVoices();zhV=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
+try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+function say(t){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=.95;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function prime(){actx();if(primed)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function speakItem(it){
+  if(it.code&&it.code[0]==='K')return `${it.p}元`;
+  if(it.reg||it.demo)return `這是${it.n}，${it.p}元`;
+  if(it.o==='書')return `這是一本書，${it.p}元`;
+  if(it.o==='雜誌')return `這是一本雜誌，${it.p}元`;
+  if(it.o&&it.o!=='店內碼')return `這是${it.o.replace('、','或')}的商品，${it.p}元`;
+  return `${it.p}元`;
+}
+
+/* ---------- where a barcode comes from ---------- */
+function origin(c){
+  if(/^\d{12}$/.test(c))return '美國、加拿大';
+  if(!/^\d{13}$/.test(c))return '';
+  const p3=+c.slice(0,3),p2=+c.slice(0,2);
+  if(p3===978||p3===979)return '書';
+  if(p3===977)return '雜誌';
+  if(p2>=20&&p2<=29||p3>=20&&p3<=29)return '店內碼';
+  if(p3===471)return '台灣';
+  if(p2===45||p2===49)return '日本';
+  if(p3>=690&&p3<=699)return '中國';
+  if(p3===880)return '韓國';
+  if(p3===489)return '香港';
+  if(p3===888)return '新加坡';
+  if(p3===955)return '馬來西亞';
+  if(p3===885)return '泰國';
+  if(p3===893)return '越南';
+  if(p3<=139)return '美國、加拿大';
+  if(p3>=300&&p3<=379)return '法國';
+  if(p3>=400&&p3<=440)return '德國';
+  if(p2===50)return '英國';
+  if(p3>=800&&p3<=839)return '義大利';
+  if(p3>=840&&p3<=849)return '西班牙';
+  if(p2===87)return '荷蘭';
+  if(p2===76)return '瑞士';
+  if(p2===93)return '澳洲';
+  if(p2===94)return '紐西蘭';
+  return '';
+}
+function autoPrice(c){let h=2166136261;for(const ch of c){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h>>>=0;return origin(c)==='書'?200+(h%28)*10:10+(h%29)*5}
+
+/* ---------- product store: IndexedDB on this device ---------- */
+const S={items:{},state:'loading',urls:{}};
+const okCode=c=>/^[0-9A-Za-z\-]{1,40}$/.test(c);
+function clean(v){
+  if(!v||typeof v!=='object')return null;
+  const code=String(v.code||'');if(!okCode(code))return null;
+  const p=Math.round(+v.p);
+  return{code,n:String(v.n||'').trim().slice(0,16)||'商品 '+code.slice(-4),p:Number.isFinite(p)&&p>=0&&p<=99999?p:0,t:+v.t||0};
+}
+function photoURL(r){if(!r||!r.photo)return '';return S.urls[r.code]||(S.urls[r.code]=URL.createObjectURL(r.photo))}
+function dropURL(code){if(S.urls[code]){URL.revokeObjectURL(S.urls[code]);delete S.urls[code]}}
+const IDB={db:null,
+  open(){return new Promise((res,rej)=>{let q;try{q=indexedDB.open('kid-register',1)}catch(e){rej(e);return}q.onupgradeneeded=()=>q.result.createObjectStore('products',{keyPath:'code'});q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error('blocked'))})},
+  run(mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction('products',mode),q=fn(t.objectStore('products'));let out;if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)})},
+  all(){return this.run('readonly',s=>s.getAll())},
+  put(r){return this.run('readwrite',s=>s.put(r))},
+  del(c){return this.run('readwrite',s=>s.delete(c))}
+};
+async function initStore(){
+  try{
+    await IDB.open();
+    const m={};
+    for(const v of (await IDB.all())||[]){const r=clean(v);if(!r)continue;if(v.photo&&v.photo.buf)r.photo=new Blob([v.photo.buf],{type:v.photo.type||'image/jpeg'});m[r.code]=r}
+    S.items=m;S.state='idb';
+  }catch(e){S.state='mem'}
+  onItems();
+}
+let persistAsked=false;
+function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+async function put(r){
+  if(S.state==='idb'){const rec={code:r.code,n:r.n,p:r.p,t:r.t};if(r.photo)rec.photo={buf:await r.photo.arrayBuffer(),type:r.photo.type||'image/jpeg'};await IDB.put(rec);askPersist()}
+  dropURL(r.code);S.items[r.code]=r;
+}
+async function remove(code){if(S.state==='idb')await IDB.del(code);dropURL(code);delete S.items[code]}
+function lookup(c){
+  const r=S.items[c],d=DEMO[c],o=origin(c);
+  if(r)return{code:c,n:r.n,p:r.p,o,img:photoURL(r),icon:d?d.i:'',col:d?d.c:'',reg:true};
+  if(d)return{code:c,n:d.n,p:d.p,o,img:'',icon:d.i,col:d.c,demo:true};
+  return{code:c,n:o==='書'?'一本書':o==='雜誌'?'雜誌':'商品 '+c.slice(-4),p:autoPrice(c),o,img:'',icon:''};
+}
+function pic(it){
+  if(it.img)return `<img src="${esc(it.img)}" alt="">`;
+  if(it.icon&&ICONS[it.icon])return `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[it.icon]}</svg>`;
+  return `<b>${esc((it.n||'?').slice(0,1))}</b>`;
+}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.style.visibility='hidden'},true);
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3500)}
+
+/* ---------- state ---------- */
+let cart=[],paid=false,lastCode='',payInfo='',rno=LS.get('kp.no',1),mode='sell',entry='',regIdle=false;
+const total=()=>cart.reduce((a,x)=>a+x.p*x.q,0);
+const count=()=>cart.reduce((a,x)=>a+x.q,0);
+function show(name,tag,num,it){
+  regIdle=false;
+  $('#dname').innerHTML=esc(name)+(tag&&!String(name).includes(tag)?`<small>${esc(tag)}</small>`:'');
+  $('#seg').innerHTML=seg(num);
+  const ph=$('#dph');
+  if(it&&(it.img||it.icon)){ph.innerHTML=pic(it);ph.hidden=false}else{ph.hidden=true;ph.innerHTML=''}
+  const d=$('#disp');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');
+}
+function showReg(msg,it){$('#cur').textContent=it?'NT$':'件商品';show(msg||'登錄模式：掃描要登錄的商品','',it?it.p:Object.keys(S.items).length,it);regIdle=!msg}
+function render(){
+  $('#lines').innerHTML=cart.length?cart.map((x,i)=>{
+    const k=x.code[0]==='K',it=k?null:lookup(x.code);
+    const sub=k?'用數字鍵打的價格':esc(x.code)+(x.o?` <i>· ${esc(x.o)}</i>`:'')+(it&&!it.reg&&!it.demo?' <i>· 未登錄</i>':'');
+    return `<li class="ln${x.code===lastCode?' new':''}"><span class="th">${it?pic(it):'<b>#</b>'}</span><button class="nm" type="button" data-e="${i}">${esc(x.n)}<small>${sub}</small></button><span class="q">×${x.q}</span><span class="p">${x.p*x.q}</span><span class="ctl"><button type="button" data-m="${i}" aria-label="少一個">−</button><button type="button" data-pl="${i}" aria-label="多一個">＋</button></span></li>`;
+  }).join(''):'<li class="empty">還沒有商品，掃一下條碼試試看</li>';
+  const t=total(),n=count();
+  $('#rTot').textContent=t;$('#rCnt').textContent=n;$('#dTot').textContent=t;$('#dCnt').textContent=n;
+  $('#rNo').textContent=String(rno).padStart(4,'0');
+  $('#rDate').textContent=new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  $('#stamp').hidden=!paid;$('#payln').textContent=paid?payInfo:'';
+  $('#next').hidden=!paid;$('#undo').hidden=paid;$('#clear').hidden=paid;
+  const L=$('#lines'),nl=L.querySelector('.new');
+  if(nl&&L.scrollHeight>L.clientHeight){const top=nl.offsetTop-L.offsetTop,h=nl.offsetHeight;if(top<L.scrollTop)L.scrollTop=top;else if(top+h>L.scrollTop+L.clientHeight)L.scrollTop=top+h-L.clientHeight}
+}
+function newReceipt(){cart=[];paid=false;payInfo='';lastCode='';rno++;LS.set('kp.no',rno);$('#drawer').classList.remove('open');render();show('歡迎光臨，請掃描商品','',0)}
+function add(it){
+  if(paid)newReceipt();
+  const ex=cart.find(x=>x.code===it.code);
+  if(ex){ex.q++;ex.n=it.n;ex.p=it.p}else cart.push({code:it.code,n:it.n,p:it.p,o:it.o,q:1});
+  lastCode=it.code;beep();render();show(it.n,it.o,it.p,it);say(speakItem(it));
+}
+function scan(raw,src){
+  const c=String(raw).trim();
+  if(!c)return;
+  if(src==='pad'&&/^\d{1,5}$/.test(c)){const p=+c;if(!p){err();return}add({code:'K'+p,n:'手動輸入',p,o:''});return}
+  if(!okCode(c)){err();show('讀不懂這個條碼','',0);return}
+  add(lookup(c));
+}
+function route(raw,src){
+  if(mode!=='reg'){scan(raw,src);return}
+  const c=String(raw).trim();
+  if(!okCode(c)){err();showReg('讀不懂這個條碼');return}
+  beep();openProduct(c);
+}
+
+/* ---------- modes ---------- */
+function setMode(m){
+  mode=m;const r=m==='reg';entry='';
+  $('#reg').classList.toggle('rm',r);
+  $('#mSell').classList.toggle('on',!r);$('#mReg').classList.toggle('on',r);
+  $('#mSell').setAttribute('aria-pressed',!r);$('#mReg').setAttribute('aria-pressed',r);
+  $('#checkout').textContent=r?'新增商品':'結帳';
+  $('#cur').textContent=r?'件商品':'NT$';
+  $('#tools').hidden=!r;
+  $('#shHint').textContent=r?'點商品可以修改照片、名字和價錢。':'沒有掃描槍也能玩：點一下商品就會「嗶」一聲加進收據。';
+  if(r){showReg();say('登錄模式')}else{$('#q').value='';const l=cart.find(x=>x.code===lastCode);if(l&&!paid){const it=l.code[0]==='K'?null:lookup(l.code);show(l.n,l.o,l.p,it)}else show('歡迎光臨，請掃描商品','',paid?0:total())}
+  renderShelf();
+}
+$('#mSell').addEventListener('click',()=>{if(mode!=='sell')setMode('sell')});
+$('#mReg').addEventListener('click',()=>{if(mode!=='reg')setMode('reg')});
+
+/* ---------- keypad ---------- */
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}">${k}</button>`).join('');
+$('#pad').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='清除'){entry='';click();if(mode==='reg')showReg();else show('歡迎光臨，請掃描商品','',paid?0:total());return}
+  if(k==='輸入'){if(!entry){err();return}const v=entry;entry='';if(mode==='reg')route(v,'pad');else scan(v,v.length<=5?'pad':'gun');return}
+  if(entry.length<13)entry+=k;click();if(mode==='reg')$('#cur').textContent='';show((mode==='reg'?'條碼 ':'輸入 ')+entry,'',entry);
+});
+
+/* ---------- barcode scanner gun (it types like a keyboard) ---------- */
+let buf='',bt=0;
+const busy=()=>!$('#ov').hidden||!$('#pd').hidden;
+function commitBuf(){clearTimeout(bt);const c=buf;buf='';if(c)route(c,'gun')}
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(e.key==='Escape'){if(cam){closeCam();return}if(busy()){closeAll();return}}
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)||busy())return;
+  if(/^[0-9A-Za-z\-]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){prime();buf+=e.key;clearTimeout(bt);bt=setTimeout(()=>{if([8,12,13].includes(buf.length)&&/^\d+$/.test(buf))commitBuf();else buf=''},300);e.preventDefault();return}
+  if((e.key==='Enter'||e.key==='Tab')&&buf){e.preventDefault();commitBuf()}
+});
+function focusChip(){const on=document.hasFocus();$('#chip').classList.toggle('on',on);$('#chipT').textContent=on?'掃描槍已就緒':'點一下畫面，掃描槍才收得到'}
+addEventListener('focus',focusChip);addEventListener('blur',focusChip);
+$('#chip').addEventListener('click',()=>{try{window.focus()}catch(e){}focusChip();prime()});
+document.addEventListener('pointerdown',()=>{prime();setTimeout(focusChip,0)},{passive:true});
+
+/* ---------- barcode reading (camera and photos) ---------- */
+let zx=null;
+function loadZX(){if(!zx)zx=new Promise((res,rej)=>{if(window.ZXing){res(window.ZXing);return}const s=document.createElement('script');s.src='zxing.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('zxing'));s.onerror=()=>{zx=null;rej(new Error('load'))};document.head.appendChild(s)});return zx}
+function makeReader(Z){
+  const F=Z.BarcodeFormat,h=new Map();
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF]);
+  h.set(Z.DecodeHintType.TRY_HARDER,true);
+  const r=new Z.MultiFormatReader();r.setHints(h);
+  return c=>{try{return r.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()}catch(e){return ''}finally{try{r.reset()}catch(e){}}};
+}
+function decodeImg(Z,img){
+  const read=makeReader(Z),W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+  for(const max of [1400,900,2200]){
+    const k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const t=read(c);if(t)return t;
+  }
+  return '';
+}
+const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  closeCam();show('正在找條碼…','',0);
+  let url='';
+  try{const Z=await loadZX();url=URL.createObjectURL(f);const img=await loadImg(url);const c=decodeImg(Z,img);
+    if(c)route(c,'photo');else{err();show('找不到條碼，靠近一點再拍','',0);say('找不到條碼，再拍一次')}
+  }catch(x){err();show('讀取失敗，請再試一次','',0)}
+  finally{if(url)URL.revokeObjectURL(url)}
+});
+
+/* ---------- live camera scanning ---------- */
+let cam=null;
+function camFail(m){$('#camMsg').textContent=m;$('#camPhoto').hidden=false}
+async function openCam(){
+  if(cam)return;prime();
+  const me=cam={stream:null,timer:0,last:'',lastT:0,busy:false,read:null,c:null};
+  $('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){camFail('這裡不能開相機，請改用拍照。');return}
+  try{
+    const [Z,stream]=await Promise.all([loadZX(),md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})]);
+    if(cam!==me){stream.getTracks().forEach(t=>t.stop());return}
+    me.stream=stream;me.read=makeReader(Z);
+    const v=$('#camV');v.srcObject=stream;try{await v.play()}catch(e){}
+    $('#camMsg').textContent=mode==='reg'?'把要登錄的商品條碼放進框框裡':'把條碼放進框框裡';
+    me.timer=setInterval(()=>tick(me),160);
+  }catch(e){if(cam===me)camFail(e&&e.name==='NotAllowedError'?'沒有相機權限：到「設定 › Safari › 相機」選「允許」，或改用拍照。':'相機打不開，請改用拍照。')}
+}
+function closeCam(){if(!cam)return;clearInterval(cam.timer);if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());$('#camV').srcObject=null;cam=null;$('#camOv').hidden=true}
+function crop(v){
+  const vw=v.videoWidth,vh=v.videoHeight,b=v.getBoundingClientRect(),r=$('#win').getBoundingClientRect();
+  const s=Math.max(b.width/vw,b.height/vh),ox=(b.width-vw*s)/2,oy=(b.height-vh*s)/2;
+  let x=(r.left-b.left-ox)/s,y=(r.top-b.top-oy)/s,w=r.width/s,h=r.height/s;
+  x-=w*.05;w*=1.1;y-=h*.15;h*=1.3;
+  x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
+  return{x,y,w,h};
+}
+function tick(me){
+  if(me.busy||cam!==me||!me.read)return;
+  const v=$('#camV');if(v.readyState<2||!v.videoWidth)return;
+  me.busy=true;
+  try{
+    const r=crop(v);if(r.w<10||r.h<10)return;
+    const k=Math.min(1,900/r.w),c=me.c||(me.c=document.createElement('canvas'));
+    c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);
+    c.getContext('2d',{willReadFrequently:true}).drawImage(v,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+    const t=me.read(c);if(t)onCamCode(me,t);
+  }finally{me.busy=false}
+}
+function onCamCode(me,t){
+  const now=Date.now();
+  if(t===me.last&&now-me.lastT<2000){me.lastT=now;return}
+  me.last=t;me.lastT=now;
+  const w=$('#win');w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),400);
+  if(mode==='reg'){closeCam();route(t,'cam');return}
+  if(!okCode(t)){err();return}
+  const it=lookup(t);add(it);
+  const L=$('#camLast');L.hidden=false;
+  L.innerHTML=`<span class="th">${pic(it)}</span><span><b>${esc(it.n)}　${it.p} 元</b><small>收據共 ${count()} 件，合計 ${total()} 元</small></span>`;
+}
+$('#camBtn').addEventListener('click',openCam);
+$('#camDone').addEventListener('click',closeCam);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCam()});
+
+/* ---------- receipt actions ---------- */
+$('#lines').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||paid)return;
+  if(b.dataset.e!=null){const x=cart[+b.dataset.e];if(x)openProduct(x.code,+b.dataset.e);return}
+  const i=+(b.dataset.m??b.dataset.pl),x=cart[i];if(!x)return;
+  const it=x.code[0]==='K'?null:lookup(x.code);
+  if(b.dataset.pl!=null){x.q++;beep();show(x.n,x.o,x.p,it)}else{x.q--;click();if(x.q<=0)cart.splice(i,1);show('拿掉一個 '+x.n,'',total())}
+  lastCode='';render();
+});
+$('#undo').addEventListener('click',()=>{const x=cart.find(y=>y.code===lastCode)||cart[cart.length-1];if(!x){err();return}x.q--;if(x.q<=0)cart.splice(cart.indexOf(x),1);click();lastCode='';render();show('取消 '+x.n,'',total())});
+let clearArm=0;
+$('#clear').addEventListener('click',()=>{const b=$('#clear');if(!clearArm){b.textContent='再按一次清空';clearArm=setTimeout(()=>{clearArm=0;b.textContent='清空'},2500);return}clearTimeout(clearArm);clearArm=0;b.textContent='清空';cart=[];lastCode='';render();show('歡迎光臨，請掃描商品','',0)});
+$('#next').addEventListener('click',()=>{newReceipt();say('歡迎光臨')});
+$('#drawer').addEventListener('click',()=>{const d=$('#drawer');d.classList.toggle('open');d.classList.contains('open')?ching():click()});
+$('#voice').addEventListener('click',()=>{voiceOn=!voiceOn;LS.set('kp.voice',voiceOn);$('#voice').textContent='語音：'+(voiceOn?'開':'關');$('#voice').setAttribute('aria-pressed',voiceOn);if(voiceOn)say('語音打開了');else try{speechSynthesis.cancel()}catch(e){}});
+$('#voice').textContent='語音：'+(voiceOn?'開':'關');$('#voice').setAttribute('aria-pressed',voiceOn);
+
+/* ---------- shelf ---------- */
+function card(it){
+  const st=it.col?` style="--c:${it.col}"`:'';
+  return `<button class="card" type="button" data-c="${esc(it.code)}"${st}><span class="ic${it.img?' ph':''}">${pic(it)}</span><span class="cn">${esc(it.n)}<small>${it.p} 元</small></span><span class="bc">${barcode(it.code)}</span></button>`;
+}
+function renderShelf(){
+  const q=mode==='reg'?$('#q').value.trim().toLowerCase():'';
+  const f=it=>!q||it.n.toLowerCase().includes(q)||it.code.includes(q);
+  const regs=Object.values(S.items).sort((a,b)=>b.t-a.t).map(r=>lookup(r.code));
+  const demos=PRODUCTS.filter(p=>!S.items[p.code]).map(p=>lookup(p.code));
+  const R=regs.filter(f),D=demos.filter(f);
+  let h='';
+  if(regs.length){
+    h+=`<h3 class="sub">我的商品<span>${regs.length} 件</span></h3>`+(R.length?`<div class="cards">${R.map(card).join('')}</div>`:'<p class="none">找不到符合的商品。</p>');
+    if(D.length)h+=`<h3 class="sub">範例商品</h3><div class="cards">${D.map(card).join('')}</div>`;
+  }else{
+    if(mode==='reg')h+='<p class="none">還沒有登錄商品。掃一下家裡的零食，或按「新增商品」開始。</p>';
+    h+=D.length?`<div class="cards">${D.map(card).join('')}</div>`:'<p class="none">找不到符合的商品。</p>';
+  }
+  $('#shelfBody').innerHTML=h;
+}
+$('#shelfBody').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(mode==='reg')openProduct(c);else scan(c,'tap')});
+$('#q').addEventListener('input',renderShelf);
+$('#addP').addEventListener('click',()=>openProduct(''));
+const NOTES={loading:'正在讀取商品…',idb:'商品存在這台裝置裡，不用網路也能玩。',mem:'這裡不能儲存資料（可能是私密瀏覽），關掉後登錄的商品會消失。'};
+function onItems(){
+  if(!paid)cart.forEach(x=>{if(x.code[0]!=='K'){const it=lookup(x.code);x.n=it.n;x.p=it.p}});
+  $('#store').textContent=NOTES[S.state]||'';
+  renderShelf();render();
+  if(mode==='reg'&&regIdle&&$('#pd').hidden&&!entry)showReg();
+}
+
+/* ---------- backup and import ---------- */
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+function dataToBlob(d){const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(d);if(!m)return null;const bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m[1]})}
+function today(){const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`}
+$('#expP').addEventListener('click',async()=>{
+  const list=Object.values(S.items);
+  if(!list.length){toast('還沒有登錄的商品可以備份');return}
+  try{
+    const products=[];
+    for(const r of list)products.push({code:r.code,n:r.n,p:r.p,t:r.t,photo:r.photo?await blobToData(r.photo):''});
+    const file=new File([JSON.stringify({app:'kid-register',v:1,products})],`收銀機商品-${today()}.json`,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'收銀機商品備份'});toast(`已備份 ${list.length} 件商品`);return}catch(e){if(e&&e.name==='AbortError')return}
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast(`已下載備份檔（${list.length} 件商品）`);
+  }catch(e){toast('備份失敗，請再試一次')}
+});
+$('#impF').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.products))throw new Error('format');
+    let n=0;
+    for(const v of d.products.slice(0,3000)){const r=clean(v);if(!r)continue;if(typeof v.photo==='string'&&v.photo.length<3e6){const b=dataToBlob(v.photo);if(b)r.photo=b}await put(r);n++}
+    onItems();toast(n?`匯入 ${n} 件商品`:'檔案裡沒有商品');
+  }catch(x){toast(x&&x.name==='QuotaExceededError'?'裝置空間不夠，匯入沒有完成':'這不是收銀機的備份檔')}
+});
+
+/* ---------- product form ---------- */
+let ed=null,saving=false,delArm=0;
+async function toSquare(file,size,q){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await loadImg(url),W=img.naturalWidth,H=img.naturalHeight,k=size/Math.max(W,H);
+    const c=document.createElement('canvas');c.width=c.height=size;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,size,size);
+    const w=W*k,h=H*k;g.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',q));
+  }finally{URL.revokeObjectURL(url)}
+}
+function setPhoto(u){const i=$('#phImg');if(u){i.style.visibility='';i.src=u;i.hidden=false;$('#phNone').hidden=true}else{i.removeAttribute('src');i.hidden=true;$('#phNone').hidden=false}$('#phDel').hidden=!u}
+function codeHint(){
+  const c=$('#pdC').value.trim(),h=$('#pdO');
+  if(!c){h.textContent='';return}
+  if(!okCode(c)){h.textContent='條碼只能有數字、英文字母和 -';return}
+  const o=origin(c),r=S.items[c];
+  h.textContent=r&&ed&&!ed.existing?`這個條碼已經登錄成「${r.n}」，儲存會蓋掉。`:(o?o+'條碼 · ':'')+`沒登錄時是 ${autoPrice(c)} 元`;
+}
+function openProduct(code,line){
+  const k=line!=null&&cart[line]&&cart[line].code[0]==='K';
+  const r=!k&&code?S.items[code]:null,d=!k&&code?DEMO[code]:null;
+  ed={code:code||'',line:line??null,k,existing:!!r,blob:null,url:'',remove:false,busy:null};
+  $('#pdT').textContent=k?'改這一筆':r?'修改商品':'登錄商品';
+  $('#codeRow').hidden=k;$('#phRow').hidden=k;
+  $('#pdC').value=k?'':ed.code;$('#pdC').readOnly=!!r;
+  $('#pdN').value=k?cart[line].n:r?r.n:d?d.n:'';
+  $('#pdP').value=k?cart[line].p:r?r.p:d?d.p:'';
+  $('#pdP').placeholder=!k&&code?String(lookup(code).p):'25';
+  setPhoto(r?photoURL(r):'');
+  $('#pdDel').hidden=!r;$('#pdDel').textContent='刪除';clearTimeout(delArm);delArm=0;
+  $('#pdE').textContent='';$('#pdS').disabled=false;$('#pdS').textContent='儲存';
+  codeHint();
+  $('#pd').hidden=false;
+  setTimeout(()=>(k||code?$('#pdN'):$('#pdC')).focus(),60);
+}
+$('#pdC').addEventListener('input',codeHint);
+$('#pdF').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  const id=e.target.id;if(id==='pdP')return;
+  e.preventDefault();
+  if(id==='pdC'){const c=$('#pdC').value.trim(),r=S.items[c];if(r&&!$('#pdN').value){$('#pdN').value=r.n;$('#pdP').value=r.p}$('#pdN').focus()}
+  else if(id==='pdN')$('#pdP').focus();
+});
+function onPhoto(e){
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!ed)return;
+  const mine=ed;$('#pdE').textContent='處理照片中…';
+  mine.busy=(async()=>{
+    try{
+      const b=await toSquare(f,480,.82);
+      if(ed!==mine)return;
+      if(mine.url)URL.revokeObjectURL(mine.url);
+      mine.blob=b;mine.url=URL.createObjectURL(b);mine.remove=false;
+      setPhoto(mine.url);$('#pdE').textContent='';
+    }catch(x){if(ed===mine)$('#pdE').textContent='這張照片讀不到，換一張試試。'}
+  })();
+}
+$('#phCam').addEventListener('change',onPhoto);$('#phPick').addEventListener('change',onPhoto);
+$('#phDel').addEventListener('click',()=>{if(!ed)return;ed.blob=null;ed.remove=true;setPhoto('')});
+const failMsg=x=>x&&x.name==='QuotaExceededError'?'裝置空間不夠，刪掉一些商品或照片再試。':'儲存失敗，請再試一次。';
+$('#pdF').addEventListener('submit',async e=>{
+  e.preventDefault();if(!ed||saving)return;
+  if(ed.busy){const b=ed.busy;await b;if(!ed)return}
+  const E=$('#pdE'),n=$('#pdN').value.trim().slice(0,16),pv=$('#pdP').value.trim();
+  if(ed.k){const x=cart[ed.line];if(x){const p=Math.round(+pv);if(n)x.n=n;if(pv!==''&&Number.isFinite(p)&&p>=0&&p<=99999)x.p=p;closeAll();render();show(x.n,'',x.p)}else closeAll();return}
+  const code=$('#pdC').value.trim();
+  if(!okCode(code)){E.textContent='請掃描或輸入條碼（數字或英文字母）。';$('#pdC').focus();return}
+  if(!n){E.textContent='請輸入名稱。';$('#pdN').focus();return}
+  const p=pv===''?lookup(code).p:Math.round(+pv);
+  if(!Number.isFinite(p)||p<0||p>99999){E.textContent='價格要是 0～99999 的整數。';$('#pdP').focus();return}
+  const old=S.items[code],rec={code,n,p,t:Date.now()};
+  if(ed.blob)rec.photo=ed.blob;else if(!ed.remove&&old&&old.photo)rec.photo=old.photo;
+  saving=true;$('#pdS').disabled=true;$('#pdS').textContent='儲存中…';E.textContent='';
+  try{
+    await put(rec);
+    cart.forEach(x=>{if(x.code===code){x.n=n;x.p=p}});
+    closeAll();onItems();
+    const it=lookup(code);
+    if(mode==='reg')showReg(`已登錄 ${n}`,it);else show(n,'已登錄',p,it);
+    ching();say(`${n}，${p}元，登錄好了`);
+  }catch(x){E.textContent=failMsg(x)}
+  finally{saving=false;$('#pdS').disabled=false;$('#pdS').textContent='儲存'}
+});
+$('#pdDel').addEventListener('click',async()=>{
+  if(!ed||saving)return;const b=$('#pdDel');
+  if(!delArm){b.textContent='再按一次刪除';delArm=setTimeout(()=>{delArm=0;b.textContent='刪除'},3000);return}
+  clearTimeout(delArm);delArm=0;
+  const code=ed.code,old=S.items[code];if(!old){closeAll();return}
+  saving=true;b.disabled=true;
+  try{
+    await remove(code);
+    closeAll();onItems();
+    if(mode==='reg')showReg('已刪除 '+old.n);else show('已刪除 '+old.n,'',0);
+  }catch(x){$('#pdE').textContent=failMsg(x);b.textContent='刪除'}
+  finally{saving=false;b.disabled=false}
+});
+$('#pdX').addEventListener('click',closeAll);
+
+/* ---------- checkout ---------- */
+const MONEY=[{v:1000,m:'#4a7cc2',b:1},{v:500,m:'#b5653f',b:1},{v:100,m:'#d24b43',b:1},{v:50,m:'#e1b23a'},{v:10,m:'#d5d9de'},{v:5,m:'#d5d9de'},{v:1,m:'#c98b54'}];
+$('#money').innerHTML=MONEY.map(x=>`<button class="mo ${x.b?'bill':'coin'}" type="button" data-v="${x.v}" style="--m:${x.m}" aria-label="${x.v} 元">${x.v}</button>`).join('');
+let given=0;
+function setPay(m){$('#mCash').classList.toggle('on',m==='cash');$('#mCard').classList.toggle('on',m==='card');$('#cashBox').style.display=m==='cash'?'flex':'none';$('#cardBox').hidden=m!=='card';$('#tscr').textContent='請感應卡片';$('#ccard').classList.remove('tap')}
+function renderPay(){const t=total();$('#pTot').textContent=t;$('#pGiven').textContent=given;const ch=$('#pChange');ch.textContent=given>=t?`找零 ${given-t} 元`:`還差 ${t-given} 元`;ch.classList.toggle('ok',given>=t);$('#pDone').disabled=given<t;show(given?`收 ${given} 元`:'結帳','',given?Math.max(0,given-t):t)}
+$('#checkout').addEventListener('click',()=>{
+  if(mode==='reg'){openProduct('');return}
+  if(paid){newReceipt();return}
+  if(!cart.length){err();show('還沒有商品喔','',0);say('還沒有商品喔');return}
+  given=0;setPay('cash');$('#ov').hidden=false;renderPay();say(`總共${total()}元`);
+});
+$('#money').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;given+=+b.dataset.v;coin();renderPay()});
+$('#pReset').addEventListener('click',()=>{given=0;click();renderPay()});
+$('#pExact').addEventListener('click',()=>{given=total();coin();renderPay()});
+$('#mCash').addEventListener('click',()=>{setPay('cash');renderPay()});
+$('#mCard').addEventListener('click',()=>setPay('card'));
+$('#pX').addEventListener('click',()=>{closeAll();show('歡迎光臨，請掃描商品','',total())});
+$('#pDone').addEventListener('click',()=>finish('cash'));
+let tapping=false;
+$('#pTap').addEventListener('click',()=>{if(tapping)return;tapping=true;$('#ccard').classList.add('tap');$('#tscr').textContent='讀取中…';setTimeout(()=>{beep();$('#tscr').textContent='付款成功';setTimeout(()=>{tapping=false;finish('card')},700)},800)});
+function finish(m){
+  const t=total(),ch=given-t;closeAll();paid=true;
+  payInfo=m==='cash'?`收現金 ${given} 元 · 找零 ${ch} 元`:`刷卡 ${t} 元`;
+  render();$('#drawer').classList.toggle('open',m==='cash');ching();
+  show('謝謝光臨',m==='cash'?'找零':'刷卡',m==='cash'?ch:t);
+  say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝光臨`:`收您${given}元，謝謝光臨`):'刷卡成功，謝謝光臨');
+}
+function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!saving)closeAll()}));
+
+/* ---------- start ---------- */
+render();focusChip();show('歡迎光臨，請掃描商品','',0);renderShelf();
+initStore();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+</script>
+</body>
+</html>
