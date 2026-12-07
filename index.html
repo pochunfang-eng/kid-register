@@ -187,7 +187,7 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .camlast b{display:block;font-size:22px;font-weight:400;line-height:1.2}
 .camlast small{font-size:15px;color:#555}
 .cambot .sec{background:#ffffffe6;color:#222;border-color:#fff}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 @media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.main{grid-template-columns:minmax(0,1fr)}.paper{min-height:260px}.lines{flex:none;overflow:visible}}
 @media(max-width:520px){.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
@@ -283,7 +283,7 @@ html.lock #camDone svg{height:70%}
 /* the shop: customer, conveyor belt, scanner, register, bag */
 html.lock{--h:clamp(150px,25vh,320px)}
 @media(max-height:480px){html.lock .wrap{gap:4px}html.lock .lockb{min-height:28px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html:not(.lock) *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -356,7 +356,7 @@ html.lock{--h:clamp(150px,25vh,320px)}
         <li>按上方黃色的「兒童鎖」，畫面會變成全部用圖的玩法，固定成一頁，不會被滑走。</li>
         <li>玩法：掃條碼（或點商品圖片）→ 按鈔票 → 點錢或卡片 → 看到笑臉就完成，客人提著袋子回家，換下一位。小手會指出下一步；點客人、點小錢櫃也有反應。</li>
         <li>點「1 2 3」可以玩數字：按 3 會出現三顆蘋果，並唸出「三」。</li>
-        <li>解鎖：按住右上角的鎖 3 秒。鎖上後關掉再打開，還是鎖著。</li>
+        <li>每次打開都是小孩玩的畫面。解鎖：按住右上角的鎖 3 秒。</li>
         <li>交給孩子前，先按一次掃描，把相機權限按「允許」。要防止孩子回到主畫面，用「引導使用模式」：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕（有主畫面按鈕的機型按主畫面按鈕）。</li>
       </ul>
     </article>
@@ -1038,7 +1038,7 @@ document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.
 
 /* ---------- child lock: the picture mode ---------- */
 /* the shop animation: every action moves something on the stage */
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calm=()=>!document.body.animate;
 const move=(el,k,o)=>{if(!calm()&&el.animate)return el.animate(k,typeof o==='number'?{duration:o,easing:'ease-in-out'}:o)};
 const later=(ms,f)=>seqT.push(setTimeout(f,ms));
 // camera and pay screens cover everything except the stage and the price
@@ -1107,7 +1107,7 @@ function setLock(on){
   if(paid)newReceipt();
   if(on){if(mode!=='sell')setMode('sell');scrollTo(0,0);$('.rcpt').append($('#shelf'),$('#pad'))}
   else{$('.wrap').insertBefore($('#shelf'),$('#parents'));$('.deck').prepend($('#pad'))}
-  entry='';locked=on;LS.set('kp.lock',on);H.classList.toggle('lock',on);shelfTab(on);
+  entry='';locked=on;H.classList.toggle('lock',on);shelfTab(on);
   VP.content=VP0+(on?',maximum-scale=1,user-scalable=no':'');
   lastCode='';render();renderShelf();fillBag();show('歡迎光臨，請掃描商品','',total());if(on)welcome();
 }
@@ -1144,7 +1144,7 @@ for(const ev of ['gesturestart','contextmenu','dragstart'])document.addEventList
 
 /* ---------- start ---------- */
 render();focusChip();show('歡迎光臨，請掃描商品','',0);renderShelf();
-if(LS.get('kp.lock',false))setLock(true);
+setLock(true);toast('家長：按住右上角的鎖 3 秒，可以登錄商品');
 initStore();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
