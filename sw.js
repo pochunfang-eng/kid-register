@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
 
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') {
-      e.respondWith(fetch(req).then(res => {
+      e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
         return res;
       }).catch(() => caches.match('./index.html')));
