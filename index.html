@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" class="boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="art.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -53,7 +54,7 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .drow{display:flex;align-items:flex-end;gap:12px}
 .dph{width:clamp(64px,11vw,100px);aspect-ratio:1;border-radius:12px;background:#fff;color:#333;flex:none;overflow:hidden;display:grid;place-items:center;align-self:center;box-shadow:0 0 0 3px #8dff6a55}
 .dph img{width:100%;height:100%;object-fit:contain}
-.dph svg{width:72%;height:72%}
+.dph .a3{width:84%;height:84%}
 .dph b{font-size:34px;font-weight:400}
 .cur{font-size:20px;padding-bottom:8px;opacity:.85;white-space:nowrap}
 #seg{flex:1;height:clamp(70px,11vw,104px)}
@@ -90,7 +91,7 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 @keyframes nw{from{background:#fff1b8}}
 .th{width:40px;height:40px;border-radius:8px;background:#f2f2f2;overflow:hidden;display:grid;place-items:center;color:#666;flex:none}
 .th img{width:100%;height:100%;object-fit:contain;background:#fff}
-.th svg{width:32px;height:32px}
+.th .a3{width:94%;height:94%}
 .th b{font-size:18px;font-weight:500}
 .nm{border:0;background:none;padding:4px 0;text-align:left;font-weight:700;line-height:1.25;min-height:40px}
 .nm small{display:block;font-weight:500;font-size:13px;color:#777;overflow-wrap:anywhere}
@@ -126,7 +127,7 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#88aaaa33;background:color-mix(in srgb,var(--c,#8aa) 22%,transparent)}
 .ic.ph{border-radius:12px;background:#fff}
 .ic img{width:100%;height:100%;object-fit:contain}
-.ic svg{width:42px;height:42px}
+.ic .a3{width:90%;height:90%}
 .ic b{font-size:24px;font-weight:400}
 .cn{font-size:20px;line-height:1.2;overflow-wrap:anywhere}
 .cn small{display:block;font-size:15px;color:var(--soft)}
@@ -187,26 +188,28 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .camlast b{display:block;font-size:22px;font-weight:400;line-height:1.2}
 .camlast small{font-size:15px;color:#555}
 .cambot .sec{background:#ffffffe6;color:#222;border-color:#fff}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 @media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.main{grid-template-columns:minmax(0,1fr)}.paper{min-height:260px}.lines{flex:none;overflow:visible}}
 @media(max-width:520px){.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
-@media(max-width:420px){.deck{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}.big{min-height:58px;font-size:20px}.pay{flex:1}.cam svg{width:24px;height:24px}.k{min-height:52px}.money{gap:8px}.mo{font-size:17px}.card{grid-template-columns:44px minmax(0,1fr);padding:10px}.ic{width:44px;height:44px}.ic svg{width:32px;height:32px}.cn{font-size:17px}.ln{grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:6px}.th{width:34px;height:34px}}
+@media(max-width:420px){.deck{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}.big{min-height:58px;font-size:20px}.pay{flex:1}.cam svg{width:24px;height:24px}.k{min-height:52px}.money{gap:8px}.mo{font-size:17px}.card{grid-template-columns:44px minmax(0,1fr);padding:10px}.ic{width:44px;height:44px}.cn{font-size:17px}.ln{grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:6px}.th{width:34px;height:34px}}
 /* child lock = picture mode for a toddler who cannot read: one fixed screen, pictures only, a hand points at the next step */
 .lockb{position:relative;overflow:hidden;background:var(--sun);border-color:var(--sun2);color:#3a2600}
 .lockb svg{width:18px;height:18px;flex:none}
 .lockb span{position:relative}
 .lockb::before{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleX(0);transform-origin:left}
 .lockb.hold::before{transform:scaleX(1);transition:transform 3s linear!important}
-.ptabs,.art,.hand,.camhint,.stage{display:none}
+.ptabs,.a3.art,.a3.hand,.a3.camhint,.stage{display:none}
 .kov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:16px 20px calc(env(safe-area-inset-bottom) + 16px);background:var(--bg)}
 .kov .x{position:absolute;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:52px;background:var(--card);font-size:30px}
 .kpay{display:flex;gap:20px;width:min(720px,100%);justify-content:center}
 .kpay button{position:relative;flex:1 1 0;max-width:330px;height:min(30vh,300px);border:0;border-radius:32px;background:var(--card);box-shadow:0 8px 0 #0003;display:grid;place-items:center;animation:pulse 1.3s ease-in-out infinite}
 .kpay button+button{animation-delay:.65s}
-.kpay svg{width:78%;height:78%}
+.kpay .a3{width:min(92%,27vh);height:auto;aspect-ratio:1}
+.did button{animation:none!important;transition:opacity .2s}
+.did button:not(.hit){opacity:.2}
 .yay{border:0}
-.yay svg{width:min(60vw,36vh);height:min(60vw,36vh);animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+.yay .a3{width:min(60vw,38vh);height:min(60vw,38vh);animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @keyframes pop{from{transform:scale(.2)}}
 @keyframes poke{50%{transform:translateY(-14px)}}
@@ -218,16 +221,15 @@ html.lock .top{margin:0;flex:none;justify-content:flex-end}
 html.lock .lockb{min-height:34px;padding:2px 16px;background:var(--card);border-color:var(--line);color:var(--soft)}
 html.lock h1,html.lock #lockT,html.lock .modes,html.lock #chip,html.lock #voice,html.lock .parents,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .k.fn,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
 html.lock .t{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
-html.lock .art{display:block}
+html.lock .a3.art{display:block}
 html.lock .main{flex:1;min-height:0;gap:10px}
 html.lock .reg{border-radius:22px;padding:8px 8px 14px;box-shadow:inset 0 3px 0 #ffffff66;gap:10px;min-height:0}
 html.lock .disp{padding:5px 12px;display:flex;align-items:center;flex:none}
 html.lock .drow{flex:1;align-items:center;gap:16px}
 html.lock .dph{width:clamp(50px,8vh,92px);height:clamp(50px,8vh,92px);border-radius:12px}
-html.lock .dph svg{width:84%;height:84%}
 html.lock #seg{height:clamp(44px,7.4vh,84px)}
 html.lock .dots{display:grid;grid-template-columns:repeat(3,1fr);width:92%;height:92%;place-items:center}
-html.lock .dots svg{width:96%;height:96%;animation:pop .35s backwards;animation-delay:calc(var(--d)*.12s)}
+html.lock .dots .a3{animation:pop .35s backwards;animation-delay:calc(var(--d)*.12s)}
 html.lock .deck{display:block;min-height:0}
 html.lock .stage{display:block;position:relative;height:var(--h);flex:none;border-radius:16px;overflow:hidden;background:#ffeecb}
 .stage button{position:absolute;border:0;background:none;padding:0}
@@ -253,36 +255,79 @@ html.lock .stage{display:block;position:relative;height:var(--h);flex:none;borde
 .bagin span:nth-child(1){transform:rotate(-8deg)}
 .coinp{position:absolute;width:calc(var(--h)*.09);height:calc(var(--h)*.09);border-radius:50%;background:#ffd34d;border:2px solid #b98a00}
 .fly{position:fixed;left:0;top:0;z-index:12;pointer-events:none;display:grid;place-items:center}
-.fly svg{width:100%;height:100%}
 html.lock .side{flex-direction:row;gap:12px;height:100%}
 html.lock .big{position:relative;flex:1;min-height:0;height:clamp(70px,12vh,150px);border-radius:24px}
-html.lock .big .art{height:80%;width:auto;max-width:80%;flex:none}
-html.lock .hand{position:absolute;right:6px;bottom:-18px;width:54px;height:66px;z-index:4;pointer-events:none;animation:poke .9s ease-in-out infinite}
+html.lock .big .art{height:88%;width:auto;aspect-ratio:1;flex:none}
+html.lock .hand{position:absolute;right:0;bottom:-18px;width:60px;height:60px;z-index:4;pointer-events:none;animation:poke .9s ease-in-out infinite}
 html.lock.g-scan .cam,html.lock.g-pay .pay{animation:pulse 1.2s ease-in-out infinite;z-index:3}
-html.lock.g-scan .cam .hand,html.lock.g-pay .pay .hand{display:block}
+html.lock.g-scan .cam .a3.hand,html.lock.g-pay .pay .a3.hand{display:block}
 html.lock .rcpt{min-height:0;gap:8px}
 html.lock .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
 html.lock .ptabs button{height:clamp(44px,6.6vh,64px);border-radius:16px;border:3px solid transparent;background:var(--card);opacity:.6;display:grid;place-items:center;padding:2px}
 html.lock .ptabs button.on{border-color:var(--sun2);background:var(--sun);opacity:1}
-html.lock .ptabs svg{height:100%;max-height:50px;width:auto}
+html.lock .ptabs .a3{height:100%;width:auto;aspect-ratio:1}
 html.lock .shelf{margin:0;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 html.lock .cards{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:10px}
 html.lock .card{display:block;padding:6px;border-radius:20px;aspect-ratio:1}
 html.lock .ic{width:100%;height:100%;border-radius:14px}
-html.lock .ic svg{width:88%;height:88%}
+html.lock .ic .a3{width:100%;height:100%}
 html.lock .pad{flex:1 1 0;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:6px}
 html.lock .k{order:var(--o);min-height:0;font-size:clamp(30px,6vh,56px);border-radius:18px}
 html.lock:not(.sv) .shelf,html.lock.sv .pad{display:none}
 html.lock .lines,html.lock .shelf,html.lock .sheet{touch-action:pan-y;overscroll-behavior:contain}
 html.lock .camov{border-radius:22px 22px 0 0}
-html.lock .camhint{display:block;position:absolute;left:50%;top:2%;height:22%;width:30%;margin-left:-15%;animation:poke 1.4s ease-in-out infinite}
+html.lock .a3.camhint{display:block;position:absolute;left:50%;top:3%;height:auto;width:min(22%,110px);aspect-ratio:1;transform:translateX(-50%);animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translate(-50%,-10px) scale(1.06)}}
 html.lock #camDone{height:clamp(56px,10vh,90px);display:grid;place-items:center}
-html.lock #camDone svg{height:70%}
+html.lock #camDone .a3{height:min(84%,70px);width:auto;aspect-ratio:1}
 @media(orientation:portrait){html.lock .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
 @media(orientation:landscape){html.lock.lock{--h:46vh}html.lock .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}html.lock .deck{flex:1 1 0}html.lock .big{height:100%}html.lock .camov{border-radius:22px 0 0 22px}}
 /* the shop: customer, conveyor belt, scanner, register, bag */
 html.lock{--h:clamp(150px,25vh,320px)}
 @media(max-height:480px){html.lock .wrap{gap:4px}html.lock .lockb{min-height:28px}}
+/* 3D pictures (art.webp, 5 by 4) */
+.a3{display:block;width:100%;height:100%;background:url(art.webp) calc(var(--x)*25%) calc(var(--y)*33.3333%)/500% 400% no-repeat}
+.boot body{visibility:hidden}
+/* the 3D shop fills the top (upright) or the left (sideways); everything else is a cream panel */
+.s3{position:absolute;left:0;top:0;right:0;bottom:0;display:none}
+.s3 canvas{display:block;width:100%;height:100%}
+html.lock.g3{--bg:#fff2dc;--card:#fff;--ink:#3b2a20;--soft:#8a6f5c;--line:#f3dfc0;--sun:#ffc93a;--sun2:#e3a200;color-scheme:light}
+html.lock.g3 .s3{display:block}
+html.lock.g3 .stage>:not(.s3),html.lock.g3 .disp{display:none}
+html.lock.g3 .wrap{padding:0;gap:0}
+html.lock.g3 .top{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px)}
+html.lock.g3 .lockb{min-height:38px;width:46px;padding:0;justify-content:center;background:#ffffffd9;border:0;color:#a08773;box-shadow:0 3px 8px #6b3f1a30}
+html.lock.g3 .reg{display:contents}
+html.lock.g3 .main{gap:0;background:var(--bg)}
+html.lock.g3 .stage{height:auto;min-height:0;border-radius:0;background:#c9efe4}
+html.lock.g3 .deck{position:relative;z-index:3;background:var(--bg)}
+html.lock.g3 .big{height:clamp(84px,13.5vh,170px);border-radius:30px}
+html.lock.g3 .big .art{height:96%;width:auto;max-width:none;aspect-ratio:1}
+html.lock.g3 .cam{background:linear-gradient(#8ad6ff,#4cb4f5);box-shadow:inset 0 3px 0 #ffffff80,0 7px 0 #2b8bd0,0 13px 18px #2b8bd040}
+html.lock.g3 .pay{background:linear-gradient(#ffe07a,#ffc42e);box-shadow:inset 0 3px 0 #ffffff90,0 7px 0 #dd9d00,0 13px 18px #dd9d0040}
+html.lock.g3 .big:active{transform:translateY(6px) scale(.97)}
+html.lock.g3 .hand{right:-4px;bottom:-30px;width:72px;height:72px;filter:drop-shadow(0 4px 5px #6b3f1a55)}
+html.lock.g3 .rcpt{padding:14px 14px calc(env(safe-area-inset-bottom) + 6px);gap:10px;background:var(--bg)}
+html.lock.g3 .ptabs{gap:12px}
+html.lock.g3 .ptabs button{height:clamp(52px,7.4vh,76px);border:0;border-radius:22px;background:#f8e3bf;opacity:1;padding:3px;filter:saturate(.75)}
+html.lock.g3 .ptabs button.on{background:#fff;box-shadow:0 4px 0 #f0d5a6,0 8px 14px #b77a2c26;filter:none}
+html.lock.g3 .ptabs .a3{height:100%;width:auto;aspect-ratio:1}
+html.lock.g3 .shelf{padding:2px 2px 8px}
+html.lock.g3 .card{border:0;border-radius:24px;padding:7px;background:#fff;box-shadow:0 5px 0 #f0d5a6,0 9px 14px #b77a2c26}
+html.lock.g3 .card:active{transform:translateY(4px) scale(.95)}
+html.lock.g3 .ic{border-radius:18px;background:none}
+html.lock.g3 .k{border-radius:24px;background:var(--kc);color:#fff;box-shadow:inset 0 3px 0 #ffffff70,inset 0 -6px 0 #0000001f,0 8px 14px #b77a2c33;font-weight:700;text-shadow:0 2px 0 #0002}
+html.lock.g3 #shelfBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px}
+html.lock.g3 .cards{display:contents}
+@media(min-width:700px) and (min-height:600px){html.lock.g3 #shelfBody{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:16px}}
+@media(orientation:landscape) and (min-height:600px){html.lock.g3 #shelfBody{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.lock.g3 .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}html.lock.g3 [data-k="0"]{grid-column:2}}
+html.lock.g3 .kov{border-radius:30px 30px 0 0}
+html.lock.g3 .kpay button{border-radius:38px;background:linear-gradient(#fff,#fffaf0);box-shadow:0 9px 0 #f0d5a6,0 18px 24px #b77a2c33}
+html.lock.g3 .camov{border-radius:30px 30px 0 0}
+html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:26px;box-shadow:0 6px 0 #dd9d00}
+@media(orientation:portrait){html.lock.g3 .main{grid-template-rows:calc(41% + env(safe-area-inset-top)/2) auto minmax(0,1fr)}html.lock.g3 .s3{bottom:10px}html.lock.g3 .deck{margin-top:-26px;border-radius:30px 30px 0 0;padding:16px 14px 0}}
+@media(orientation:landscape){html.lock.g3 .main{grid-template-columns:58% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}html.lock.g3 .stage{grid-row:1/3}html.lock.g3 .s3{right:18px}html.lock.g3 .deck{margin-left:-26px;border-radius:30px 0 0 0;padding:calc(env(safe-area-inset-top) + 54px) calc(env(safe-area-inset-right) + 14px) 0 16px}html.lock.g3 .rcpt{z-index:2;margin-left:-26px;padding-left:16px;padding-right:calc(env(safe-area-inset-right) + 14px)}html.lock.g3 .big{height:clamp(74px,19vh,150px)}html.lock.g3 .kov,html.lock.g3 .camov{border-radius:30px 0 0 30px}}
+@media(max-height:480px){html.lock.g3 .deck{padding-top:calc(env(safe-area-inset-top) + 50px)}html.lock.g3 .rcpt{gap:8px;padding-top:12px}html.lock.g3 .hand{width:56px;height:56px;bottom:-20px}}
 @media(prefers-reduced-motion:reduce){html:not(.lock) *{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -298,7 +343,7 @@ html.lock{--h:clamp(150px,25vh,320px)}
 
 <main class="main">
   <section class="reg" id="reg" aria-label="收銀機">
-    <div class="stage" id="stage">
+    <div class="stage" id="stage"><div class="s3" id="s3"></div>
       <svg class="sbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" data-art="shop" aria-hidden="true"></svg>
       <button class="cust" id="cust" type="button" aria-label="客人"></button>
       <span class="slip" id="slip"></span>
@@ -314,9 +359,9 @@ html.lock{--h:clamp(150px,25vh,320px)}
     <div class="deck">
       <div class="pad" id="pad"></div>
       <div class="side">
-        <button class="big cam" id="camBtn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="4" fill="#3b3f46"/><path d="M11 9l2-4h6l2 4z" fill="#3b3f46"/><circle cx="16" cy="18" r="6" fill="#9fd3ff" stroke="#fff" stroke-width="2"/></svg><span class="t">相機掃描</span><svg class="art" viewBox="0 0 64 64" data-art="scan"></svg><svg class="hand" viewBox="0 0 48 60" data-art="hand"></svg></button>
+        <button class="big cam" id="camBtn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="4" fill="#3b3f46"/><path d="M11 9l2-4h6l2 4z" fill="#3b3f46"/><circle cx="16" cy="18" r="6" fill="#9fd3ff" stroke="#fff" stroke-width="2"/></svg><span class="t">相機掃描</span><i class="a3 art" data-a="scan"></i><i class="a3 hand" data-a="hand"></i></button>
         <input class="vh" type="file" id="photo" accept="image/*" capture="environment">
-        <button class="big pay" id="checkout" type="button"><span class="t" id="payT">結帳</span><svg class="art" viewBox="0 0 64 64" data-art="money"></svg><svg class="hand" viewBox="0 0 48 60" data-art="hand"></svg></button>
+        <button class="big pay" id="checkout" type="button"><span class="t" id="payT">結帳</span><i class="a3 art" data-a="money"></i><i class="a3 hand" data-a="hand"></i></button>
       </div>
     </div>
     <button class="drawer" id="drawer" type="button" aria-label="錢櫃，按一下開關"><span class="slots"><span class="sl"><i style="--m:#4a7cc2"></i><i style="--m:#b5653f"></i><i style="--m:#d24b43"></i><i class="co" style="--m:#e1b23a"></i><i class="co" style="--m:#c7ccd2"></i></span></span><span class="front"></span></button>
@@ -331,7 +376,7 @@ html.lock{--h:clamp(150px,25vh,320px)}
       <div class="stamp" id="stamp" hidden>已付款</div>
     </div>
     <div class="rbtns"><button class="sec" id="undo" type="button">取消上一件</button><button class="sec" id="clear" type="button">清空</button><button class="pri" id="next" type="button" hidden>下一位客人</button></div>
-    <div class="ptabs"><button id="tS" class="on" type="button" aria-label="商品"><svg viewBox="0 0 48 48" data-art="apple"></svg></button><button id="tN" type="button" aria-label="數字"><svg viewBox="0 0 84 40" data-art="nums"></svg></button></div>
+    <div class="ptabs"><button id="tS" class="on" type="button" aria-label="商品"><i class="a3" data-a="basket"></i></button><button id="tN" type="button" aria-label="數字"><i class="a3" data-a="nums"></i></button></div>
   </aside>
 </main>
 
@@ -440,53 +485,38 @@ html.lock{--h:clamp(150px,25vh,320px)}
   <video id="camV" playsinline muted autoplay></video>
   <div class="win" id="win" aria-hidden="true"><i></i></div>
   <div class="camtop" id="camMsg">把條碼放進框框裡</div>
-  <svg class="camhint" viewBox="0 0 64 64" data-art="pack" aria-hidden="true"></svg>
+  <i class="a3 camhint" data-a="pack"></i>
   <div class="cambot">
     <div class="camlast" id="camLast" hidden></div>
-    <div class="row"><label class="btn sec" for="photo" id="camPhoto" hidden>改用拍照</label><button class="pri" id="camDone" type="button"><span class="t">完成</span><svg class="art" viewBox="0 0 48 48" data-art="check"></svg></button></div>
+    <div class="row"><label class="btn sec" for="photo" id="camPhoto" hidden>改用拍照</label><button class="pri" id="camDone" type="button"><span class="t">完成</span><i class="a3 art" data-a="check"></i></button></div>
   </div>
 </div>
 
 <div class="kov" id="kPay" hidden role="dialog" aria-modal="true" aria-label="付錢">
   <button class="x" id="kX" type="button" aria-label="回去">×</button>
-  <div class="kpay"><button id="kCash" type="button" aria-label="付現金"><svg viewBox="0 0 64 64" data-art="money"></svg></button><button id="kCard" type="button" aria-label="刷卡"><svg viewBox="0 0 64 64" data-art="card"></svg></button></div>
+  <div class="kpay"><button id="kCash" type="button" aria-label="付現金"><i class="a3" data-a="money"></i></button><button id="kCard" type="button" aria-label="刷卡"><i class="a3" data-a="card"></i></button></div>
 </div>
-<button class="kov yay" id="kYay" type="button" hidden aria-label="完成"><svg viewBox="0 0 64 64" data-art="smile"></svg></button>
+<button class="kov yay" id="kYay" type="button" hidden aria-label="完成"><i class="a3" data-a="smile"></i></button>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="three.min.js"></script>
+<script src="shop3d.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
-const ICONS={
- milk:'<path d="M14 16L24 6l10 10v26H14z" fill="#fff" stroke="#3a7bd5" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 16h20" stroke="#3a7bd5" stroke-width="2.5"/><rect x="18" y="24" width="12" height="10" rx="2" fill="#3a7bd5"/>',
- apple:'<circle cx="19" cy="28" r="12" fill="#e5342f"/><circle cx="29" cy="28" r="12" fill="#e5342f"/><circle cx="16" cy="23" r="3" fill="#fff6"/><path d="M24 17q1-6 5-8" stroke="#6b3d1e" stroke-width="2.5" fill="none"/><path d="M26 13q6-4 10 0-5 4-10 0z" fill="#3aa85a"/>',
- bread:'<path d="M10 22q0-12 14-12t14 12q-4 2-4 4v14H14V26q0-2-4-4z" fill="#d98e3a"/><path d="M16 23q0-7 8-7t8 7v14H16z" fill="#fbe3b3"/>',
- banana:'<path d="M9 13q3 25 29 23 4-2 2-4-21 0-25-20z" fill="#ffd23f" stroke="#c99a00" stroke-width="2" stroke-linejoin="round"/><path d="M8 11l3 3" stroke="#6b4a10" stroke-width="3" stroke-linecap="round"/>',
- cookie:'<circle cx="24" cy="24" r="16" fill="#d9954a"/><circle cx="24" cy="24" r="16" fill="none" stroke="#b97530" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="#5a3418"/><circle cx="29" cy="21" r="2.6" fill="#5a3418"/><circle cx="21" cy="30" r="2.6" fill="#5a3418"/><circle cx="31" cy="31" r="2" fill="#5a3418"/>',
- juice:'<rect x="15" y="14" width="18" height="28" rx="4" fill="#ff9f1c"/><rect x="19" y="6" width="10" height="9" rx="2" fill="#2d9a4e"/><circle cx="24" cy="29" r="6" fill="#ffe3a3"/><path d="M24 23v12M18 29h12" stroke="#ff9f1c" stroke-width="1.5"/>',
- egg:'<ellipse cx="18" cy="27" rx="9" ry="12" fill="#fff3df" stroke="#d8b98a" stroke-width="2"/><ellipse cx="31" cy="28" rx="9" ry="12" fill="#fff3df" stroke="#d8b98a" stroke-width="2"/>',
- pudding:'<path d="M12 38l4-22h16l4 22z" fill="#f7c35f"/><path d="M16 16q8-6 16 0l-1 5q-7-3-14 0z" fill="#8a4b1f"/><rect x="9" y="38" width="30" height="4" rx="2" fill="#9fb3c8"/>'
-};
 const PRODUCTS=[{n:'鮮奶',p:45,c:'#3a7bd5',i:'milk'},{n:'蘋果',p:30,c:'#e5342f',i:'apple'},{n:'吐司',p:55,c:'#d98e3a',i:'bread'},{n:'香蕉',p:25,c:'#e8b800',i:'banana'},{n:'餅乾',p:35,c:'#b97530',i:'cookie'},{n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice'},{n:'雞蛋',p:75,c:'#c9a46a',i:'egg'},{n:'布丁',p:20,c:'#8a4b1f',i:'pudding'}];
 
 /* ---------- pictures for the toddler screens ---------- */
-const BARS=[[17,3],[22,2],[26,4],[32,2],[36,3],[41,2],[45,3]].map(([x,w])=>`<rect x="${x}" y="17" width="${w}" height="30" fill="#222"/>`).join('');
+const A3='milk,apple,bread,banana,cookie,juice,egg,pudding,book,box,scan,money,card,smile,check,hand,nums,basket,pack'.split(',');
+const at3=k=>{const i=Math.max(0,A3.indexOf(k));return `--x:${i%5};--y:${i/5|0}`};
+const a3=(k,st='')=>`<i class="a3" style="${at3(k)}${st}"></i>`;
+document.querySelectorAll('[data-a]').forEach(e=>{e.style.cssText=at3(e.dataset.a)});
+// flat drawings for the plain stage, used only where 3D does not work
 const ART={
- scan:BARS+'<path d="M6 18V10a4 4 0 0 1 4-4h8M46 6h8a4 4 0 0 1 4 4v8M58 46v8a4 4 0 0 1-4 4h-8M18 58h-8a4 4 0 0 1-4-4v-8" fill="none" stroke="#2f7de1" stroke-width="5" stroke-linecap="round"/><path d="M8 32h48" stroke="#ff3b30" stroke-width="4" stroke-linecap="round"/>',
- pack:'<rect x="7" y="6" width="50" height="52" rx="8" fill="#ffb84d" stroke="#b56a12" stroke-width="3"/><rect x="12" y="13" width="40" height="38" rx="4" fill="#fff"/>'+BARS,
- money:'<rect x="3" y="12" width="52" height="30" rx="5" fill="#d24b43" stroke="#8f2a24" stroke-width="2.5"/><circle cx="29" cy="27" r="8" fill="#ffd9d4"/><circle cx="46" cy="44" r="14" fill="#ffd34d" stroke="#b98a00" stroke-width="3"/><circle cx="46" cy="44" r="7" fill="none" stroke="#b98a00" stroke-width="2.5"/>',
- card:'<rect x="4" y="13" width="56" height="38" rx="7" fill="#5a5fe0" stroke="#34389c" stroke-width="2.5"/><rect x="5" y="20" width="54" height="8" fill="#23265f"/><rect x="11" y="34" width="13" height="10" rx="2.5" fill="#f6d77a"/><path d="M42 35a6 6 0 0 1 0 9M47 32a11 11 0 0 1 0 15" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
- smile:'<circle cx="32" cy="32" r="28" fill="#ffd34d" stroke="#d99a00" stroke-width="3"/><circle cx="22" cy="26" r="4" fill="#3a2600"/><circle cx="42" cy="26" r="4" fill="#3a2600"/><path d="M17 37a15.5 15.5 0 0 0 30 0z" fill="#b3372f" stroke="#3a2600" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="35" r="4" fill="#ff9d7a"/><circle cx="50" cy="35" r="4" fill="#ff9d7a"/>',
- check:'<path d="M9 26l10 10 20-24" fill="none" stroke="#3a2600" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
- hand:'<path d="M17 8a5 5 0 0 1 10 0v18l10 3c4 1 6 4 5 8l-3 12c-1 4-4 6-8 6H22c-3 0-5-1-7-4L5 37c-2-3 1-7 5-5l7 5z" fill="#ffe0bd" stroke="#6b3f1a" stroke-width="3" stroke-linejoin="round"/>',
- nums:'<g font-family="Huninn,system-ui,sans-serif" font-size="34" text-anchor="middle"><text x="15" y="32" fill="#d6342c">1</text><text x="42" y="32" fill="#1f6fd0">2</text><text x="69" y="32" fill="#128a45">3</text></g>',
- box:'<path d="M6 16L24 8l18 8v18l-18 8-18-8z" fill="#e0a860" stroke="#8a5a22" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 16l18 8 18-8M24 24v18" fill="none" stroke="#8a5a22" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 12l18 8v7" fill="none" stroke="#fff3d6" stroke-width="3"/>',
- book:'<path d="M24 12c-5-4-12-4-18-3v28c6-1 13-1 18 3 5-4 12-4 18-3V9c-6-1-13-1-18 3z" fill="#fff" stroke="#2f7de1" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v28M11 17h8M11 24h8M29 17h8M29 24h8" stroke="#2f7de1" stroke-width="2.5" stroke-linecap="round"/>',
- apple:ICONS.apple,
  shop:'<rect width="400" height="200" fill="#ffeecb"/><path d="M0 0h400v16H0z" fill="#e8433b"/>'+Array.from({length:10},(_,i)=>`<path d="M${i*40} 16h40v8a20 14 0 0 1-40 0z" fill="${i%2?'#fff':'#e8433b'}"/>`).join('')+[62,108].map((y,r)=>`<rect y="${y+26}" width="400" height="7" fill="#c98f4e"/>`+Array.from({length:14},(_,i)=>{const c=['#8fc9a8','#f0b27a','#9fc0ea','#f3d27a','#e6a1a1'][(i+r*2)%5];return i%3===1?`<circle cx="${i*29+16}" cy="${y+15}" r="11" fill="${c}"/>`:`<rect x="${i*29+6}" y="${y+(i%2?2:7)}" width="20" height="${i%2?24:19}" rx="4" fill="${c}"/>`}).join('')).join(''),
  mreg:'<rect x="14" y="3" width="36" height="20" rx="5" fill="#0d2818" stroke="#8f2a24" stroke-width="3"/><path d="M22 13h20" stroke="#8dff6a" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 8"/><path d="M11 24h42l7 22H4z" fill="#e8433b" stroke="#8f2a24" stroke-width="2.5" stroke-linejoin="round"/>'+[0,1,2,3,4,5].map(i=>`<rect x="${18+i%3*10}" y="${28+(i>2)*8}" width="8" height="6" rx="2" fill="${i===5?'#ffc928':'#fff8ec'}"/>`).join('')+'<g class="mdr"><rect x="5" y="36" width="54" height="13" fill="#ffd34d" opacity=".0"/><rect x="4" y="46" width="56" height="13" rx="3" fill="#b42b25" stroke="#8f2a24" stroke-width="2.5"/><rect x="26" y="50" width="12" height="4" rx="2" fill="#ffd9d4"/></g>',
  bag:'<path d="M20 12V7a10 7 0 0 1 20 0v5" fill="none" stroke="#1f7a46" stroke-width="3.5"/><path d="M4 10h52l-4 45H8z" fill="#35b36b" stroke="#1f7a46" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 42c-9-6-12-10-9-15 3-4 8-2 9 2 1-4 6-6 9-2 3 5 0 9-9 15z" fill="#fff"/>'
@@ -495,7 +525,6 @@ const ART={
 const WHO=[{c:'#b97a45',i:'#e9c39a',s:'#2f7de1',e:'<circle cx="24" cy="22" r="12"/><circle cx="76" cy="22" r="12"/>'},{c:'#f4efe8',i:'#ffc2cc',s:'#ff8a5c',e:'<ellipse cx="34" cy="6" rx="9" ry="24"/><ellipse cx="66" cy="6" rx="9" ry="24"/>'},{c:'#f2a541',i:'#ffe2b5',s:'#35a874',e:'<path d="M18 34L20 4l24 14zM82 34L80 4 56 18z"/>'}];
 const animal=w=>`<svg viewBox="0 -20 100 144" aria-hidden="true"><g stroke="#5b3a1e" stroke-width="2.5" stroke-linejoin="round"><g fill="${w.c}">${w.e}</g><path d="M22 124c0-30 8-46 28-46s28 16 28 46z" fill="${w.s}"/><g class="arm"><path d="M76 92c10 2 16-4 18-12" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M76 92c10 2 16-4 18-12" fill="none" stroke="${w.c}" stroke-width="8.5" stroke-linecap="round"/></g><circle cx="50" cy="46" r="35" fill="${w.c}"/></g><ellipse cx="50" cy="58" rx="17" ry="13" fill="${w.i}"/><circle cx="37" cy="42" r="4.5" fill="#33231a"/><circle cx="63" cy="42" r="4.5" fill="#33231a"/><ellipse cx="50" cy="53" rx="5" ry="3.5" fill="#33231a"/><path d="M42 60a8.5 7 0 0 0 16 0" fill="none" stroke="#33231a" stroke-width="2.8" stroke-linecap="round"/><circle cx="25" cy="54" r="5" fill="#ff9d8a88"/><circle cx="75" cy="54" r="5" fill="#ff9d8a88"/></svg>`;
 document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=ART[e.dataset.art]});
-const svg=(k,b=48)=>`<svg viewBox="0 0 ${b} ${b}" aria-hidden="true">${ART[k]}</svg>`;
 
 /* ---------- EAN-13 ---------- */
 const chk=d=>{let s=0;for(let i=0;i<12;i++)s+=(+d[i])*(i%2?3:1);return String((10-s%10)%10)};
@@ -541,6 +570,10 @@ const beep=()=>tone(2350,0,.12);
 const click=()=>tone(1300,0,.04,'square',.05);
 const coin=()=>{tone(2600,0,.09,'triangle',.18);tone(3300,.05,.12,'triangle',.12)};
 const ching=()=>{tone(1568,0,.55,'triangle',.25);tone(2093,.13,.8,'triangle',.25)};
+const pop=i=>tone(520*Math.pow(1.0595,[0,2,4,5,7,9,11,12,14][i]||0),0,.16,'sine',.3);
+const bell=()=>{tone(988,0,.5,'sine',.22);tone(784,.22,.8,'sine',.22)};
+const hooray=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,i>2?.7:.2,'triangle',.22));
+const zip=()=>{for(let i=0;i<9;i++)tone(900+i%2*260,i*.062,.035,'square',.035)};
 const err=()=>{tone(330,0,.14);tone(250,.15,.2)};
 let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -630,8 +663,8 @@ function lookup(c){
 }
 function pic(it){
   if(it.img)return `<img src="${esc(it.img)}" alt="">`;
-  if(it.icon&&ICONS[it.icon])return `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[it.icon]}</svg>`;
-  if(locked)return svg(it.o==='書'||it.o==='雜誌'?'book':'box');
+  if(A3.includes(it.icon))return a3(it.icon);
+  if(locked)return a3(it.o==='書'||it.o==='雜誌'?'book':'box');
   return `<b>${esc((it.n||'?').slice(0,1))}</b>`;
 }
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.style.visibility='hidden'},true);
@@ -640,16 +673,21 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 
 /* ---------- state ---------- */
 const H=document.documentElement;
-let locked=false,flyFrom=null,seqT=[];
+let locked=false,flyFrom=null,seqT=[],coinT=0;
+// the 3D shop, or false when this device cannot show it
+const G=window.Shop3D&&Shop3D.init($('#s3'),{pop,land:()=>tone(240,0,.1,'sine',.3),bag:()=>pop(4),coin(){const t=Date.now();if(t-coinT>70){coinT=t;coin()}}})&&Shop3D;
+H.classList.toggle('g3',!!G);
+const power=()=>{if(!G)return;if(locked)G.fit();G.power(locked&&!document.hidden)};
+document.addEventListener('visibilitychange',power);
 let cart=[],paid=false,lastCode='',payInfo='',rno=LS.get('kp.no',1),mode='sell',entry='',regIdle=false;
 const total=()=>cart.reduce((a,x)=>a+x.p*x.q,0);
 const count=()=>cart.reduce((a,x)=>a+x.q,0);
 function show(name,tag,num,it){
   regIdle=false;
   $('#dname').innerHTML=esc(name)+(tag&&!String(name).includes(tag)?`<small>${esc(tag)}</small>`:'');
-  $('#seg').innerHTML=seg(num);
+  $('#seg').innerHTML=seg(num);if(G&&locked)G.screen(String(num).replace(/\D/g,'').slice(-6)||0);
   const ph=$('#dph');
-  if(it&&(locked||it.img||it.icon)){ph.innerHTML=pic(it);ph.hidden=false}else if(locked){ph.innerHTML=svg('pack',64);ph.hidden=false}else{ph.hidden=true;ph.innerHTML=''}
+  if(it&&(locked||it.img||it.icon)){ph.innerHTML=pic(it);ph.hidden=false}else if(locked){ph.innerHTML=a3('pack');ph.hidden=false}else{ph.hidden=true;ph.innerHTML=''}
   const d=$('#disp');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');
 }
 function showReg(msg,it){$('#cur').textContent=it?'NT$':'件商品';show(msg||'登錄模式：掃描要登錄的商品','',it?it.p:Object.keys(S.items).length,it);regIdle=!msg}
@@ -681,7 +719,7 @@ function add(it){
   if(paid)newReceipt();
   const ex=cart.find(x=>x.code===it.code);
   if(ex){ex.q++;ex.n=it.n;ex.p=it.p}else cart.push({code:it.code,n:it.n,p:it.p,o:it.o,q:1});
-  lastCode=it.code;render();const go=()=>{beep();show(it.n,it.o,it.p,it);say(speakItem(it))};
+  lastCode=it.code;render();const go=()=>{beep();if(locked&&!$('#kPay').hidden)return;show(it.n,it.o,it.p,it);say(speakItem(it))};
   if(locked)ride(it,go);else go();
 }
 function scan(raw,src){
@@ -715,10 +753,10 @@ $('#mSell').addEventListener('click',()=>{if(mode!=='sell')setMode('sell')});
 $('#mReg').addEventListener('click',()=>{if(mode!=='reg')setMode('reg')});
 
 /* ---------- keypad ---------- */
-$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" style="--o:${k==='0'?10:+k||11}">${k}</button>`).join('');
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" style="--o:${k==='0'?10:+k||11};--kc:#${'f282b4,ff7d6b,ffa347,f2bb1d,84c751,45be86,34b6c6,4fa8f0,7d8cf5,b080ee'.split(',')[+k]||'fff'}">${k}</button>`).join('');
 $('#pad').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  if(locked){click();show('','',k);$('#dph').innerHTML='<span class="dots">'+Array.from({length:+k},(_,i)=>svg('apple').replace('<svg',`<svg style="--d:${i}"`)).join('')+'</span>';say('零一二三四五六七八九'[+k]);return}
+  if(locked){click();show('','',k);if(G&&!paid)G.apples(+k);$('#dph').innerHTML='<span class="dots">'+Array.from({length:+k},(_,i)=>a3('apple',`;--d:${i}`)).join('')+'</span>';say('零一二三四五六七八九'[+k]);return}
   if(k==='清除'){entry='';click();if(mode==='reg')showReg();else show('歡迎光臨，請掃描商品','',paid?0:total());return}
   if(k==='輸入'){if(!entry){err();return}const v=entry;entry='';if(mode==='reg')route(v,'pad');else scan(v,v.length<=5?'pad':'gun');return}
   if(entry.length<13)entry+=k;click();if(mode==='reg')$('#cur').textContent='';show((mode==='reg'?'條碼 ':'輸入 ')+entry,'',entry);
@@ -1013,7 +1051,7 @@ $('#checkout').addEventListener('click',()=>{
   if(mode==='reg'){openProduct('');return}
   if(paid){if(!locked)newReceipt();return}
   if(!cart.length){err();show('還沒有商品喔','',0);say('還沒有商品喔');return}
-  if(locked){closeCam();place('#kPay');place('#kYay');show('','',total());$('#dph').innerHTML=svg('money',64);$('#kPay').hidden=false;hop();kOpen=Date.now();say('點一下錢，或點一下卡片');return}
+  if(locked){closeCam();place('#kPay');place('#kYay');show('','',total());$('#dph').innerHTML=a3('money');$('#kPay').classList.remove('did');$('#kPay').hidden=false;hop();kOpen=Date.now();say('點一下錢，或點一下卡片');return}
   given=0;setPay('cash');$('#ov').hidden=false;renderPay();say(`總共${total()}元`);
 });
 $('#money').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;given+=+b.dataset.v;coin();renderPay()});
@@ -1044,6 +1082,7 @@ const later=(ms,f)=>seqT.push(setTimeout(f,ms));
 // camera and pay screens cover everything except the stage and the price
 function place(q){
   const st=$(q).style;st.top=st.left='';if(!locked)return;
+  if(G){const b=$('#stage').getBoundingClientRect();if(innerWidth>innerHeight)st.left=b.right-26+'px';else st.top=b.bottom-26+'px';return}
   const d=$('#disp').getBoundingClientRect(),r=$('#reg').getBoundingClientRect();
   if(innerWidth>innerHeight)st.left=r.right+6+'px';else st.top=d.bottom+6+'px';
 }
@@ -1055,9 +1094,12 @@ function fly(html,from,to,ms,end){
   e.style.transform=c(from);move(e,[{transform:c(from)},{transform:c(mid,-20)+` scale(${(1+k)/2})`},{transform:c(to)+` scale(${k})`}],ms);
   setTimeout(()=>{e.remove();end&&end()},calm()?0:ms);
 }
-function fillBag(){$('#bagin').innerHTML=cart.flatMap(x=>Array(Math.min(x.q,3)).fill(x)).slice(-3).map(x=>`<span>${pic(x.code[0]==='K'?{n:x.n}:lookup(x.code))}</span>`).join('')}
+const inCart=()=>cart.flatMap(x=>Array(Math.min(x.q,3)).fill(x)).slice(-3).map(x=>x.code[0]==='K'?{n:x.n,code:x.code}:lookup(x.code));
+const as3=it=>({...it,icon:it.icon||(it.o==='書'||it.o==='雜誌'?'book':'')});
+function fillBag(){if(G){G.setBag(inCart().map(as3));return}$('#bagin').innerHTML=inCart().map(x=>`<span>${pic(x)}</span>`).join('')}
 // one product: onto the belt, under the scanner (beep), into the bag
 function ride(it,go){
+  if(G){const from=flyFrom,no=rno,run=()=>{if(no===rno&&locked)G.item(as3(it),!!from,go)};flyFrom=null;if(from)fly(pic(it),from,G.spot(),260,run);else run();return}
   const st=$('#stage'),R=st.getBoundingClientRect(),h=R.height,w=R.width,z=h*.31,no=rno,html=pic(it),from=flyFrom;flyFrom=null;
   const start=()=>{
     const e=document.createElement('span');e.className='sit';e.innerHTML=html;st.appendChild(e);
@@ -1070,25 +1112,35 @@ function ride(it,go){
   };
   if(from)fly(html,from,{left:R.left+8,top:R.bottom-h*.13-z,width:z,height:z},280,start);else start();
 }
-const hop=()=>move($('#cust'),[{transform:'none'},{transform:'translateY(-14%) rotate(-4deg)'},{transform:'none'},{transform:'translateY(-9%) rotate(4deg)'},{transform:'none'}],700);
+const hop=()=>G?G.hello():move($('#cust'),[{transform:'none'},{transform:'translateY(-14%) rotate(-4deg)'},{transform:'none'},{transform:'translateY(-9%) rotate(4deg)'},{transform:'none'}],700);
 function welcome(){
+  if(G){G.enter(rno);fillBag();bell();return}
   $('#cust').innerHTML=animal(WHO[rno%WHO.length]);fillBag();
   move($('#cust'),[{transform:'translateX(-130%)'},{transform:'translate(-95%,-7%) rotate(-4deg)'},{transform:'translateX(-65%) rotate(4deg)'},{transform:'translate(-30%,-7%) rotate(-4deg)'},{transform:'none'}],1000);
 }
-function stopShow(){seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
+function stopShow(){if(G)G.clear();seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
 function coins(){
   const st=$('#stage'),h=st.clientHeight;
   for(let i=0;i<7;i++){const c=document.createElement('span');c.className='coinp';c.style.left='50%';c.style.bottom=h*.28+'px';st.appendChild(c);const x=(i-3)*h*.13;move(c,[{transform:'none',opacity:1},{transform:`translate(${x*.6}px,${-h*(.35+i%3*.08)}px)`,opacity:1},{transform:`translate(${x}px,${h*.1}px)`,opacity:0}],{duration:800,delay:i*35});setTimeout(()=>c.remove(),calm()?0:850+i*35)}
 }
 // paying: money or card goes to the register, receipt prints, customer takes the bag home
 function paidShow(m,t){
-  const from=$(m==='cash'?'#kCash svg':'#kCard svg').getBoundingClientRect(),mr=$('#mreg').getBoundingClientRect(),cu=$('#cust'),bag=$('#bag');
-  show('','',t);$('#dph').innerHTML=svg(m==='cash'?'money':'card',64);kOpen=Date.now();
-  fly(svg(m==='cash'?'money':'card',64),from,{left:mr.left+mr.width*.15,top:mr.top+mr.height*.15,width:mr.width*.7,height:mr.height*.7},600);
+  if(G){
+    show('','',t);kOpen=Date.now();G.pay(m);$('#kPay').classList.add('did');$('#kCash').classList.toggle('hit',m==='cash');$('#kCard').classList.toggle('hit',m!=='cash');
+    later(690,()=>{if(m==='cash')ching();else{beep();tone(1760,.16,.3,'sine',.25)}});
+    later(1700,()=>{G.receipt();zip()});
+    later(2500,()=>{$('#kPay').hidden=true;$('#kYay').hidden=false;say('謝謝光臨');hooray();G.cheer()});
+    later(3900,()=>G.leave());
+    later(6000,()=>{newReceipt();say('歡迎光臨')});
+    return;
+  }
+  const from=$(m==='cash'?'#kCash i':'#kCard i').getBoundingClientRect(),mr=$('#mreg').getBoundingClientRect(),cu=$('#cust'),bag=$('#bag');
+  show('','',t);$('#dph').innerHTML=a3(m==='cash'?'money':'card');kOpen=Date.now();
+  fly(a3(m==='cash'?'money':'card'),from,{left:mr.left+mr.width*.15,top:mr.top+mr.height*.15,width:mr.width*.7,height:mr.height*.7},600);
   const hold={duration:500,easing:'ease-out',fill:'forwards'};
   later(600,()=>{if(m==='cash'){$('#mreg').classList.add('open');ching();coins()}else{beep();move($('#mreg'),[{transform:'none'},{transform:'scale(1.15)'},{transform:'none'}],350)}});
   later(1200,()=>{$('#mreg').classList.remove('open');move($('#slip'),[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],hold)});
-  later(1800,()=>{$('#kPay').hidden=true;$('#kYay').hidden=false;$('#dph').innerHTML=svg('smile',64);say('謝謝光臨');hop();move($('#slip'),[{transform:'none',opacity:1},{transform:'translateX(-260%) scale(.6)',opacity:0}],hold)});
+  later(1800,()=>{$('#kPay').hidden=true;$('#kYay').hidden=false;$('#dph').innerHTML=a3('smile');say('謝謝光臨');hop();move($('#slip'),[{transform:'none',opacity:1},{transform:'translateX(-260%) scale(.6)',opacity:0}],hold)});
   later(2500,()=>{
     cu.style.zIndex=1;
     const W=$('#stage').clientWidth,dx=bag.offsetLeft-cu.offsetLeft-cu.offsetWidth*.75,out={duration:1300,easing:'ease-in',fill:'forwards'};
@@ -1097,6 +1149,11 @@ function paidShow(m,t){
   });
   later(4000,()=>{newReceipt();say('歡迎光臨')});
 }
+$('#s3').addEventListener('pointerdown',e=>{
+  if(!G||!locked)return;const k=G.poke(e.clientX,e.clientY);
+  if(paid){pop(5);return}
+  if(k==='cust'){G.hello();say('你好')}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
+});
 $('#cust').addEventListener('click',()=>{if(paid)return;hop();say('你好')});
 $('#mreg').addEventListener('click',()=>{if(paid)return;const o=$('#mreg').classList.toggle('open');if(o){ching();coins()}else click()});
 const VP=$('meta[name=viewport]'),VP0=VP.content;
@@ -1109,12 +1166,12 @@ function setLock(on){
   else{$('.wrap').insertBefore($('#shelf'),$('#parents'));$('.deck').prepend($('#pad'))}
   entry='';locked=on;H.classList.toggle('lock',on);shelfTab(on);
   VP.content=VP0+(on?',maximum-scale=1,user-scalable=no':'');
-  lastCode='';render();renderShelf();fillBag();show('歡迎光臨，請掃描商品','',total());if(on)welcome();
+  lastCode='';render();renderShelf();if(on)fillBag();show('歡迎光臨，請掃描商品','',total());if(on)welcome();power();
 }
 $('#kX').addEventListener('click',()=>{if(paid)return;$('#kPay').hidden=true;click()});
 $('#kCash').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('cash')});
 $('#kCard').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('card')});
-$('#kYay').addEventListener('click',()=>{if(Date.now()-kOpen>2600&&paid)newReceipt()});
+$('#kYay').addEventListener('click',()=>{if(Date.now()-kOpen>3200&&paid)newReceipt()});
 const lockB=$('#lock');
 const endHold=()=>{clearTimeout(holdT);holdT=0;lockB.classList.remove('hold')};
 let justUnlocked=false;
@@ -1145,6 +1202,7 @@ for(const ev of ['gesturestart','contextmenu','dragstart'])document.addEventList
 /* ---------- start ---------- */
 render();focusChip();show('歡迎光臨，請掃描商品','',0);renderShelf();
 setLock(true);toast('家長：按住右上角的鎖 3 秒，可以登錄商品');
+H.classList.remove('boot');
 initStore();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }

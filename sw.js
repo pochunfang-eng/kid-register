@@ -1,13 +1,15 @@
 // 小小收銀機 offline support.
 // The page itself is fetched from the network first (so updates arrive), the
-// rest comes from the cache. Bump VERSION when icons or zxing.min.js change.
-const VERSION = 'kr-v1';
+// rest comes from the cache. Bump VERSION when any file below changes, and the
+// ?v= of shop3d.js (here and in index.html) when that script changes.
+const VERSION = 'kr-v2';
 const FONTS = 'kr-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './zxing.min.js',
+  './three.min.js', './shop3d.js?v=2', './art.webp', './bg.webp',
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -29,7 +31,7 @@ self.addEventListener('fetch', e => {
       }).catch(() => caches.match('./index.html')));
       return;
     }
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).catch(() => caches.match(req, { ignoreSearch: true }))));
     return;
   }
 
