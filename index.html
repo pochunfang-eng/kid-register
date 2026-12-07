@@ -207,7 +207,7 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .kpay button+button{animation-delay:.65s}
 .kpay .a3{width:min(92%,27vh);height:auto;aspect-ratio:1}
 .did button{animation:none!important;transition:opacity .2s}
-.did button:not(.hit){opacity:.2}
+.did .x,.did #kCard{opacity:.2}
 .yay{border:0}
 .yay .a3{width:min(60vw,38vh);height:min(60vw,38vh);animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pulse{50%{transform:scale(1.06)}}
@@ -321,6 +321,9 @@ html.lock.g3 #shelfBody{display:grid;grid-template-columns:repeat(auto-fill,minm
 html.lock.g3 .cards{display:contents}
 @media(min-width:700px) and (min-height:600px){html.lock.g3 #shelfBody{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:16px}}
 @media(orientation:landscape) and (min-height:600px){html.lock.g3 #shelfBody{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.lock.g3 .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}html.lock.g3 [data-k="0"]{grid-column:2}}
+html.lock.g3.cp .s3{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5}
+.cx{display:none}
+html.lock.g3.cp:not(.paid) .cx{display:block;position:fixed;z-index:6;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:52px;background:#ffffffe0;font-size:30px;border:0;box-shadow:0 3px 8px #6b3f1a30}
 html.lock.g3 .kov{border-radius:30px 30px 0 0}
 html.lock.g3 .kpay button{border-radius:38px;background:linear-gradient(#fff,#fffaf0);box-shadow:0 9px 0 #f0d5a6,0 18px 24px #b77a2c33}
 html.lock.g3 .camov{border-radius:30px 30px 0 0}
@@ -496,12 +499,13 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
   <button class="x" id="kX" type="button" aria-label="回去">×</button>
   <div class="kpay"><button id="kCash" type="button" aria-label="付現金"><i class="a3" data-a="money"></i></button><button id="kCard" type="button" aria-label="刷卡"><i class="a3" data-a="card"></i></button></div>
 </div>
+<button class="x cx" id="cX" type="button" aria-label="回去">×</button>
 <button class="kov yay" id="kYay" type="button" hidden aria-label="完成"><i class="a3" data-a="smile"></i></button>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=2"></script>
+<script src="shop3d.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -573,6 +577,10 @@ const ching=()=>{tone(1568,0,.55,'triangle',.25);tone(2093,.13,.8,'triangle',.25
 const pop=i=>tone(520*Math.pow(1.0595,[0,2,4,5,7,9,11,12,14][i]||0),0,.16,'sine',.3);
 const bell=()=>{tone(988,0,.5,'sine',.22);tone(784,.22,.8,'sine',.22)};
 const hooray=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,i>2?.7:.2,'triangle',.22));
+const hiss=(t0,dur,f0,f1,q,vol)=>{const c=actx();if(!c)return;try{const n=c.createBufferSource(),b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0),l=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+t0;for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;l.type='bandpass';l.Q.value=q;l.frequency.setValueAtTime(f0,t);l.frequency.linearRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(l);l.connect(g).connect(c.destination);n.start(t)}catch(e){}};
+const printing=()=>{for(let i=0;i<11;i++){hiss(i*.1545,.1,2600,2100,2.5,.5);tone(i%2?196:185,i*.1545,.09,'sawtooth',.035)}};
+const rip=()=>{hiss(0,.3,1500,5200,.8,.9);for(let i=0;i<7;i++)hiss(.03+i*.036,.02,4200,4200,1,.8)};
+const paidBeep=()=>{tone(1975,0,.16,'square',.1);tone(1975,0,.2,'sine',.25);tone(2637,.19,.35,'sine',.25)};
 const zip=()=>{for(let i=0;i<9;i++)tone(900+i%2*260,i*.062,.035,'square',.035)};
 const err=()=>{tone(330,0,.14);tone(250,.15,.2)};
 let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
@@ -698,7 +706,7 @@ function guide(){
   if(locked&&n&&!paid)guideT=setTimeout(()=>H.classList.add('g-pay'),5000);
 }
 function render(){
-  guide();
+  H.classList.toggle('paid',paid);guide();
   $('#lines').innerHTML=cart.length?cart.map((x,i)=>{
     const k=x.code[0]==='K',it=k?null:lookup(x.code);
     const sub=k?'用數字鍵打的價格':esc(x.code)+(x.o?` <i>· ${esc(x.o)}</i>`:'')+(it&&!it.reg&&!it.demo?' <i>· 未登錄</i>':'');
@@ -715,7 +723,7 @@ function render(){
 }
 function newReceipt(){stopShow();cart=[];paid=false;payInfo='';lastCode='';rno++;LS.set('kp.no',rno);$('#drawer').classList.remove('open');render();show('歡迎光臨，請掃描商品','',0);if(locked)welcome()}
 function add(it){
-  if(locked)$('#kPay').hidden=true;
+  if(locked){$('#kPay').hidden=true;if(H.classList.contains('cp')&&!paid)cardStop()}
   if(paid)newReceipt();
   const ex=cart.find(x=>x.code===it.code);
   if(ex){ex.q++;ex.n=it.n;ex.p=it.p}else cart.push({code:it.code,n:it.n,p:it.p,o:it.o,q:1});
@@ -1118,20 +1126,57 @@ function welcome(){
   $('#cust').innerHTML=animal(WHO[rno%WHO.length]);fillBag();
   move($('#cust'),[{transform:'translateX(-130%)'},{transform:'translate(-95%,-7%) rotate(-4deg)'},{transform:'translateX(-65%) rotate(4deg)'},{transform:'translate(-30%,-7%) rotate(-4deg)'},{transform:'none'}],1000);
 }
-function stopShow(){if(G)G.clear();seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
+function stopShow(){H.classList.remove('cp');if(G)G.clear();seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
 function coins(){
   const st=$('#stage'),h=st.clientHeight;
   for(let i=0;i<7;i++){const c=document.createElement('span');c.className='coinp';c.style.left='50%';c.style.bottom=h*.28+'px';st.appendChild(c);const x=(i-3)*h*.13;move(c,[{transform:'none',opacity:1},{transform:`translate(${x*.6}px,${-h*(.35+i%3*.08)}px)`,opacity:1},{transform:`translate(${x}px,${h*.1}px)`,opacity:0}],{duration:800,delay:i*35});setTimeout(()=>c.remove(),calm()?0:850+i*35)}
 }
+// the customer cheers, takes the bag home, and the next one comes in
+function bye(){
+  $('#kPay').hidden=true;$('#kYay').hidden=false;kOpen=Date.now()-2500;say('謝謝光臨');hooray();G.cheer();
+  later(1400,()=>G.leave());later(3500,()=>{newReceipt();say('歡迎光臨')});
+}
+// the receipt that comes out of the card reader: pictures of what was bought, then the price
+const artImg=new Image();artImg.src='art.webp';
+async function drawSlip(c){
+  const w=c.width,h=c.height,g=c.getContext('2d'),T=total(),F="'Huninn',ui-rounded,'PingFang TC',system-ui,sans-serif",rows=cart.slice(-4).map(x=>({x,it:x.code[0]==='K'?{n:x.n}:lookup(x.code)}));
+  const draw=()=>{
+    g.clearRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.lineTo(w,h-12);for(let i=0;i<=22;i++)g.lineTo(w-i*w/22,i%2?h-1:h-12);g.fill();
+    g.fillStyle='#ff6a7d';g.textAlign='center';g.textBaseline='middle';g.font='52px '+F;g.fillText('♥ 小小超市 ♥',w/2,50);g.strokeStyle='#b9b2aa';g.lineWidth=4;g.setLineDash([12,9]);
+    const line=y=>{g.beginPath();g.moveTo(24,y);g.lineTo(w-24,y);g.stroke()};line(92);
+    rows.forEach((r,i)=>{const R=Math.min(150,356/rows.length),y=102+i*R+(356-R*rows.length)/2,q=R-10,m=y+R/2;
+      if(r.img)g.drawImage(r.img,32,y+5,q,q);else if(artImg.naturalWidth){const k=Math.max(0,A3.indexOf(as3(r.it).icon||'box')),s=artImg.naturalWidth/5;g.drawImage(artImg,k%5*s,(k/5|0)*s,s,s,32,y+5,q,q)}
+      g.fillStyle='#4a4038';g.font=Math.min(64,R*.52)+'px '+F;g.textAlign='left';if(r.x.q>1)g.fillText('×'+r.x.q,q+50,m);g.textAlign='right';g.fillText(r.x.p*r.x.q,w-34,m)});
+    const y=470;line(y);g.fillStyle='#2b2420';g.font='78px '+F;g.textAlign='center';g.fillText('$'+T,w/2,y+58);
+    g.fillStyle='#222';let x=70;for(let i=0;x<w-74;i++){const b=3+(i*7%5)*2;g.fillRect(x,y+112,b,74);x+=b+4+(i*5%3)*3}
+  };
+  draw();for(const r of rows)if(r.it.img)try{r.img=await loadImg(r.it.img)}catch(e){}
+  try{if(!artImg.complete)await artImg.decode()}catch(e){}
+  draw();G.slipReady();
+}
+function cardPlay(){
+  const c=document.createElement('canvas');c.width=480;c.height=690;drawSlip(c);
+  $('#kPay').hidden=true;given=total();H.classList.add('cp');say('把卡片拿到讀卡機，嗶一下');
+  G.cardOpen({total:total(),slip:c,on(e){
+    if(e==='hint')say('把卡片拿到讀卡機，嗶一下');
+    if(e==='read'){paidBeep();finish('card')}
+    if(e==='ok')say('付款完成');
+    if(e==='print')printing();
+    if(e==='tear')say('把收據撕下來');
+    if(e==='rip')rip();
+    if(e==='back'){H.classList.remove('cp');G.fit();bye()}
+  }});
+}
+function cardStop(){H.classList.remove('cp');G.cardClose();G.fit()}
+$('#cX').addEventListener('click',()=>{if(paid||!H.classList.contains('cp'))return;cardStop();click();$('#checkout').click()});
 // paying: money or card goes to the register, receipt prints, customer takes the bag home
 function paidShow(m,t){
+  if(G&&m==='card')return; // the close-up runs the rest, see cardPlay
   if(G){
-    show('','',t);kOpen=Date.now();G.pay(m);$('#kPay').classList.add('did');$('#kCash').classList.toggle('hit',m==='cash');$('#kCard').classList.toggle('hit',m!=='cash');
-    later(690,()=>{if(m==='cash')ching();else{beep();tone(1760,.16,.3,'sine',.25)}});
+    show('','',t);kOpen=Date.now();G.pay();$('#kPay').classList.add('did');
+    later(690,ching);
     later(1700,()=>{G.receipt();zip()});
-    later(2500,()=>{$('#kPay').hidden=true;$('#kYay').hidden=false;say('謝謝光臨');hooray();G.cheer()});
-    later(3900,()=>G.leave());
-    later(6000,()=>{newReceipt();say('歡迎光臨')});
+    later(2500,bye);
     return;
   }
   const from=$(m==='cash'?'#kCash i':'#kCard i').getBoundingClientRect(),mr=$('#mreg').getBoundingClientRect(),cu=$('#cust'),bag=$('#bag');
@@ -1149,8 +1194,10 @@ function paidShow(m,t){
   });
   later(4000,()=>{newReceipt();say('歡迎光臨')});
 }
+let cardFinger=null;
+for(const [ev,k] of [['pointermove','move'],['pointerup','up'],['pointercancel','up']])addEventListener(ev,e=>{if(e.pointerId!==cardFinger)return;if(k==='up')cardFinger=null;G.cardTouch(k,e.clientX,e.clientY)});
 $('#s3').addEventListener('pointerdown',e=>{
-  if(!G||!locked)return;const k=G.poke(e.clientX,e.clientY);
+  if(!G||!locked)return;if(H.classList.contains('cp')){G.cardTouch('down',e.clientX,e.clientY);cardFinger=e.pointerId;return}const k=G.poke(e.clientX,e.clientY);
   if(paid){pop(5);return}
   if(k==='cust'){G.hello();say('你好')}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
 });
@@ -1170,7 +1217,7 @@ function setLock(on){
 }
 $('#kX').addEventListener('click',()=>{if(paid)return;$('#kPay').hidden=true;click()});
 $('#kCash').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('cash')});
-$('#kCard').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('card')});
+$('#kCard').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;click();if(G){cardPlay();return}given=total();finish('card')});
 $('#kYay').addEventListener('click',()=>{if(Date.now()-kOpen>3200&&paid)newReceipt()});
 const lockB=$('#lock');
 const endHold=()=>{clearTimeout(holdT);holdT=0;lockB.classList.remove('hold')};

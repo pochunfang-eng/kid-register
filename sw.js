@@ -2,10 +2,10 @@
 // The page itself is fetched from the network first (so updates arrive), the
 // rest comes from the cache. Bump VERSION when any file below changes, and the
 // ?v= of shop3d.js (here and in index.html) when that script changes.
-const VERSION = 'kr-v2';
+const VERSION = 'kr-v3';
 const FONTS = 'kr-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './zxing.min.js',
-  './three.min.js', './shop3d.js?v=2', './art.webp', './bg.webp',
+  './three.min.js', './shop3d.js?v=3', './art.webp', './bg.webp',
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

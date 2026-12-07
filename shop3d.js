@@ -392,19 +392,19 @@ function makeRenderer(o) {
 
 /* ---------- animation clock ---------- */
 const E = { lin: t => t, out: t => 1 - (1 - t) ** 3, in: t => t * t, io: t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, back: t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2, spring: t => 1 - exp(-6 * t) * cos(t * 15) };
-let jobs = [];
+let jobs = [], now = [];
 // run f(0..1) for d ms after a delay; grp lets a whole show be cancelled
 function run(d, f, { delay = 0, ease = E.lin, end, grp = 'x' } = {}) { const j = { t: -delay, d, f, ease, end, grp }; jobs.push(j); return j; }
 const wait = (ms, f, grp) => run(1, () => {}, { delay: ms, end: f, grp });
 function tick(dt) {
-  const L = jobs; jobs = [];
+  const L = now = jobs; jobs = [];
   for (const j of L) { j.t += dt; if (j.dead) continue; if (j.t < 0) { jobs.push(j); continue; } const k = min(1, j.t / j.d); j.f(j.ease(k), k); if (k < 1) jobs.push(j); else if (j.end) j.end(); }
 }
-const stop = grp => { for (const j of jobs) if (j.grp === grp) j.dead = true; jobs = jobs.filter(j => !j.dead); };
+const stop = grp => { for (const j of [...jobs, ...now]) if (j.grp === grp) j.dead = true; jobs = jobs.filter(j => !j.dead); };
 function squash(o, a = .3, d = 520, grp) { const b = o.userData.s || 1; run(d, (_, k) => { const s = a * exp(-4.5 * k) * cos(k * 15) * (1 - k); o.scale.set(b * (1 + s * .6), b * (1 - s), b * (1 + s * .6)); }, { grp }); }
 
 /* ---------- the shop ---------- */
-let R3, sc, cam, el, W = 1, HH = 1, reg, term, bag, beltTex, beam, line, glow, who = null, tag, rings, slip, on = false, last = 0, acc = 0, clock = 0, pr = 1, slow = 0, halfW = 3.2, nextAt = 0, focus = null, ptr = null;
+let R3, sc, cam, el, W = 1, HH = 1, reg, term, bag, beltTex, beam, line, glow, who = null, tag, slip, on = false, last = 0, acc = 0, clock = 0, pr = 1, slow = 0, halfW = 3.2, nextAt = 0, focus = null, ptr = null;
 const CX = -1.4, CZ = -1.62, SX = .18, BX = 2.42, BZ = .18, IZ = .42;
 const cb = { beep() {}, pop() {}, land() {}, coin() {}, bag() {} };
 const photos = new Map(), live = new Set(), cast = {};
@@ -423,12 +423,12 @@ function build() {
   sc = new T.Scene(); sc.environment = room(R3); cam = new T.PerspectiveCamera(26, 1, 1, 60);
   const k = lights(sc); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.radius = 5; k.shadow.bias = -.0006; k.shadow.normalBias = .03;
   Object.assign(k.shadow.camera, { left: -5.5, right: 5.5, top: 4.5, bottom: -3.5, near: 2, far: 24 });
-  const back = new T.Mesh(new T.PlaneGeometry(20, 12.5), flat({ color: '#cdeee6' })); back.position.set(0, 3.4, -5.2); sc.add(back);
-  new T.TextureLoader().load('bg.webp', t => { t.encoding = T.sRGBEncoding; back.material.dispose(); back.material = flat({ map: t }); });
+  const back = new T.Mesh(new T.PlaneGeometry(60, 12.5), flat({ color: '#cdeee6' })); back.position.set(0, 3.4, -5.2); sc.add(back);
+  new T.TextureLoader().load('bg.webp', t => { t.encoding = T.sRGBEncoding; t.wrapS = T.MirroredRepeatWrapping; t.repeat.x = 3; t.offset.x = -1; back.material.dispose(); back.material = flat({ map: t }); });
   // counter
   const top = M('#f6dfbd', { roughness: .5, rim: .05 }), front = M('#ffc247', { roughness: .55, rim: .05 });
-  mk(rbox(26, .24, 2.3, .11), top, 0, -.12, 0, sc); mk(rbox(26, 3, 2.06, .06), front, 0, -1.7, 0, sc);
-  const st = M('#ffd67a', { roughness: .55, rim: .05 }); for (let i = -14; i <= 14; i++) mk(rbox(.36, 3, .05, .02, 1), st, i * .86, -1.74, 1.03, sc).castShadow = false;
+  mk(rbox(40, .24, 2.3, .11), top, 0, -.12, 0, sc); mk(rbox(40, 12, 2.06, .06), front, 0, -6.2, 0, sc).receiveShadow = false;
+  const st = M('#ffd67a', { roughness: .55, rim: .05 }); for (let i = -22; i <= 22; i++) { const m = mk(rbox(.36, 12, .05, .02, 1), st, i * .86, -6.24, 1.03, sc); m.castShadow = m.receiveShadow = false; }
   // belt
   mk(rbox(9.2, .1, 1.34, .05), M('#d7dde6', { roughness: .35, metalness: .2 }), -5.02, .02, IZ, sc);
   beltTex = tex(64, 64, (c) => { c.fillStyle = '#56627a'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#4a556b'; c.fillRect(0, 0, 9, 64); c.fillStyle = '#62708a'; c.fillRect(9, 0, 4, 64); }); beltTex.wrapS = beltTex.wrapT = T.RepeatWrapping; beltTex.repeat.set(34, 1);
@@ -445,8 +445,6 @@ function build() {
   bag = tote(); bag.g.position.set(BX, 0, BZ); sc.add(bag.g); bag.sh = shade(sc, 1.9, 1.3); bag.sh.position.set(BX, .013, BZ);
   // price burst
   tag = { cv: cnv(256, 256, () => {}) }; tag.map = new T.CanvasTexture(tag.cv); tag.map.encoding = T.sRGBEncoding; tag.m = new T.Mesh(PLANE, flat({ map: tag.map, transparent: true, depthTest: false, depthWrite: false })); tag.m.renderOrder = 9; tag.m.visible = false; sc.add(tag.m);
-  // card waves
-  rings = [0, 1, 2].map(() => { const m = new T.Mesh(new T.TorusGeometry(.5, .035, 8, 40), flat({ color: '#37d67a', transparent: true, opacity: 0, depthWrite: false })); m.position.set(.02, .62, -.4); sc.add(m); return m; });
   // receipt
   const rt = tex(128, 256, (c) => { c.fillStyle = '#fff'; c.fillRect(0, 0, 128, 256); c.fillStyle = '#b9c4cf'; for (let i = 0; i < 9; i++) c.fillRect(16, 60 + i * 20, 50 + (i * 37) % 44, 7); c.fillStyle = '#ff7d8c'; c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText('♥', 64, 44); });
   slip = new T.Mesh(new T.PlaneGeometry(.52, 1.05, 1, 18), tint(rt, { side: T.DoubleSide, roughness: .9, rim: 0 })); slip.castShadow = true; slip.visible = false; sc.add(slip);
@@ -564,15 +562,11 @@ let belt0 = 0;
 function drawer(open) { stop('drawer'); const z0 = reg.drawer.position.z; run(open ? 520 : 200, k => { reg.drawer.position.z = lerp(z0, open ? .5 : 0, k); }, { ease: open ? E.spring : E.in, grp: 'drawer' }); reg.open = open; squash(reg.g, open ? .1 : .05, 450, 'drawer'); }
 function coins(n = 16) { emit('coin', n, 1.16, .5, .35, 1.5, 4.9, 1700, { gap: 22, dz: .35 }); emit('star', 8, 1.16, .7, .4, 2, 3.2, 700); }
 function lamp(ms = 900) { run(ms, (_, k) => { reg.lamp.emissiveIntensity = sin(k * PI) * 1.6 * (.6 + .4 * sin(k * 30)); }, { grp: 'lamp', end: () => { reg.lamp.emissiveIntensity = 0; } }); }
-function pay(m) {
-  tidy(); stop('arm'); pose('hold'); const o = m === 'cash' ? note() : card(), g = spawn(o); g.sh.visible = false; const f = g.f = { x: CX, y: 1 }; focus = f;
-  const a = V(CX + .55, 1.0, -.62), b = m === 'cash' ? V(1.16, .5, .42) : V(.04, .75, -.28); g.position.copy(a); g.b.position.y = 0;
+function pay() {
+  tidy(); stop('arm'); pose('hold'); const g = spawn(note()); g.sh.visible = false; const f = g.f = { x: CX, y: 1 }; focus = f;
+  const a = V(CX + .55, 1.0, -.62), b = V(1.16, .5, .42); g.position.copy(a); g.b.position.y = 0;
   run(240, k => g.b.scale.setScalar(max(.01, k)), { ease: E.back, grp: 'show' });
-  run(420, (e, k) => { g.position.lerpVectors(a, b, e); g.position.y += sin(k * PI) * .85; g.rotation.z = sin(k * PI) * -.3; g.rotation.x = m === 'cash' ? -k * 1.2 : -.5 * k; f.x = g.position.x; f.y = g.position.y; }, { delay: 260, ease: E.io, grp: 'show', end: () => {
-    pose('rest');
-    if (m === 'cash') { kill(g); drawer(true); coins(18); lamp(); }
-    else { rings.forEach((r, i) => run(620, (_, k) => { r.quaternion.copy(cam.quaternion); r.scale.setScalar(.35 + k * 1.5); r.material.opacity = (1 - k) * .95; }, { delay: i * 130, grp: 'show', end: () => { r.material.opacity = 0; } })); term.m.emissive.set('#19c95f'); term.m.emissiveIntensity = 1; wait(1300, () => { term.m.emissive.set('#2fb6e8'); term.m.emissiveIntensity = .35; }); squash(term.g, .3); lamp(); emit('star', 8, .05, .8, -.2, 1.8, 2.6, 600, { c: new T.Color('#6fe39a') }); run(260, (_, k) => { g.b.scale.setScalar(max(.01, 1 - k)); }, { delay: 520, grp: 'show', end: () => kill(g) }); }
-  } });
+  run(420, (e, k) => { g.position.lerpVectors(a, b, e); g.position.y += sin(k * PI) * .85; g.rotation.z = sin(k * PI) * -.3; g.rotation.x = -k * 1.2; f.x = g.position.x; f.y = g.position.y; }, { delay: 260, ease: E.io, grp: 'show', end: () => { pose('rest'); kill(g); drawer(true); coins(18); lamp(); } });
 }
 function receipt() {
   if (reg.open) drawer(false); slip.visible = true; slip.position.set(1.16, 1.8, -.2); slip.rotation.set(-.1, 0, 0); slip.scale.setScalar(1);
@@ -589,8 +583,9 @@ function leave() {
   });
 }
 function clear() {
+  if (C) cardClose();
   for (const g of ['num', 'item', 'show', 'arm', 'tag', 'jump', 'beam', 'drawer']) stop(g); for (const g of [...live]) { sc.remove(g); } live.clear(); nextAt = 0; focus = null; sack = []; bag.inn.clear();
-  tag.m.visible = slip.visible = false; beam.material.opacity = line.material.opacity = 0; rings.forEach(r => { r.material.opacity = 0; }); reg.g.scale.setScalar(1);
+  tag.m.visible = slip.visible = false; beam.material.opacity = line.material.opacity = 0; reg.g.scale.setScalar(1);
   if (reg.open) drawer(false); else reg.drawer.position.z = 0;
   const far = bag.g.position.distanceTo(V(BX, 0, BZ)) > .05; bag.g.position.set(BX, 0, BZ); bag.g.rotation.set(0, 0, 0); bag.b.scale.setScalar(1); bag.sh.visible = true;
   if (far) run(420, k => bag.b.scale.setScalar(max(.01, k)), { ease: E.back });
@@ -611,6 +606,158 @@ function apples(n) {
 }
 function hello() { if (!who) return; stop('arm'); pose('wave'); happy(true, 1000); jump(2, .24); wait(1100, () => pose('rest'), 'arm'); }
 
+/* ---------- paying by card: the child moves the card to the reader, then tears off the receipt ----------
+   Everything here lives in "hero", a group in front of the camera measured in screen heights. */
+let C = null, hero = null;
+const PW = .66, PL = .95, CARD = 1.2;          // receipt size and card scale, in reader units (the reader is 1.72 tall)
+const CARDMAP = once(() => tex(688, 432, (c) => {
+  const g = c.createLinearGradient(0, 0, 688, 432); g.addColorStop(0, '#8f7bff'); g.addColorStop(.55, '#5f7cf6'); g.addColorStop(1, '#36b5e8'); c.fillStyle = g; c.fillRect(0, 0, 688, 432);
+  c.fillStyle = 'rgba(255,255,255,.13)'; for (const [x, y, r] of [[600, 60, 190], [520, 400, 150], [60, 420, 120]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  c.fillStyle = '#ffd86b'; c.beginPath(); c.roundRect ? c.roundRect(58, 128, 112, 86, 16) : c.rect(58, 128, 112, 86); c.fill(); c.strokeStyle = '#c99a2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(58, 171); c.lineTo(100, 171); c.moveTo(128, 171); c.lineTo(170, 171); c.moveTo(100, 128); c.lineTo(100, 214); c.moveTo(128, 128); c.lineTo(128, 214); c.stroke();
+  c.strokeStyle = '#fff'; c.lineWidth = 11; c.lineCap = 'round'; for (const r of [24, 46, 68]) { c.beginPath(); c.arc(196, 171, r, -.75, .75); c.stroke(); }
+  c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.font = '700 50px ' + FONT; c.fillText('1234  5678  8888', 58, 296); c.font = '700 32px ' + FONT; c.fillText('★ ★ ★ ★ ★', 58, 368);
+  // a little bear
+  c.translate(560, 336); c.fillStyle = '#ffe3bd'; for (const x of [-38, 38]) { c.beginPath(); c.arc(x, -38, 20, 0, 7); c.fill(); } c.beginPath(); c.ellipse(0, 0, 60, 52, 0, 0, 7); c.fill(); c.fillStyle = '#4a2f24'; for (const x of [-23, 23]) { c.beginPath(); c.arc(x, -4, 7, 0, 7); c.fill(); } c.beginPath(); c.ellipse(0, 10, 8, 6, 0, 0, 7); c.fill(); c.strokeStyle = '#4a2f24'; c.lineWidth = 5; c.beginPath(); c.arc(0, 15, 13, .3, PI - .3); c.stroke();
+}));
+function bigCard() {
+  const g = new T.Group(), s = rrect(.86, .54, .06); mk(puff(s, .004, .008), M('#5a66d8', { roughness: .3 }), 0, 0, 0, g);
+  const f = mk(fitUV(new T.ShapeGeometry(rrect(.868, .548, .064), 8), .868, .548), tint(CARDMAP(), { roughness: .22, rim: .1 }), 0, 0, .0105, g); f.castShadow = false; return g;
+}
+// a hand that pinches the card from below
+function cardHand() {
+  const g = new T.Group(), k = M('#ffcfa6', { roughness: .62, rim: .3 }), cap = (x, y, z, r, l, rz, rx = 0) => { const m = mk(new T.CapsuleGeometry(r, l, 8, 20), k, x, y, z, g); m.rotation.set(rx, 0, rz); return m; };
+  mk(rbox(.44, .34, .3, .14, 6), k, .13, -.47, -.07, g);
+  for (let i = 0; i < 3; i++) cap(.02 + i * .01, -.38 - i * .105, .09, .062, .17, PI / 2 - .12);
+  cap(-.06, -.33, -.09, .07, .3, .12); cap(.17, -.24, .085, .076, .2, .38); egg(g, M('#ffe6d2', { roughness: .35 }), .118, -.128, .145, .042, .052, .018, true);
+  const w = new T.Group(); w.position.set(.2, -.6, -.07); w.rotation.z = .16; g.add(w);
+  mk(new T.CylinderGeometry(.135, .14, .24, 28), k, 0, -.08, 0, w); mk(rbox(.4, .14, .36, .07), WHITE, 0, -.22, 0, w); mk(new T.CylinderGeometry(.18, .23, 1.5, 32), M('#ff7d66', { roughness: .8 }), 0, -1.02, 0, w);
+  return g;
+}
+function bigReader() {
+  const g = new T.Group(), o = { g }, dk = M('#455168', { roughness: .42 }), red = M(RED, { roughness: .42 });
+  mk(rbox(1.1, 1.78, .22, .11), red, 0, 0, -.07, g); mk(rbox(1, 1.7, .26, .12), dk, 0, 0, .02, g);
+  mk(rbox(1.02, .36, .4, .13), M('#56637d', { roughness: .4 }), 0, .7, .05, g); mk(rbox(PW + .12, .05, .12, .024), M('#1c2433', { roughness: .5 }), 0, .872, .08, g);
+  for (const r of [.05, .1, .15]) { const a = []; for (let i = -4; i <= 4; i++) a.push([-.05 + cos(i * .19) * r, .69 + sin(i * .19) * r, .256]); wire(a, .011, WHITE, g, 12); }
+  mk(rbox(.84, .56, .06, .03), M('#1b2534', { roughness: .25 }), 0, .2, .14, g);
+  o.cv = cnv(512, 328, () => { }); o.map = new T.CanvasTexture(o.cv); o.map.encoding = T.sRGBEncoding; const p = new T.Mesh(new T.PlaneGeometry(.77, .49), flat({ map: o.map })); p.position.set(0, .2, .172); g.add(p);
+  const ky = M('#eef2f8', { roughness: .35 }); for (let i = 0; i < 9; i++) mk(rbox(.22, .12, .06, .035, 3), ky, (i % 3 - 1) * .28, -.2 - Math.floor(i / 3) * .155, .16, g);
+  ['#ff6a57', '#ffc93a', '#43c871'].forEach((c, i) => mk(rbox(.22, .13, .07, .035, 3), M(c, { roughness: .35 }), (i - 1) * .28, -.68, .16, g));
+  return o;
+}
+// what the reader shows: the price and a card that swings in, then a big tick
+function readerScreen(mode, total, t = 0) {
+  const c = hero.rd.cv.getContext('2d'), ok = mode === 'ok'; c.fillStyle = ok ? '#27c36a' : '#dff3ff'; c.fillRect(0, 0, 512, 328); c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (ok) { const k = min(1, t / 260); c.strokeStyle = '#fff'; c.lineWidth = 44; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(166, 168); c.lineTo(166 + 62 * min(1, k * 2.4), 168 + 62 * min(1, k * 2.4)); if (k > .42) { const q = (k - .42) / .58; c.lineTo(228 + 124 * q, 230 - 132 * q); } c.stroke(); }
+  else {
+    c.fillStyle = '#1d3b57'; c.font = `800 ${String(total).length > 4 ? 92 : 118}px ` + FONT; c.fillText('$' + total, 256, 86); const s = (t % 1500) / 1500, x = 256 - 70 * E.out(min(1, s * 2)) + 70;
+    c.save(); c.translate(x - 60, 232); c.rotate(-.12); c.fillStyle = '#6f78f2'; c.beginPath(); c.rect(-66, -42, 132, 84); c.fill(); c.fillStyle = '#ffd86b'; c.fillRect(-48, -12, 32, 26); c.restore();
+    c.strokeStyle = '#2f9be8'; c.lineWidth = 13; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.globalAlpha = s * 3 > i ? 1 : .2; c.beginPath(); c.arc(292, 232, 32 + i * 27, -.7, .7); c.stroke(); } c.globalAlpha = 1;
+  }
+  hero.rd.map.needsUpdate = true;
+}
+function makeHero() {
+  hero = { g: new T.Group() }; hero.rd = bigReader(); hero.card = new T.Group(); hero.card.add(bigCard()); hero.hand = cardHand(); hero.card.add(hero.hand);
+  hero.rings = [0, 1, 2].map(() => { const m = new T.Mesh(new T.TorusGeometry(.5, .03, 8, 44), flat({ color: '#37e07f', transparent: true, opacity: 0, depthWrite: false })); m.position.set(0, .25, .55); hero.rd.g.add(m); return m; });
+  hero.pad = new T.Mesh(PLANE, flat({ map: radial([[0, 'rgba(120,230,255,0)'], [.55, 'rgba(120,230,255,.0)'], [.75, 'rgba(90,215,255,.75)'], [1, 'rgba(120,230,255,0)']]), transparent: true, depthWrite: false })); hero.pad.position.set(0, .2, .3); hero.rd.g.add(hero.pad);
+  // receipt: a strip that grows out of the slot, and the stub that stays behind
+  hero.pap = new T.Group(); hero.map = new T.CanvasTexture(cnv(4, 4, () => { })); hero.map.encoding = T.sRGBEncoding; hero.map.anisotropy = 4;
+  hero.sheet = new T.Mesh(new T.PlaneGeometry(PW, PL, 1, 26), tint(hero.map, { side: T.DoubleSide, roughness: .9, rim: 0, alphaTest: .5, emissive: '#ffffff', emissiveMap: hero.map, emissiveIntensity: .42 })); hero.sheet.castShadow = hero.sheet.receiveShadow = true; hero.sheet.frustumCulled = false; hero.pap.add(hero.sheet);
+  const z = shapeFrom(s => { s.moveTo(-PW / 2, -.03); s.lineTo(PW / 2, -.03); for (let i = 0; i <= 22; i++) s.lineTo(PW / 2 - i * PW / 22, i % 2 ? .035 : .012); }); hero.stub = mk(new T.ShapeGeometry(z), WHITE, 0, .895, .09, hero.rd.g); hero.stub.visible = false;
+  const hm = new T.TextureLoader().load('art.webp'); hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1), U = hg.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, U.getX(i) / 5, U.getY(i) / 4);
+  hero.point = new T.Mesh(hg, flat({ map: hm, transparent: true, depthTest: false, depthWrite: false, opacity: 0 })); hero.point.renderOrder = 8;
+  hero.rd.g.traverse(m => { m.castShadow = false; }); hero.g.add(hero.rd.g, hero.card, hero.point); sc.add(hero.g);
+}
+function feed(k) { const P = hero.sheet.geometry.attributes.position, out = k * PL; for (let i = 0; i < P.count; i++) { const u = max(0, out - Math.floor(i / 2) / 26 * PL), a = u * .7; P.setXYZ(i, (i % 2 - .5) * PW, sin(a) / .7, (1 - cos(a)) / .7); } P.needsUpdate = true; hero.sheet.geometry.computeVertexNormals(); }
+// the close-up: where the camera ends, and where reader and card sit on the screen
+function closeUp(w, h) {
+  const a = w / h, up = a < 1, t = Math.tan(cam.fov * PI / 360), vh = up ? max(6.4, 2.7 / a) : 4.5, d = vh / 2 / t, cx = up ? CX : CX + (.5 - .24) * vh * a, cy = up ? 1.5 - .22 * vh : .95;
+  const e = .24, dir = V(0, sin(e), cos(e)), D = d - 3.6; return { a, up, d, cx, cy, e, pos: V(cx, cy, 0).addScaledVector(dir, d), D, s: 2 * D * t, rk: (up ? min(.385, a * .9) : .53) / 1.72, rx: up ? 0 : .2 * a, ry: up ? -.055 : -.19, hx: up ? -.02 : -.2 * a, hy: up ? -.325 : -.2 };
+}
+function placeHero() {
+  const w = el.clientWidth, h = el.clientHeight, f = C.f = closeUp(w, h), m = new T.Matrix4().lookAt(f.pos, V(f.cx, f.cy, 0), V(0, 1, 0)), g = hero.g;
+  g.quaternion.setFromRotationMatrix(m); g.position.copy(f.pos).add(V(0, 0, -f.D).applyQuaternion(g.quaternion)); g.scale.setScalar(f.s); g.updateMatrixWorld(true);
+}
+const heroAt = (x, y, z) => hero.g.worldToLocal(V(x, y, z));
+const home = () => V(C.f.hx, C.f.hy, .05), spotR = () => V(C.f.rx, C.f.ry + .22 * C.f.rk, .5 * C.f.rk);
+// slide the camera between the shop and the close-up without a cut
+function aim() {
+  const w = el.clientWidth, h = el.clientHeight, f = C.f, b = C.base, z = C.z, p = b.pos.clone().lerp(f.pos, z), q = b.q.clone().slerp(hero.g.quaternion, z), fw = lerp(b.w, w, z), fh = lerp(b.h, h, z);
+  cam.position.copy(p); cam.quaternion.copy(q); cam.aspect = fw / fh; cam.setViewOffset(fw, fh, 0, 0, w, h);
+}
+function cardOpen(o) {
+  if (!hero) makeHero(); tidy(); if (C) cardClose();
+  // the page has just made the canvas fill the screen; W and HH still hold the size of the stage
+  C = { ...o, st: 'in', t: 0, z: 0, base: { pos: cam.position.clone(), q: cam.quaternion.clone(), w: W, h: HH }, p: V(), v: V(), pull: 0, says: 0 };
+  hero.g.visible = true; hero.pap.removeFromParent(); hero.rd.g.add(hero.pap); hero.pap.position.set(0, .885, .085); hero.pap.rotation.set(0, 0, 0); hero.pap.scale.setScalar(1); hero.pap.visible = hero.stub.visible = false; hero.point.material.opacity = 0; hero.hand.visible = true;
+  hero.map.dispose(); hero.map.image = o.slip; hero.map.needsUpdate = true; placeHero(); fit(); readerScreen('wait', o.total); term.g.visible = false;
+  const f = C.f, a = heroAt(0, .4, -.5), c = heroAt(CX + .5, .9, -.6), R = hero.rd.g, K = hero.card; pose('hold'); wait(500, () => pose('rest'), 'card');
+  run(700, e => { if (C) { C.z = e; aim(); } }, { ease: E.io, grp: 'card' });
+  run(720, (e, k) => { R.position.lerpVectors(a, V(f.rx, f.ry, 0), e); R.scale.setScalar(lerp(.07, f.rk, e)); R.rotation.set(-.5 * (1 - k), .5 * (1 - k), 0); }, { ease: E.back, grp: 'card' });
+  K.position.copy(c); K.scale.setScalar(.001); run(620, (e, k) => { C.p.lerpVectors(c, home(), e); K.position.copy(C.p); K.scale.setScalar(max(.001, lerp(.1, f.rk * CARD, e))); K.rotation.z = .5 * (1 - k); }, { delay: 260, ease: E.out, grp: 'card', end: () => { C.st = 'wait'; C.t = 0; } });
+  hero.hand.visible = false; run(340, e => { hero.hand.visible = true; hero.hand.position.y = -1.3 * (1 - e); }, { delay: 640, ease: E.out, grp: 'card' });
+}
+function cardClose() {
+  stop('card'); C = null; if (hero) { hero.g.visible = false; hero.hand.visible = true; } term.g.visible = true; focus = null; cam.clearViewOffset(); W = 0;
+}
+function cardRead() {
+  const K = hero.card, R = hero.rd.g, a = C.p.clone(), b = spotR(), s = C.f.rk; C.st = 'read'; C.t = 0; hero.point.material.opacity = 0;
+  run(130, e => { K.position.lerpVectors(a, b, e); K.rotation.set(-.08, 0, .03); }, { ease: E.out, grp: 'card', end: () => {
+    C.on('read'); happy(true, 1600); lamp(); const t0 = clock; run(420, () => readerScreen('ok', C.total, clock - t0), { grp: 'card' });
+    run(260, (_, k) => { R.scale.setScalar(s * (1 + .05 * sin(k * PI))); }, { grp: 'card' });
+    hero.rings.forEach((r, i) => run(700, (_, k) => { r.scale.setScalar(.5 + k * 1.9); r.material.opacity = (1 - k) * .95; }, { delay: i * 130, grp: 'card', end: () => { r.material.opacity = 0; } }));
+    const p = hero.g.localToWorld(b.clone()); emit('star', 16, p.x, p.y, p.z + .4, 2.6, 3, 800, { g: 5, s: 1.1 });
+    wait(330, () => C.on('ok'), 'card');
+    // the hand takes the card away again
+    const out = V(C.f.hx + (C.f.up ? .25 : -.1), -1, .1); run(620, e => { K.position.lerpVectors(b, out, e); K.rotation.z = -.3 * e; }, { delay: 560, ease: E.in, grp: 'card' });
+    wait(1500, print, 'card');
+  } });
+}
+function print() {
+  C.st = 'print'; C.on('print'); hero.pap.visible = true; const s = C.f.rk;
+  run(1700, (_, k) => { const n = k * 11, f = n % 1; feed(max(.03, min(1, (Math.floor(n) + min(1, f * 1.7)) / 11))); hero.rd.g.position.x = C.f.rx + (k < 1 ? .0016 * sin(clock * .09) : 0); hero.rd.g.scale.setScalar(s); }, { grp: 'card', end: () => { C.st = 'tear'; C.t = 0; C.pull = 0; squash(hero.sheet, .05, 400, 'card'); } });
+}
+function rip() {
+  if (C.st !== 'tear') return; C.st = 'held'; C.t = 0; C.on('rip'); hero.point.material.opacity = 0; hero.stub.visible = true; hero.g.attach(hero.pap); C.v.set(0, .5, 0); happy(true, 1200);
+  const p = hero.rd.g.localToWorld(V(0, .95, .2)); emit('conf', 12, p.x, p.y, p.z, 1, 1.6, 900, { g: 5, s: .45, c: new T.Color('#ffffff') });
+}
+// the paper goes to the customer, the reader back to the counter, the camera back to the shop
+function give() {
+  C.st = 'out'; const P = hero.pap, a = P.position.clone(), b = heroAt(CX + .25, .95, -.55), s = P.scale.x, r = P.rotation.z, R = hero.rd.g, f = C.f, e0 = heroAt(0, .4, -.5); pose('hug');
+  run(620, (e, k) => { P.position.lerpVectors(a, b, e); P.position.y += .07 * sin(k * PI); P.rotation.z = lerp(r, 0, k) + .5 * sin(k * 9) * (1 - k); P.scale.setScalar(s * lerp(1, .32, e)); }, { ease: E.io, grp: 'card', end: () => { P.visible = false; happy(true, 1500); emit('star', 10, CX + .25, 1, -.4, 2, 2.6, 700); } });
+  run(560, e => { R.position.lerpVectors(V(f.rx, f.ry, 0), e0, e); R.scale.setScalar(lerp(f.rk, .07, e)); R.rotation.x = -.5 * e; }, { delay: 620, ease: E.io, grp: 'card' });
+  run(700, e => { C.z = 1 - e; aim(); }, { delay: 620, ease: E.io, grp: 'card', end: () => { const on = C.on; cardClose(); on('back'); } });
+}
+// finger: 'down', 'move' or 'up'. A tap works too: the card, or the tear, then finishes by itself
+function cardTouch(type, x, y) {
+  if (!C) return; const w = el.clientWidth, h = el.clientHeight;
+  if (type === 'down') { C.from = [x, y]; C.far = 0; C.auto = false; } else if (C.from) C.far = max(C.far, Math.hypot(x - C.from[0], y - C.from[1]));
+  if (type === 'up') { const tap = C.from && C.far < 16; C.fin = C.from = null; if (C.st === 'wait' && tap) C.auto = true; else if (C.st === 'tear') { if (tap) rip(); } else if (C.st === 'held') give(); C.t = 0; return; }
+  if (!C.from) return; C.fin = V((x / w - .5) * w / h, .5 - y / h, 0); C.t = 0;
+  if (C.st === 'tear') { C.side = x < C.from[0] ? 1 : -1; C.pull = min(1, C.far / 80); if (C.pull >= 1) rip(); }
+}
+function cardTick(dt) {
+  if (!C) return; const s = dt / 1000, k = C.f.rk, K = hero.card, d = (a, b, q) => lerp(a, b, 1 - exp(-q * s)); C.t += dt;
+  if (C.st === 'wait') {
+    readerScreen('wait', C.total, clock); const goal = home(), to = spotR();
+    if (C.auto) goal.copy(to); else if (C.fin) goal.set(C.fin.x, C.fin.y + .22 * k, lerp(.05, to.z, .8));
+    else if (C.t > 1500) { const q = ((C.t - 1500) % 2600) / 2600, g = q < .7 ? sin(q / .7 * PI) : 0; goal.lerp(to, g * .5); if (C.t > 8000 * (C.says + 1) && C.says < 3) { C.says++; C.on('hint'); } }
+    const ox = C.p.x; C.p.set(d(C.p.x, goal.x, C.fin ? 20 : 7), d(C.p.y, goal.y, C.fin ? 20 : 7), d(C.p.z, goal.z, 10)); K.position.copy(C.p); K.rotation.z = d(K.rotation.z, max(-.35, min(.35, (ox - C.p.x) / max(s, .004) * .5)), 9); K.rotation.x = d(K.rotation.x, -.1, 6); K.scale.setScalar(k * CARD);
+    const g = .5 + .5 * sin(clock / 260); hero.pad.scale.setScalar(1.15 + .18 * g); hero.pad.material.opacity = .35 + .6 * g;
+    const p = hero.g.localToWorld(C.p.clone()); focus = { x: p.x, y: p.y };
+    if ((C.fin || C.auto) && abs(C.p.x - to.x) < .7 * k && abs(C.p.y - to.y) < .72 * k) cardRead();
+  } else hero.pad.material.opacity = 0;
+  if (C.st === 'tear') {
+    const P = hero.pap, idle = !C.fin && C.t > 700, w = idle ? max(0, sin((C.t - 700) / 420)) : 0; if (!C.fin) { C.pull = d(C.pull, 0, 10); C.side = C.side || -1; }
+    P.rotation.z = d(P.rotation.z, (C.pull * .4 + w * .07) * C.side, 22); P.position.x = -C.side * (PW / 2) * (1 - cos(P.rotation.z)) ; P.position.y = .885 + abs(sin(P.rotation.z)) * PW / 2;
+    const q = ((C.t - 700) % 1500) / 1500, H = hero.point; H.material.opacity = idle ? sin(min(1, q * 1.15) * PI) : 0; H.scale.setScalar(.62 * k); H.position.set(C.f.rx + (.22 + .42 * E.io(q)) * k, C.f.ry + (1.12 + .3 * E.io(q)) * k, .6 * k);
+    if (C.t > 5000 * (C.says2 || 0) + 900 && (C.says2 || 0) < 3) { C.says2 = (C.says2 || 0) + 1; C.on('tear'); }
+  }
+  if (C.st === 'held') {
+    const P = hero.pap, t = C.fin ? V(C.fin.x, C.fin.y - .3 * k, .25) : V(C.f.rx * .6, C.f.ry + .75 * k, .25), ox = P.position.x; P.position.set(d(P.position.x, t.x, 14), d(P.position.y, t.y, 14), d(P.position.z, t.z, 8)); P.rotation.z = d(P.rotation.z, max(-.6, min(.6, (ox - P.position.x) / max(s, .004) * .7)) + .06 * sin(clock / 160), 10);
+    if (C.t > (C.fin ? 6000 : 1100)) give();
+  }
+}
+
 /* ---------- touch on the stage ---------- */
 function poke(px, py) {
   const r = el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((px - r.left) / r.width * 2 - 1, 1 - (py - r.top) / r.height * 2), cam);
@@ -621,17 +768,18 @@ function poke(px, py) {
 }
 
 /* ---------- frame loop ---------- */
+function size(w, h) { W = w; HH = h; R3.setPixelRatio(min(pr, sqrt(2.6e6 / (w * h)))); R3.setSize(w, h, false); }
 function fit() {
-  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; W = w; HH = h;
+  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+  if (C) { size(w, h); placeHero(); aim(); if (C.st === 'wait' || C.st === 'tear') { hero.rd.g.position.set(C.f.rx, C.f.ry, 0); hero.rd.g.scale.setScalar(C.f.rk); } draw(); return; }
   const a = w / h, t = Math.tan(cam.fov * PI / 360), vw = 6.3, vh = 4.6, d = max(vw / 2 / t / a, vh / 2 / t), hh = d * t; halfW = hh * a;
-  const low = -.72, cy = low + hh, el2 = .3; cam.aspect = a; cam.position.set(0, cy + sin(el2) * d, cos(el2) * d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
-  R3.setPixelRatio(pr); R3.setSize(w, h, false); draw();
+  const low = -.72, cy = low + hh, el2 = .3; cam.aspect = a; cam.position.set(0, cy + sin(el2) * d, cos(el2) * d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); size(w, h); draw();
 }
 function draw() { R3.render(sc, cam); }
-function advance(dt) { clock += dt; tick(dt); actor(dt); stepParts(dt); }
+function advance(dt) { clock += dt; tick(dt); cardTick(dt); actor(dt); stepParts(dt); }
 function frame(t) {
   if (!on) return; requestAnimationFrame(frame);
-  const dt = min(60, t - last), busy = jobs.length || P.length; if (!busy && t - last < 30) return; last = t; if (dt <= 0) return;
+  const dt = min(60, t - last), busy = C || jobs.length || P.length; if (!busy && t - last < 30) return; last = t; if (dt <= 0) return;
   if (el.clientWidth !== W || el.clientHeight !== HH) fit();
   advance(dt); draw();
   // an old iPad that cannot keep up gets fewer pixels
@@ -646,7 +794,7 @@ window.Shop3D = {
       const c = R3.domElement; c.addEventListener('webglcontextrestored', () => { sc.environment = room(R3); }); box.prepend(c); return true;
     } catch (e) { console.warn('3D off', e); return false; }
   },
-  power, enter, item, pay, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot,
+  power, enter, item, pay, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cardTouch, cardClose, cardState: () => C && C.st, slipReady: () => { if (hero) hero.map.needsUpdate = true; },
   isOpen: () => !!reg.open,
   info: () => ({ ...R3.info.render, pr, slow, programs: R3.info.programs.length }),
   step(ms) { for (let i = 0; i < ms; i += 16) advance(16); draw(); },
