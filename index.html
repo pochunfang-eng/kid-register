@@ -192,62 +192,97 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 @media(max-width:680px){.main{grid-template-columns:minmax(0,1fr)}.paper{min-height:260px}.lines{flex:none;overflow:visible}}
 @media(max-width:520px){.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
 @media(max-width:420px){.deck{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}.big{min-height:58px;font-size:20px}.pay{flex:1}.cam svg{width:24px;height:24px}.k{min-height:52px}.money{gap:8px}.mo{font-size:17px}.card{grid-template-columns:44px minmax(0,1fr);padding:10px}.ic{width:44px;height:44px}.ic svg{width:32px;height:32px}.cn{font-size:17px}.ln{grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:6px}.th{width:34px;height:34px}}
-/* child lock: everything on one fixed screen, only the receipt and the shelf scroll inside their own box */
+/* child lock = picture mode for a toddler who cannot read: one fixed screen, pictures only, a hand points at the next step */
 .lockb{position:relative;overflow:hidden;background:var(--sun);border-color:var(--sun2);color:#3a2600}
 .lockb svg{width:18px;height:18px;flex:none}
 .lockb span{position:relative}
-.lockb::before{content:"";position:absolute;inset:0;background:#fff9;transform:scaleX(0);transform-origin:left}
+.lockb::before{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleX(0);transform-origin:left}
 .lockb.hold::before{transform:scaleX(1);transition:transform 3s linear!important}
-.ptabs{display:none}
+.ptabs,.art,.hand,.camhint,.stage{display:none}
+.kov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:16px 20px calc(env(safe-area-inset-bottom) + 16px);background:var(--bg)}
+.kov .x{position:absolute;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:52px;background:var(--card);font-size:30px}
+.kpay{display:flex;gap:20px;width:min(720px,100%);justify-content:center}
+.kpay button{position:relative;flex:1 1 0;max-width:330px;height:min(30vh,300px);border:0;border-radius:32px;background:var(--card);box-shadow:0 8px 0 #0003;display:grid;place-items:center;animation:pulse 1.3s ease-in-out infinite}
+.kpay button+button{animation-delay:.65s}
+.kpay svg{width:78%;height:78%}
+.yay{border:0}
+.yay svg{width:min(60vw,36vh);height:min(60vw,36vh);animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes pop{from{transform:scale(.2)}}
+@keyframes poke{50%{transform:translateY(-14px)}}
 html.lock,html.lock body{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;overscroll-behavior:none}
 html.lock body{touch-action:none}
 html.lock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.lock .wrap{position:absolute;top:0;right:0;bottom:0;left:0;max-width:none;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px)}
-html.lock .top{margin:0;flex:none;flex-wrap:nowrap}
-html.lock h1{font-size:22px}
-html.lock .lockb{min-height:36px;padding:2px 14px;background:var(--card);border-color:var(--line);color:var(--ink)}
-html.lock .lockb::before{background:var(--sun)}
-html.lock .modes,html.lock #chip,html.lock #voice,html.lock .parents,html.lock #clear,html.lock .sh,html.lock .store,html.lock .card .bc{display:none}
+html.lock .top{margin:0;flex:none;justify-content:flex-end}
+html.lock .lockb{min-height:34px;padding:2px 16px;background:var(--card);border-color:var(--line);color:var(--soft)}
+html.lock h1,html.lock #lockT,html.lock .modes,html.lock #chip,html.lock #voice,html.lock .parents,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .k.fn,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
+html.lock .t{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+html.lock .art{display:block}
 html.lock .main{flex:1;min-height:0;gap:10px}
-html.lock .reg{border-radius:20px 20px 12px 12px;padding:10px 10px 0;gap:8px;min-height:0}
-html.lock .disp{padding:8px 14px 6px;flex:none}
-html.lock .dname{font-size:clamp(16px,2.8vh,24px)}
-html.lock .dph{width:clamp(44px,9vh,90px);height:clamp(44px,9vh,90px)}
-html.lock #seg{height:clamp(44px,9vh,90px)}
-html.lock .dsub{font-size:14px}
-html.lock .deck{flex:1;min-height:0;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr);gap:8px}
-html.lock .pad{grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
-html.lock .k{min-height:0}
-html.lock .side{flex-direction:column;gap:10px}
-html.lock .big{min-height:0;padding:0 2px;font-size:clamp(17px,2.2vw,26px)}
-html.lock .cam{flex-direction:column;gap:2px}
-html.lock .drawer{display:block;position:relative;height:26px;flex:none;transform:none;z-index:2}
-html.lock .front{display:flex;height:26px}
-html.lock .slots{position:absolute;left:0;right:0;bottom:100%;height:0;background:var(--dr2);border-radius:12px 12px 0 0;transition:height .3s cubic-bezier(.3,1.5,.5,1)}
-html.lock .drawer.open .slots{height:60px}
+html.lock .reg{border-radius:22px;padding:8px 8px 14px;box-shadow:inset 0 3px 0 #ffffff66;gap:10px;min-height:0}
+html.lock .disp{padding:5px 12px;display:flex;align-items:center;flex:none}
+html.lock .drow{flex:1;align-items:center;gap:16px}
+html.lock .dph{width:clamp(50px,8vh,92px);height:clamp(50px,8vh,92px);border-radius:12px}
+html.lock .dph svg{width:84%;height:84%}
+html.lock #seg{height:clamp(44px,7.4vh,84px)}
+html.lock .dots{display:grid;grid-template-columns:repeat(3,1fr);width:92%;height:92%;place-items:center}
+html.lock .dots svg{width:96%;height:96%;animation:pop .35s backwards;animation-delay:calc(var(--d)*.12s)}
+html.lock .deck{display:block;min-height:0}
+html.lock .stage{display:block;position:relative;height:var(--h);flex:none;border-radius:16px;overflow:hidden;background:#ffeecb}
+.stage button{position:absolute;border:0;background:none;padding:0}
+.stage svg{display:block;width:100%;height:100%;overflow:visible}
+.sbg{position:absolute;left:0;top:0}
+.belt,.bag{z-index:2}.beam,.sit,.coinp{z-index:3}
+.cust{left:3%;bottom:calc(var(--h)*.16);width:calc(var(--h)*.6);height:calc(var(--h)*.74)}
+.mreg{left:50%;margin-left:calc(var(--h)*-.2);bottom:calc(var(--h)*.2);width:calc(var(--h)*.44);height:calc(var(--h)*.44)}
+.mdr{transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
+.mreg.open .mdr{transform:translateY(13px)}
+.slip{position:absolute;left:50%;margin-left:calc(var(--h)*-.06);bottom:calc(var(--h)*.62);width:calc(var(--h)*.16);height:calc(var(--h)*.26);background:repeating-linear-gradient(#fff 0 6px,#9bb 6px 8px);border:2px solid #cdd;border-radius:3px 3px 0 0;transform-origin:bottom;transform:scaleY(0)}
+.belt{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*.2);background:repeating-linear-gradient(90deg,#4a5058 0 22px,#3b4047 22px 26px);border-top:calc(var(--h)*.03) solid #8b939c;box-shadow:inset 0 calc(var(--h)*-.07) 0 #b42b25}
+.belt.run{animation:belt .5s linear 3}
+@keyframes belt{to{background-position:26px 0}}
+.beam{position:absolute;left:46%;bottom:calc(var(--h)*.18);width:6px;height:calc(var(--h)*.4);background:#ff3b30;box-shadow:0 0 14px 5px #ff3b30aa;border-radius:3px;opacity:0}
+.sit{position:absolute;left:0;bottom:calc(var(--h)*.13);width:calc(var(--h)*.31);height:calc(var(--h)*.31);display:grid;place-items:center}
+.sit img,.fly img,.bagin img{width:100%;height:100%;object-fit:contain;border-radius:10px;background:#fff}
+.bag{position:absolute;right:3%;bottom:calc(var(--h)*.08);width:calc(var(--h)*.42);height:calc(var(--h)*.5);transform-origin:bottom}
+.bag>svg{position:absolute;left:0;bottom:0;height:80%}
+.bagin{position:absolute;left:8%;right:8%;top:0;height:60%;display:flex;justify-content:center}
+.bagin span{width:40%;height:calc(var(--h)*.2);margin:0 -4%;flex:none}
+.bagin span:nth-child(2){transform:translateY(-14%) rotate(8deg)}
+.bagin span:nth-child(1){transform:rotate(-8deg)}
+.coinp{position:absolute;width:calc(var(--h)*.09);height:calc(var(--h)*.09);border-radius:50%;background:#ffd34d;border:2px solid #b98a00}
+.fly{position:fixed;left:0;top:0;z-index:12;pointer-events:none;display:grid;place-items:center}
+.fly svg{width:100%;height:100%}
+html.lock .side{flex-direction:row;gap:12px;height:100%}
+html.lock .big{position:relative;flex:1;min-height:0;height:clamp(70px,12vh,150px);border-radius:24px}
+html.lock .big .art{height:80%;width:auto;max-width:80%;flex:none}
+html.lock .hand{position:absolute;right:6px;bottom:-18px;width:54px;height:66px;z-index:4;pointer-events:none;animation:poke .9s ease-in-out infinite}
+html.lock.g-scan .cam,html.lock.g-pay .pay{animation:pulse 1.2s ease-in-out infinite;z-index:3}
+html.lock.g-scan .cam .hand,html.lock.g-pay .pay .hand{display:block}
 html.lock .rcpt{min-height:0;gap:8px}
-html.lock .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
-html.lock .ptabs button{min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:17px}
-html.lock .ptabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-html.lock .paper{min-height:0;padding:10px 14px 8px}
-html.lock .rh{padding-bottom:6px}
-html.lock .rh b{width:auto;font-size:16px;line-height:1.3}
-html.lock .lines{flex:1 1 0;min-height:0;overflow-y:auto}
-html.lock .empty{padding:10px 0}
-html.lock .tot{padding-top:4px}
-html.lock .tot .tt b{font-size:24px}
-html.lock .payln:empty{display:none}
-html.lock .rbtns{flex:none}
-html.lock .rbtns button{min-height:42px}
+html.lock .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+html.lock .ptabs button{height:clamp(44px,6.6vh,64px);border-radius:16px;border:3px solid transparent;background:var(--card);opacity:.6;display:grid;place-items:center;padding:2px}
+html.lock .ptabs button.on{border-color:var(--sun2);background:var(--sun);opacity:1}
+html.lock .ptabs svg{height:100%;max-height:50px;width:auto}
 html.lock .shelf{margin:0;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-html.lock .shelf .sub{margin:4px 0 8px}
-html.lock .cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+html.lock .cards{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:10px}
+html.lock .card{display:block;padding:6px;border-radius:20px;aspect-ratio:1}
+html.lock .ic{width:100%;height:100%;border-radius:14px}
+html.lock .ic svg{width:88%;height:88%}
+html.lock .pad{flex:1 1 0;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:6px}
+html.lock .k{order:var(--o);min-height:0;font-size:clamp(30px,6vh,56px);border-radius:18px}
+html.lock:not(.sv) .shelf,html.lock.sv .pad{display:none}
 html.lock .lines,html.lock .shelf,html.lock .sheet{touch-action:pan-y;overscroll-behavior:contain}
-html.lock:not(.sv) .shelf,html.lock.sv .paper,html.lock.sv .rbtns{display:none}
-@media(orientation:portrait){html.lock .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}html.lock .k{height:clamp(34px,5.6vh,66px)}}
-@media(orientation:landscape){html.lock .main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr)}}
-@media(orientation:portrait) and (max-height:700px){html.lock .rh,html.lock #undo{display:none}html.lock .ptabs button{min-height:34px}html.lock .paper{padding-top:2px}html.lock .stamp{top:8px}}
-@media(max-height:480px){html.lock .wrap{gap:4px}html.lock .lockb{min-height:30px;font-size:14px}html.lock h1{font-size:18px}html.lock .k{font-size:20px}html.lock .k.fn{font-size:15px}html.lock .ptabs button,html.lock .rbtns button{min-height:34px;padding-top:0;padding-bottom:0}}
+html.lock .camov{border-radius:22px 22px 0 0}
+html.lock .camhint{display:block;position:absolute;left:50%;top:2%;height:22%;width:30%;margin-left:-15%;animation:poke 1.4s ease-in-out infinite}
+html.lock #camDone{height:clamp(56px,10vh,90px);display:grid;place-items:center}
+html.lock #camDone svg{height:70%}
+@media(orientation:portrait){html.lock .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
+@media(orientation:landscape){html.lock.lock{--h:46vh}html.lock .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}html.lock .deck{flex:1 1 0}html.lock .big{height:100%}html.lock .camov{border-radius:22px 0 0 22px}}
+/* the shop: customer, conveyor belt, scanner, register, bag */
+html.lock{--h:clamp(150px,25vh,320px)}
+@media(max-height:480px){html.lock .wrap{gap:4px}html.lock .lockb{min-height:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -263,6 +298,14 @@ html.lock:not(.sv) .shelf,html.lock.sv .paper,html.lock.sv .rbtns{display:none}
 
 <main class="main">
   <section class="reg" id="reg" aria-label="收銀機">
+    <div class="stage" id="stage">
+      <svg class="sbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" data-art="shop" aria-hidden="true"></svg>
+      <button class="cust" id="cust" type="button" aria-label="客人"></button>
+      <span class="slip" id="slip"></span>
+      <button class="mreg" id="mreg" type="button" aria-label="錢櫃"><svg viewBox="0 0 64 64" data-art="mreg"></svg></button>
+      <span class="belt" id="belt"></span><span class="beam" id="beam"></span>
+      <span class="bag" id="bag"><span class="bagin" id="bagin"></span><svg viewBox="0 0 60 56" preserveAspectRatio="none" data-art="bag"></svg></span>
+    </div>
     <div class="disp" id="disp">
       <div class="dname" id="dname" aria-live="polite">歡迎光臨，請掃描商品</div>
       <div class="drow"><span class="dph" id="dph" hidden></span><span class="cur" id="cur">NT$</span><svg id="seg" viewBox="0 0 280 76" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"></svg></div>
@@ -271,16 +314,15 @@ html.lock:not(.sv) .shelf,html.lock.sv .paper,html.lock.sv .rbtns{display:none}
     <div class="deck">
       <div class="pad" id="pad"></div>
       <div class="side">
-        <button class="big cam" id="camBtn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="4" fill="#3b3f46"/><path d="M11 9l2-4h6l2 4z" fill="#3b3f46"/><circle cx="16" cy="18" r="6" fill="#9fd3ff" stroke="#fff" stroke-width="2"/></svg>相機掃描</button>
+        <button class="big cam" id="camBtn" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="4" fill="#3b3f46"/><path d="M11 9l2-4h6l2 4z" fill="#3b3f46"/><circle cx="16" cy="18" r="6" fill="#9fd3ff" stroke="#fff" stroke-width="2"/></svg><span class="t">相機掃描</span><svg class="art" viewBox="0 0 64 64" data-art="scan"></svg><svg class="hand" viewBox="0 0 48 60" data-art="hand"></svg></button>
         <input class="vh" type="file" id="photo" accept="image/*" capture="environment">
-        <button class="big pay" id="checkout" type="button">結帳</button>
+        <button class="big pay" id="checkout" type="button"><span class="t" id="payT">結帳</span><svg class="art" viewBox="0 0 64 64" data-art="money"></svg><svg class="hand" viewBox="0 0 48 60" data-art="hand"></svg></button>
       </div>
     </div>
     <button class="drawer" id="drawer" type="button" aria-label="錢櫃，按一下開關"><span class="slots"><span class="sl"><i style="--m:#4a7cc2"></i><i style="--m:#b5653f"></i><i style="--m:#d24b43"></i><i class="co" style="--m:#e1b23a"></i><i class="co" style="--m:#c7ccd2"></i></span></span><span class="front"></span></button>
   </section>
 
   <aside class="rcpt">
-    <div class="ptabs"><button id="tR" class="on" type="button">收據</button><button id="tS" type="button">貨架</button></div>
     <div class="paper">
       <div class="rh"><b>小小超市</b><span id="rDate"></span><span>收據 No.<span id="rNo">0001</span></span></div>
       <ol class="lines" id="lines"></ol>
@@ -289,6 +331,7 @@ html.lock:not(.sv) .shelf,html.lock.sv .paper,html.lock.sv .rbtns{display:none}
       <div class="stamp" id="stamp" hidden>已付款</div>
     </div>
     <div class="rbtns"><button class="sec" id="undo" type="button">取消上一件</button><button class="sec" id="clear" type="button">清空</button><button class="pri" id="next" type="button" hidden>下一位客人</button></div>
+    <div class="ptabs"><button id="tS" class="on" type="button" aria-label="商品"><svg viewBox="0 0 48 48" data-art="apple"></svg></button><button id="tN" type="button" aria-label="數字"><svg viewBox="0 0 84 40" data-art="nums"></svg></button></div>
   </aside>
 </main>
 
@@ -308,11 +351,13 @@ html.lock:not(.sv) .shelf,html.lock.sv .paper,html.lock.sv .rbtns{display:none}
   <h2>給爸爸媽媽</h2>
   <div class="pg">
     <article>
-      <h3>兒童鎖</h3>
+      <h3>兒童鎖（看圖玩）</h3>
       <ul>
-        <li>按上方黃色的「兒童鎖」，畫面會固定成一頁，不會被滑走或放大，也不能改商品。</li>
+        <li>按上方黃色的「兒童鎖」，畫面會變成全部用圖的玩法，固定成一頁，不會被滑走。</li>
+        <li>玩法：掃條碼（或點商品圖片）→ 按鈔票 → 點錢或卡片 → 看到笑臉就完成，客人提著袋子回家，換下一位。小手會指出下一步；點客人、點小錢櫃也有反應。</li>
+        <li>點「1 2 3」可以玩數字：按 3 會出現三顆蘋果，並唸出「三」。</li>
         <li>解鎖：按住右上角的鎖 3 秒。鎖上後關掉再打開，還是鎖著。</li>
-        <li>兒童鎖擋不住回主畫面的手勢。要連這個也擋住，請用「引導使用模式」：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕（有主畫面按鈕的機型按主畫面按鈕）。</li>
+        <li>交給孩子前，先按一次掃描，把相機權限按「允許」。要防止孩子回到主畫面，用「引導使用模式」：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕（有主畫面按鈕的機型按主畫面按鈕）。</li>
       </ul>
     </article>
     <article>
@@ -395,11 +440,18 @@ html.lock:not(.sv) .shelf,html.lock.sv .paper,html.lock.sv .rbtns{display:none}
   <video id="camV" playsinline muted autoplay></video>
   <div class="win" id="win" aria-hidden="true"><i></i></div>
   <div class="camtop" id="camMsg">把條碼放進框框裡</div>
+  <svg class="camhint" viewBox="0 0 64 64" data-art="pack" aria-hidden="true"></svg>
   <div class="cambot">
     <div class="camlast" id="camLast" hidden></div>
-    <div class="row"><label class="btn sec" for="photo" id="camPhoto" hidden>改用拍照</label><button class="pri" id="camDone" type="button">完成</button></div>
+    <div class="row"><label class="btn sec" for="photo" id="camPhoto" hidden>改用拍照</label><button class="pri" id="camDone" type="button"><span class="t">完成</span><svg class="art" viewBox="0 0 48 48" data-art="check"></svg></button></div>
   </div>
 </div>
+
+<div class="kov" id="kPay" hidden role="dialog" aria-modal="true" aria-label="付錢">
+  <button class="x" id="kX" type="button" aria-label="回去">×</button>
+  <div class="kpay"><button id="kCash" type="button" aria-label="付現金"><svg viewBox="0 0 64 64" data-art="money"></svg></button><button id="kCard" type="button" aria-label="刷卡"><svg viewBox="0 0 64 64" data-art="card"></svg></button></div>
+</div>
+<button class="kov yay" id="kYay" type="button" hidden aria-label="完成"><svg viewBox="0 0 64 64" data-art="smile"></svg></button>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -420,6 +472,30 @@ const ICONS={
  pudding:'<path d="M12 38l4-22h16l4 22z" fill="#f7c35f"/><path d="M16 16q8-6 16 0l-1 5q-7-3-14 0z" fill="#8a4b1f"/><rect x="9" y="38" width="30" height="4" rx="2" fill="#9fb3c8"/>'
 };
 const PRODUCTS=[{n:'鮮奶',p:45,c:'#3a7bd5',i:'milk'},{n:'蘋果',p:30,c:'#e5342f',i:'apple'},{n:'吐司',p:55,c:'#d98e3a',i:'bread'},{n:'香蕉',p:25,c:'#e8b800',i:'banana'},{n:'餅乾',p:35,c:'#b97530',i:'cookie'},{n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice'},{n:'雞蛋',p:75,c:'#c9a46a',i:'egg'},{n:'布丁',p:20,c:'#8a4b1f',i:'pudding'}];
+
+/* ---------- pictures for the toddler screens ---------- */
+const BARS=[[17,3],[22,2],[26,4],[32,2],[36,3],[41,2],[45,3]].map(([x,w])=>`<rect x="${x}" y="17" width="${w}" height="30" fill="#222"/>`).join('');
+const ART={
+ scan:BARS+'<path d="M6 18V10a4 4 0 0 1 4-4h8M46 6h8a4 4 0 0 1 4 4v8M58 46v8a4 4 0 0 1-4 4h-8M18 58h-8a4 4 0 0 1-4-4v-8" fill="none" stroke="#2f7de1" stroke-width="5" stroke-linecap="round"/><path d="M8 32h48" stroke="#ff3b30" stroke-width="4" stroke-linecap="round"/>',
+ pack:'<rect x="7" y="6" width="50" height="52" rx="8" fill="#ffb84d" stroke="#b56a12" stroke-width="3"/><rect x="12" y="13" width="40" height="38" rx="4" fill="#fff"/>'+BARS,
+ money:'<rect x="3" y="12" width="52" height="30" rx="5" fill="#d24b43" stroke="#8f2a24" stroke-width="2.5"/><circle cx="29" cy="27" r="8" fill="#ffd9d4"/><circle cx="46" cy="44" r="14" fill="#ffd34d" stroke="#b98a00" stroke-width="3"/><circle cx="46" cy="44" r="7" fill="none" stroke="#b98a00" stroke-width="2.5"/>',
+ card:'<rect x="4" y="13" width="56" height="38" rx="7" fill="#5a5fe0" stroke="#34389c" stroke-width="2.5"/><rect x="5" y="20" width="54" height="8" fill="#23265f"/><rect x="11" y="34" width="13" height="10" rx="2.5" fill="#f6d77a"/><path d="M42 35a6 6 0 0 1 0 9M47 32a11 11 0 0 1 0 15" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+ smile:'<circle cx="32" cy="32" r="28" fill="#ffd34d" stroke="#d99a00" stroke-width="3"/><circle cx="22" cy="26" r="4" fill="#3a2600"/><circle cx="42" cy="26" r="4" fill="#3a2600"/><path d="M17 37a15.5 15.5 0 0 0 30 0z" fill="#b3372f" stroke="#3a2600" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="35" r="4" fill="#ff9d7a"/><circle cx="50" cy="35" r="4" fill="#ff9d7a"/>',
+ check:'<path d="M9 26l10 10 20-24" fill="none" stroke="#3a2600" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+ hand:'<path d="M17 8a5 5 0 0 1 10 0v18l10 3c4 1 6 4 5 8l-3 12c-1 4-4 6-8 6H22c-3 0-5-1-7-4L5 37c-2-3 1-7 5-5l7 5z" fill="#ffe0bd" stroke="#6b3f1a" stroke-width="3" stroke-linejoin="round"/>',
+ nums:'<g font-family="Huninn,system-ui,sans-serif" font-size="34" text-anchor="middle"><text x="15" y="32" fill="#d6342c">1</text><text x="42" y="32" fill="#1f6fd0">2</text><text x="69" y="32" fill="#128a45">3</text></g>',
+ box:'<path d="M6 16L24 8l18 8v18l-18 8-18-8z" fill="#e0a860" stroke="#8a5a22" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 16l18 8 18-8M24 24v18" fill="none" stroke="#8a5a22" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 12l18 8v7" fill="none" stroke="#fff3d6" stroke-width="3"/>',
+ book:'<path d="M24 12c-5-4-12-4-18-3v28c6-1 13-1 18 3 5-4 12-4 18-3V9c-6-1-13-1-18 3z" fill="#fff" stroke="#2f7de1" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v28M11 17h8M11 24h8M29 17h8M29 24h8" stroke="#2f7de1" stroke-width="2.5" stroke-linecap="round"/>',
+ apple:ICONS.apple,
+ shop:'<rect width="400" height="200" fill="#ffeecb"/><path d="M0 0h400v16H0z" fill="#e8433b"/>'+Array.from({length:10},(_,i)=>`<path d="M${i*40} 16h40v8a20 14 0 0 1-40 0z" fill="${i%2?'#fff':'#e8433b'}"/>`).join('')+[62,108].map((y,r)=>`<rect y="${y+26}" width="400" height="7" fill="#c98f4e"/>`+Array.from({length:14},(_,i)=>{const c=['#8fc9a8','#f0b27a','#9fc0ea','#f3d27a','#e6a1a1'][(i+r*2)%5];return i%3===1?`<circle cx="${i*29+16}" cy="${y+15}" r="11" fill="${c}"/>`:`<rect x="${i*29+6}" y="${y+(i%2?2:7)}" width="20" height="${i%2?24:19}" rx="4" fill="${c}"/>`}).join('')).join(''),
+ mreg:'<rect x="14" y="3" width="36" height="20" rx="5" fill="#0d2818" stroke="#8f2a24" stroke-width="3"/><path d="M22 13h20" stroke="#8dff6a" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 8"/><path d="M11 24h42l7 22H4z" fill="#e8433b" stroke="#8f2a24" stroke-width="2.5" stroke-linejoin="round"/>'+[0,1,2,3,4,5].map(i=>`<rect x="${18+i%3*10}" y="${28+(i>2)*8}" width="8" height="6" rx="2" fill="${i===5?'#ffc928':'#fff8ec'}"/>`).join('')+'<g class="mdr"><rect x="5" y="36" width="54" height="13" fill="#ffd34d" opacity=".0"/><rect x="4" y="46" width="56" height="13" rx="3" fill="#b42b25" stroke="#8f2a24" stroke-width="2.5"/><rect x="26" y="50" width="12" height="4" rx="2" fill="#ffd9d4"/></g>',
+ bag:'<path d="M20 12V7a10 7 0 0 1 20 0v5" fill="none" stroke="#1f7a46" stroke-width="3.5"/><path d="M4 10h52l-4 45H8z" fill="#35b36b" stroke="#1f7a46" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 42c-9-6-12-10-9-15 3-4 8-2 9 2 1-4 6-6 9-2 3 5 0 9-9 15z" fill="#fff"/>'
+};
+// three customers who take turns
+const WHO=[{c:'#b97a45',i:'#e9c39a',s:'#2f7de1',e:'<circle cx="24" cy="22" r="12"/><circle cx="76" cy="22" r="12"/>'},{c:'#f4efe8',i:'#ffc2cc',s:'#ff8a5c',e:'<ellipse cx="34" cy="6" rx="9" ry="24"/><ellipse cx="66" cy="6" rx="9" ry="24"/>'},{c:'#f2a541',i:'#ffe2b5',s:'#35a874',e:'<path d="M18 34L20 4l24 14zM82 34L80 4 56 18z"/>'}];
+const animal=w=>`<svg viewBox="0 -20 100 144" aria-hidden="true"><g stroke="#5b3a1e" stroke-width="2.5" stroke-linejoin="round"><g fill="${w.c}">${w.e}</g><path d="M22 124c0-30 8-46 28-46s28 16 28 46z" fill="${w.s}"/><g class="arm"><path d="M76 92c10 2 16-4 18-12" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M76 92c10 2 16-4 18-12" fill="none" stroke="${w.c}" stroke-width="8.5" stroke-linecap="round"/></g><circle cx="50" cy="46" r="35" fill="${w.c}"/></g><ellipse cx="50" cy="58" rx="17" ry="13" fill="${w.i}"/><circle cx="37" cy="42" r="4.5" fill="#33231a"/><circle cx="63" cy="42" r="4.5" fill="#33231a"/><ellipse cx="50" cy="53" rx="5" ry="3.5" fill="#33231a"/><path d="M42 60a8.5 7 0 0 0 16 0" fill="none" stroke="#33231a" stroke-width="2.8" stroke-linecap="round"/><circle cx="25" cy="54" r="5" fill="#ff9d8a88"/><circle cx="75" cy="54" r="5" fill="#ff9d8a88"/></svg>`;
+document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=ART[e.dataset.art]});
+const svg=(k,b=48)=>`<svg viewBox="0 0 ${b} ${b}" aria-hidden="true">${ART[k]}</svg>`;
 
 /* ---------- EAN-13 ---------- */
 const chk=d=>{let s=0;for(let i=0;i<12;i++)s+=(+d[i])*(i%2?3:1);return String((10-s%10)%10)};
@@ -555,6 +631,7 @@ function lookup(c){
 function pic(it){
   if(it.img)return `<img src="${esc(it.img)}" alt="">`;
   if(it.icon&&ICONS[it.icon])return `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[it.icon]}</svg>`;
+  if(locked)return svg(it.o==='書'||it.o==='雜誌'?'book':'box');
   return `<b>${esc((it.n||'?').slice(0,1))}</b>`;
 }
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.style.visibility='hidden'},true);
@@ -562,6 +639,8 @@ let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3500)}
 
 /* ---------- state ---------- */
+const H=document.documentElement;
+let locked=false,flyFrom=null,seqT=[];
 let cart=[],paid=false,lastCode='',payInfo='',rno=LS.get('kp.no',1),mode='sell',entry='',regIdle=false;
 const total=()=>cart.reduce((a,x)=>a+x.p*x.q,0);
 const count=()=>cart.reduce((a,x)=>a+x.q,0);
@@ -570,11 +649,18 @@ function show(name,tag,num,it){
   $('#dname').innerHTML=esc(name)+(tag&&!String(name).includes(tag)?`<small>${esc(tag)}</small>`:'');
   $('#seg').innerHTML=seg(num);
   const ph=$('#dph');
-  if(it&&(it.img||it.icon)){ph.innerHTML=pic(it);ph.hidden=false}else{ph.hidden=true;ph.innerHTML=''}
+  if(it&&(locked||it.img||it.icon)){ph.innerHTML=pic(it);ph.hidden=false}else if(locked){ph.innerHTML=svg('pack',64);ph.hidden=false}else{ph.hidden=true;ph.innerHTML=''}
   const d=$('#disp');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');
 }
 function showReg(msg,it){$('#cur').textContent=it?'NT$':'件商品';show(msg||'登錄模式：掃描要登錄的商品','',it?it.p:Object.keys(S.items).length,it);regIdle=!msg}
+let guideT=0;
+function guide(){
+  clearTimeout(guideT);const n=count();
+  H.classList.toggle('g-scan',!n&&!paid);H.classList.remove('g-pay');
+  if(locked&&n&&!paid)guideT=setTimeout(()=>H.classList.add('g-pay'),5000);
+}
 function render(){
+  guide();
   $('#lines').innerHTML=cart.length?cart.map((x,i)=>{
     const k=x.code[0]==='K',it=k?null:lookup(x.code);
     const sub=k?'用數字鍵打的價格':esc(x.code)+(x.o?` <i>· ${esc(x.o)}</i>`:'')+(it&&!it.reg&&!it.demo?' <i>· 未登錄</i>':'');
@@ -589,12 +675,14 @@ function render(){
   const L=$('#lines'),nl=L.querySelector('.new');
   if(nl&&L.scrollHeight>L.clientHeight){const top=nl.offsetTop-L.offsetTop,h=nl.offsetHeight;if(top<L.scrollTop)L.scrollTop=top;else if(top+h>L.scrollTop+L.clientHeight)L.scrollTop=top+h-L.clientHeight}
 }
-function newReceipt(){cart=[];paid=false;payInfo='';lastCode='';rno++;LS.set('kp.no',rno);$('#drawer').classList.remove('open');render();show('歡迎光臨，請掃描商品','',0)}
+function newReceipt(){stopShow();cart=[];paid=false;payInfo='';lastCode='';rno++;LS.set('kp.no',rno);$('#drawer').classList.remove('open');render();show('歡迎光臨，請掃描商品','',0);if(locked)welcome()}
 function add(it){
+  if(locked)$('#kPay').hidden=true;
   if(paid)newReceipt();
   const ex=cart.find(x=>x.code===it.code);
   if(ex){ex.q++;ex.n=it.n;ex.p=it.p}else cart.push({code:it.code,n:it.n,p:it.p,o:it.o,q:1});
-  lastCode=it.code;beep();render();show(it.n,it.o,it.p,it);say(speakItem(it));
+  lastCode=it.code;render();const go=()=>{beep();show(it.n,it.o,it.p,it);say(speakItem(it))};
+  if(locked)ride(it,go);else go();
 }
 function scan(raw,src){
   const c=String(raw).trim();
@@ -616,7 +704,7 @@ function setMode(m){
   $('#reg').classList.toggle('rm',r);
   $('#mSell').classList.toggle('on',!r);$('#mReg').classList.toggle('on',r);
   $('#mSell').setAttribute('aria-pressed',!r);$('#mReg').setAttribute('aria-pressed',r);
-  $('#checkout').textContent=r?'新增商品':'結帳';
+  $('#payT').textContent=r?'新增商品':'結帳';
   $('#cur').textContent=r?'件商品':'NT$';
   $('#tools').hidden=!r;
   $('#shHint').textContent=r?'點商品可以修改照片、名字和價錢。':'沒有掃描槍也能玩：點一下商品就會「嗶」一聲加進收據。';
@@ -627,9 +715,10 @@ $('#mSell').addEventListener('click',()=>{if(mode!=='sell')setMode('sell')});
 $('#mReg').addEventListener('click',()=>{if(mode!=='reg')setMode('reg')});
 
 /* ---------- keypad ---------- */
-$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}">${k}</button>`).join('');
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" style="--o:${k==='0'?10:+k||11}">${k}</button>`).join('');
 $('#pad').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(locked){click();show('','',k);$('#dph').innerHTML='<span class="dots">'+Array.from({length:+k},(_,i)=>svg('apple').replace('<svg',`<svg style="--d:${i}"`)).join('')+'</span>';say('零一二三四五六七八九'[+k]);return}
   if(k==='清除'){entry='';click();if(mode==='reg')showReg();else show('歡迎光臨，請掃描商品','',paid?0:total());return}
   if(k==='輸入'){if(!entry){err();return}const v=entry;entry='';if(mode==='reg')route(v,'pad');else scan(v,v.length<=5?'pad':'gun');return}
   if(entry.length<13)entry+=k;click();if(mode==='reg')$('#cur').textContent='';show((mode==='reg'?'條碼 ':'輸入 ')+entry,'',entry);
@@ -685,11 +774,11 @@ $('#photo').addEventListener('change',async e=>{
 
 /* ---------- live camera scanning ---------- */
 let cam=null;
-function camFail(m){$('#camMsg').textContent=m;$('#camPhoto').hidden=false}
+function camFail(m){$('#camMsg').textContent=m;$('#camMsg').classList.add('bad');$('#camPhoto').hidden=false}
 async function openCam(){
-  if(cam)return;prime();
+  if(cam)return;prime();if(locked&&!paid)$('#kPay').hidden=true;
   const me=cam={stream:null,timer:0,last:'',lastT:0,busy:false,read:null,c:null};
-  $('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';
+  place('#camOv');$('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';$('#camMsg').classList.remove('bad');if(locked)say('把條碼放進框框裡');
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia){camFail('這裡不能開相機，請改用拍照。');return}
   try{
@@ -740,7 +829,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCam()}
 /* ---------- receipt actions ---------- */
 $('#lines').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||paid)return;
-  if(b.dataset.e!=null){if(locked)return;const x=cart[+b.dataset.e];if(x)openProduct(x.code,+b.dataset.e);return}
+  if(b.dataset.e!=null){const x=cart[+b.dataset.e];if(x)openProduct(x.code,+b.dataset.e);return}
   const i=+(b.dataset.m??b.dataset.pl),x=cart[i];if(!x)return;
   const it=x.code[0]==='K'?null:lookup(x.code);
   if(b.dataset.pl!=null){x.q++;beep();show(x.n,x.o,x.p,it)}else{x.q--;click();if(x.q<=0)cart.splice(i,1);show('拿掉一個 '+x.n,'',total())}
@@ -775,7 +864,7 @@ function renderShelf(){
   }
   $('#shelfBody').innerHTML=h;
 }
-$('#shelfBody').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(mode==='reg')openProduct(c);else scan(c,'tap')});
+$('#shelfBody').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(mode==='reg')openProduct(c);else{if(locked){flyFrom=b.querySelector('.ic').getBoundingClientRect();click()}scan(c,'tap')}});
 $('#q').addEventListener('input',renderShelf);
 $('#addP').addEventListener('click',()=>openProduct(''));
 const NOTES={loading:'正在讀取商品…',idb:'商品存在這台裝置裡，不用網路也能玩。',mem:'這裡不能儲存資料（可能是私密瀏覽），關掉後登錄的商品會消失。'};
@@ -922,8 +1011,9 @@ function setPay(m){$('#mCash').classList.toggle('on',m==='cash');$('#mCard').cla
 function renderPay(){const t=total();$('#pTot').textContent=t;$('#pGiven').textContent=given;const ch=$('#pChange');ch.textContent=given>=t?`找零 ${given-t} 元`:`還差 ${t-given} 元`;ch.classList.toggle('ok',given>=t);$('#pDone').disabled=given<t;show(given?`收 ${given} 元`:'結帳','',given?Math.max(0,given-t):t)}
 $('#checkout').addEventListener('click',()=>{
   if(mode==='reg'){openProduct('');return}
-  if(paid){newReceipt();return}
+  if(paid){if(!locked)newReceipt();return}
   if(!cart.length){err();show('還沒有商品喔','',0);say('還沒有商品喔');return}
+  if(locked){closeCam();place('#kPay');place('#kYay');show('','',total());$('#dph').innerHTML=svg('money',64);$('#kPay').hidden=false;hop();kOpen=Date.now();say('點一下錢，或點一下卡片');return}
   given=0;setPay('cash');$('#ov').hidden=false;renderPay();say(`總共${total()}元`);
 });
 $('#money').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;given+=+b.dataset.v;coin();renderPay()});
@@ -936,39 +1026,119 @@ $('#pDone').addEventListener('click',()=>finish('cash'));
 let tapping=false;
 $('#pTap').addEventListener('click',()=>{if(tapping)return;tapping=true;$('#ccard').classList.add('tap');$('#tscr').textContent='讀取中…';setTimeout(()=>{beep();$('#tscr').textContent='付款成功';setTimeout(()=>{tapping=false;finish('card')},700)},800)});
 function finish(m){
-  const t=total(),ch=given-t;closeAll();paid=true;shelfTab(false);
+  const t=total(),ch=given-t;closeAll();paid=true;
   payInfo=m==='cash'?`收現金 ${given} 元 · 找零 ${ch} 元`:`刷卡 ${t} 元`;
-  render();$('#drawer').classList.toggle('open',m==='cash');ching();
+  render();if(!locked){$('#drawer').classList.toggle('open',m==='cash');ching()}
+  if(locked){paidShow(m,t);return}
   show('謝謝光臨',m==='cash'?'找零':'刷卡',m==='cash'?ch:t);
   say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝光臨`:`收您${given}元，謝謝光臨`):'刷卡成功，謝謝光臨');
 }
 function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!saving&&!locked)closeAll()}));
 
-/* ---------- child lock ---------- */
-const H=document.documentElement,VP=$('meta[name=viewport]'),VP0=VP.content;
-let locked=false,holdT=0,ty=0;
-function shelfTab(on){H.classList.toggle('sv',on);$('#tS').classList.toggle('on',on);$('#tR').classList.toggle('on',!on)}
-function setLock(on){
-  if(on){closeCam();closeAll();if(mode!=='sell')setMode('sell');scrollTo(0,0);$('.rcpt').appendChild($('#shelf'))}
-  else $('.wrap').insertBefore($('#shelf'),$('#parents'));
-  locked=on;LS.set('kp.lock',on);H.classList.toggle('lock',on);shelfTab(false);
-  VP.content=VP0+(on?',maximum-scale=1,user-scalable=no':'');
-  $('#lockT').textContent=on?'按住 3 秒解鎖':'兒童鎖';
+/* ---------- child lock: the picture mode ---------- */
+/* the shop animation: every action moves something on the stage */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const move=(el,k,o)=>{if(!calm()&&el.animate)return el.animate(k,typeof o==='number'?{duration:o,easing:'ease-in-out'}:o)};
+const later=(ms,f)=>seqT.push(setTimeout(f,ms));
+// camera and pay screens cover everything except the stage and the price
+function place(q){
+  const st=$(q).style;st.top=st.left='';if(!locked)return;
+  const d=$('#disp').getBoundingClientRect(),r=$('#reg').getBoundingClientRect();
+  if(innerWidth>innerHeight)st.left=r.right+6+'px';else st.top=d.bottom+6+'px';
 }
+addEventListener('resize',()=>{for(const q of ['#camOv','#kPay','#kYay'])place(q)});
+function fly(html,from,to,ms,end){
+  const e=document.createElement('div');e.className='fly';e.innerHTML=html;e.style.width=from.width+'px';e.style.height=from.height+'px';document.body.appendChild(e);
+  const k=to.width/from.width,c=(r,y=0)=>`translate(${r.left+r.width/2-from.width/2}px,${r.top+r.height/2-from.height/2+y}px)`;
+  const mid={left:(from.left+to.left)/2,top:Math.min(from.top,to.top),width:(from.width+to.width)/2,height:(from.height+to.height)/2};
+  e.style.transform=c(from);move(e,[{transform:c(from)},{transform:c(mid,-20)+` scale(${(1+k)/2})`},{transform:c(to)+` scale(${k})`}],ms);
+  setTimeout(()=>{e.remove();end&&end()},calm()?0:ms);
+}
+function fillBag(){$('#bagin').innerHTML=cart.flatMap(x=>Array(Math.min(x.q,3)).fill(x)).slice(-3).map(x=>`<span>${pic(x.code[0]==='K'?{n:x.n}:lookup(x.code))}</span>`).join('')}
+// one product: onto the belt, under the scanner (beep), into the bag
+function ride(it,go){
+  const st=$('#stage'),R=st.getBoundingClientRect(),h=R.height,w=R.width,z=h*.31,no=rno,html=pic(it),from=flyFrom;flyFrom=null;
+  const start=()=>{
+    const e=document.createElement('span');e.className='sit';e.innerHTML=html;st.appendChild(e);
+    const x0=8,xc=w*.46-z/2,xb=w*.97-h*.21-z/2,T=1150,at=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})`;
+    e.style.transform=at(x0,0,1);
+    move(e,[{transform:at(x0,from?0:-h*.3,from?1:.4),offset:0},{transform:at(x0,0,1),offset:.12},{transform:at(xc,0,1),offset:.4},{transform:at(xc,0,1.12),offset:.5},{transform:at(xb,-h*.36,1),offset:.8},{transform:at(xb,-h*.1,.5),offset:1}],{duration:T,easing:'linear'});
+    const b=$('#belt');b.classList.remove('run');void b.offsetWidth;b.classList.add('run');
+    setTimeout(()=>{if(no!==rno||!locked)return;move($('#beam'),[{opacity:0},{opacity:1},{opacity:0}],360);go()},calm()?0:T*.4);
+    setTimeout(()=>{e.remove();if(no!==rno||!locked)return;fillBag();move($('#bag'),[{transform:'none'},{transform:'scale(1.12,.86)'},{transform:'scale(.95,1.06)'},{transform:'none'}],320)},calm()?0:T);
+  };
+  if(from)fly(html,from,{left:R.left+8,top:R.bottom-h*.13-z,width:z,height:z},280,start);else start();
+}
+const hop=()=>move($('#cust'),[{transform:'none'},{transform:'translateY(-14%) rotate(-4deg)'},{transform:'none'},{transform:'translateY(-9%) rotate(4deg)'},{transform:'none'}],700);
+function welcome(){
+  $('#cust').innerHTML=animal(WHO[rno%WHO.length]);fillBag();
+  move($('#cust'),[{transform:'translateX(-130%)'},{transform:'translate(-95%,-7%) rotate(-4deg)'},{transform:'translateX(-65%) rotate(4deg)'},{transform:'translate(-30%,-7%) rotate(-4deg)'},{transform:'none'}],1000);
+}
+function stopShow(){seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
+function coins(){
+  const st=$('#stage'),h=st.clientHeight;
+  for(let i=0;i<7;i++){const c=document.createElement('span');c.className='coinp';c.style.left='50%';c.style.bottom=h*.28+'px';st.appendChild(c);const x=(i-3)*h*.13;move(c,[{transform:'none',opacity:1},{transform:`translate(${x*.6}px,${-h*(.35+i%3*.08)}px)`,opacity:1},{transform:`translate(${x}px,${h*.1}px)`,opacity:0}],{duration:800,delay:i*35});setTimeout(()=>c.remove(),calm()?0:850+i*35)}
+}
+// paying: money or card goes to the register, receipt prints, customer takes the bag home
+function paidShow(m,t){
+  const from=$(m==='cash'?'#kCash svg':'#kCard svg').getBoundingClientRect(),mr=$('#mreg').getBoundingClientRect(),cu=$('#cust'),bag=$('#bag');
+  show('','',t);$('#dph').innerHTML=svg(m==='cash'?'money':'card',64);kOpen=Date.now();
+  fly(svg(m==='cash'?'money':'card',64),from,{left:mr.left+mr.width*.15,top:mr.top+mr.height*.15,width:mr.width*.7,height:mr.height*.7},600);
+  const hold={duration:500,easing:'ease-out',fill:'forwards'};
+  later(600,()=>{if(m==='cash'){$('#mreg').classList.add('open');ching();coins()}else{beep();move($('#mreg'),[{transform:'none'},{transform:'scale(1.15)'},{transform:'none'}],350)}});
+  later(1200,()=>{$('#mreg').classList.remove('open');move($('#slip'),[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],hold)});
+  later(1800,()=>{$('#kPay').hidden=true;$('#kYay').hidden=false;$('#dph').innerHTML=svg('smile',64);say('謝謝光臨');hop();move($('#slip'),[{transform:'none',opacity:1},{transform:'translateX(-260%) scale(.6)',opacity:0}],hold)});
+  later(2500,()=>{
+    cu.style.zIndex=1;
+    const W=$('#stage').clientWidth,dx=bag.offsetLeft-cu.offsetLeft-cu.offsetWidth*.75,out={duration:1300,easing:'ease-in',fill:'forwards'};
+    move(cu,[{transform:'none'},{transform:`translate(${dx*.5}px,-7%) rotate(4deg)`},{transform:`translateX(${dx}px) rotate(-3deg)`},{transform:`translate(${dx+W*.3}px,-7%) rotate(4deg)`},{transform:`translateX(${W+40}px)`}],out);
+    move(bag,[{transform:'none'},{transform:'none',offset:.5},{transform:`translate(${W*.3}px,-14%)`,offset:.75},{transform:`translate(${W+40-dx}px,-14%)`}],out);
+  });
+  later(4000,()=>{newReceipt();say('歡迎光臨')});
+}
+$('#cust').addEventListener('click',()=>{if(paid)return;hop();say('你好')});
+$('#mreg').addEventListener('click',()=>{if(paid)return;const o=$('#mreg').classList.toggle('open');if(o){ching();coins()}else click()});
+const VP=$('meta[name=viewport]'),VP0=VP.content;
+let holdT=0,ty=0,kOpen=0;
+function shelfTab(on){H.classList.toggle('sv',on);$('#tS').classList.toggle('on',on);$('#tN').classList.toggle('on',!on)}
+function setLock(on){
+  closeCam();closeAll();stopShow();$('#kPay').hidden=true;
+  if(paid)newReceipt();
+  if(on){if(mode!=='sell')setMode('sell');scrollTo(0,0);$('.rcpt').append($('#shelf'),$('#pad'))}
+  else{$('.wrap').insertBefore($('#shelf'),$('#parents'));$('.deck').prepend($('#pad'))}
+  entry='';locked=on;LS.set('kp.lock',on);H.classList.toggle('lock',on);shelfTab(on);
+  VP.content=VP0+(on?',maximum-scale=1,user-scalable=no':'');
+  lastCode='';render();renderShelf();fillBag();show('歡迎光臨，請掃描商品','',total());if(on)welcome();
+}
+$('#kX').addEventListener('click',()=>{if(paid)return;$('#kPay').hidden=true;click()});
+$('#kCash').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('cash')});
+$('#kCard').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('card')});
+$('#kYay').addEventListener('click',()=>{if(Date.now()-kOpen>2600&&paid)newReceipt()});
 const lockB=$('#lock');
 const endHold=()=>{clearTimeout(holdT);holdT=0;lockB.classList.remove('hold')};
 let justUnlocked=false;
-lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){setLock(true);toast('兒童鎖打開了。按住右上角 3 秒可以解鎖')}});
+lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){setLock(true);say('歡迎光臨')}toast('按住右上角的鎖 3 秒可以解鎖')});
 lockB.addEventListener('pointerdown',()=>{justUnlocked=false;if(!locked)return;endHold();lockB.classList.add('hold');holdT=setTimeout(()=>{endHold();justUnlocked=true;setLock(false);toast('已解鎖')},3000)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])lockB.addEventListener(ev,endHold);
-$('#tR').addEventListener('click',()=>shelfTab(false));
-$('#tS').addEventListener('click',()=>shelfTab(true));
+$('#tN').addEventListener('click',()=>{shelfTab(false);click()});
+$('#tS').addEventListener('click',()=>{shelfTab(true);click()});
 document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!locked||!e.cancelable)return;
   const b=e.target.closest&&e.target.closest('.lines,.shelf,.sheet'),d=e.touches[0].clientY-ty;
   if(e.touches.length>1||!b||b.scrollHeight<=b.clientHeight||d>0&&b.scrollTop<=0||d<0&&b.scrollTop+b.clientHeight>=b.scrollHeight-1)e.preventDefault();
+},{passive:false});
+const downs=new Map();
+document.addEventListener('touchstart',e=>{if(locked)for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('button');if(b&&b!==lockB)downs.set(t.identifier,{b,x:t.clientX,y:t.clientY})}},{passive:true});
+document.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)downs.delete(t.identifier)});
+document.addEventListener('touchend',e=>{
+  for(const t of e.changedTouches){
+    const d=downs.get(t.identifier);downs.delete(t.identifier);if(!locked||!d)continue;
+    if(e.cancelable)e.preventDefault();
+    const far=Math.hypot(t.clientX-d.x,t.clientY-d.y)>14,at=document.elementFromPoint(t.clientX,t.clientY);
+    if(d.b.isConnected&&at&&d.b.contains(at)&&!(far&&d.b.closest('.lines,.shelf,.sheet')))d.b.click();
+  }
 },{passive:false});
 for(const ev of ['gesturestart','contextmenu','dragstart'])document.addEventListener(ev,e=>{if(locked)e.preventDefault()});
 
