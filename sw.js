@@ -1,11 +1,12 @@
 // 小小收銀機 offline support.
 // The page itself is fetched from the network first (so updates arrive), the
 // rest comes from the cache. Bump VERSION when any file below changes, and the
-// ?v= of shop3d.js (here and in index.html) when that script changes.
-const VERSION = 'kr-v7';
+// ?v= of shop3d.js (here and in index.html) when that script changes, and the ?v= of art.webp
+// (here, three places in index.html and one in shop3d.js) when the picture sheet changes.
+const VERSION = 'kr-v8';
 const FONTS = 'kr-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './zxing.min.js',
-  './three.min.js', './shop3d.js?v=7', './art.webp', './bg.webp',
+  './three.min.js', './shop3d.js?v=8', './art.webp?v=8', './bg.webp',
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

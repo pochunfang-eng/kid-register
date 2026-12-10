@@ -1213,7 +1213,7 @@ function makeHero() {
   hero.pap = new T.Group(); hero.map = new T.CanvasTexture(cnv(4, 4, () => { })); hero.map.encoding = T.sRGBEncoding; hero.map.anisotropy = 4;
   hero.sheet = new T.Mesh(new T.PlaneGeometry(PW, PL, 1, 26), tint(hero.map, { side: T.DoubleSide, roughness: .9, rim: 0, alphaTest: .5, emissive: '#ffffff', emissiveMap: hero.map, emissiveIntensity: .42 })); hero.sheet.castShadow = hero.sheet.receiveShadow = true; hero.sheet.frustumCulled = false; hero.pap.add(hero.sheet);
   const z = shapeFrom(s => { s.moveTo(-PW / 2, -.03); s.lineTo(PW / 2, -.03); for (let i = 0; i <= 22; i++) s.lineTo(PW / 2 - i * PW / 22, i % 2 ? .035 : .012); }); hero.stub = mk(new T.ShapeGeometry(z), WHITE, 0, .895, .09, hero.rd.g); hero.stub.visible = false;
-  const hm = new T.TextureLoader().load('art.webp'); hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1), U = hg.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, U.getX(i) / 5, U.getY(i) / 4);
+  const hm = new T.TextureLoader().load('art.webp?v=8'); /* same ?v= as in index.html */ hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1), U = hg.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, U.getX(i) / 5, U.getY(i) / 4);
   hero.point = new T.Mesh(hg, flat({ map: hm, transparent: true, depthTest: false, depthWrite: false, opacity: 0 })); hero.point.renderOrder = 8;
   hero.rd.g.traverse(m => { m.castShadow = false; }); hero.g.add(hero.rd.g, hero.card, hero.point); sc.add(hero.g);
 }
