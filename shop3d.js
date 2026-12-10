@@ -486,12 +486,16 @@ function tote() {
     const a = Math.atan2(v.z, v.x), t = v.y / H + .5, e = .42, cx = Math.sign(cos(a)) * abs(cos(a)) ** e, cz = Math.sign(sin(a)) * abs(sin(a)) ** e, k = .9 + .12 * t + .02 * sin(t * 9 + a * 2);
     v.x = cx * W * k; v.z = cz * D * (k + .04 * sin(a * 4) * t); if (t > .98) v.y += .012 * sin(a * 3); v.y += H / 2;
   });
-  const m = M('#45a9f2', { roughness: .75, side: T.DoubleSide, rim: .4 }); mk(geo, m, 0, 0, 0, b); mk(rbox(1.1, .05, .62, .02), m, 0, .03, 0, b);
-  for (const q of [1, -1]) wire([[-.3, .82, q * .4], [-.3, 1.1, q * .4], [-.2, 1.36, q * .34], [0, 1.44, q * .31], [.2, 1.36, q * .34], [.3, 1.1, q * .4], [.3, .82, q * .4]], .045, M('#2b86d1', { roughness: .7 }), b, 36);
+  // its own materials (not the shared ones from M) so each customer can get a new colour
+  const m = soft(new T.MeshStandardMaterial({ color: BAGS[0][0], roughness: .75, side: T.DoubleSide }), .4), hm = soft(new T.MeshStandardMaterial({ color: BAGS[0][1], roughness: .7 }), .32); mk(geo, m, 0, 0, 0, b); mk(rbox(1.1, .05, .62, .02), m, 0, .03, 0, b);
+  for (const q of [1, -1]) wire([[-.3, .82, q * .4], [-.3, 1.1, q * .4], [-.2, 1.36, q * .34], [0, 1.44, q * .31], [.2, 1.36, q * .34], [.3, 1.1, q * .4], [.3, .82, q * .4]], .045, hm, b, 36);
   const h = mk(puff(heart(.46), .02, .02), WHITE, 0, .52, .385, b); h.rotation.x = .04;
   const inn = new T.Group(); b.add(inn);
-  return { g, b, inn };
+  return { g, b, inn, m, hm, k: 0 };
 }
+// bag colours (body, handles): every customer gets a different one from the last
+const BAGS = [['#45a9f2', '#2b86d1'], ['#ff8fb1', '#e8648f'], ['#5cc97a', '#36a356'], ['#ffc93f', '#e0a01c'], ['#a98bf0', '#8466d8'], ['#ff9a4a', '#e5742a'], ['#ff6b6b', '#d94848'], ['#36c2c2', '#1f9c9c']];
+function bagTint() { let k; do k = random() * BAGS.length | 0; while (k === bag.k); bag.k = k; bag.m.color.set(BAGS[k][0]); bag.hm.color.set(BAGS[k][1]); }
 
 /* ---------- light ---------- */
 function room(ren) {
@@ -645,7 +649,7 @@ function walk(to, d, grp, end) {
 function jump(n = 2, h = .28) { const w = who; if (!w) return; stop('jump'); run(n * 330, (_, k) => { w.root.position.y = abs(sin(k * n * PI)) * h * (1 - k * .35); }, { grp: 'jump', end: () => { w.root.position.y = 0; } }); }
 function enter(i) {
   clear(); const pick = i => i % 3 ? WHO[(i - Math.ceil(i / 3)) % 5] : CATS[i / 3 % 3], get = w => cast[w.id || w.k] || (cast[w.id || w.k] = animal(w)); if (who) sc.remove(who.root);
-  who = get(pick(i)); stop('next'); wait(3000, () => get(pick(i + 1)), 'next'); wait(4200, () => kitty(i % 3), 'next'); who.sway = 0; who.happy = false; who.pose = POSE.rest; who.root.position.set(-halfW - 1.6, 0, CZ); who.root.rotation.set(0, 0, 0); sc.add(who.root);
+  who = get(pick(i)); bagTint(); stop('next'); wait(3000, () => get(pick(i + 1)), 'next'); wait(4200, () => kitty(i % 3), 'next'); who.sway = 0; who.happy = false; who.pose = POSE.rest; who.root.position.set(-halfW - 1.6, 0, CZ); who.root.rotation.set(0, 0, 0); sc.add(who.root);
   walk(CX, 1250, 'show', () => { pose('wave'); happy(true, 900); talk(700); wait(1000, () => pose('rest'), 'show'); });
 }
 
@@ -1112,7 +1116,9 @@ window.Shop3D = {
       const c = R3.domElement; c.addEventListener('webglcontextrestored', () => { sc.environment = room(R3); }); box.prepend(c); return true;
     } catch (e) { console.warn('3D off', e); return false; }
   },
-  power, enter, item, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', cardState: () => C && C.st,
+  power, enter, item, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', whoId: () => who ? who.w.id || who.w.k : '',
+  // for tests: where the bag, the customer's head or the register is on screen
+  at: k => { const o = k === 'bag' ? bag.b : k === 'cust' ? who && who.head : reg.g; if (!o) return null; const r = el.getBoundingClientRect(), p = o.getWorldPosition(V()).add(V(0, k === 'bag' ? .55 : 0, 0)).project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; }, cardState: () => C && C.st,
   // where the loose money and its places are on the page, for tests
   cashAt: () => { const g = hero.cg, h = el.clientHeight, w = el.clientWidth, f = (x, y) => ({ x: w / 2 + (g.position.x + x * g.scale.x) * h, y: h / 2 - (g.position.y + y * g.scale.x) * h }); return { in: C.ps.filter(p => p.st === 'in').map(p => ({ d: p.d, ...f(p.h.x, p.h.y + (isBill(p.d) ? .08 : 0)), to: f(slotFor(p).x, slotFor(p).y) })) }; }, slipReady: () => { if (hero) hero.map.needsUpdate = true; },
   isOpen: () => !!reg.open,

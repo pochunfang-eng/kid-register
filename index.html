@@ -217,7 +217,7 @@ html.lock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 html.lock .wrap{position:absolute;top:0;right:0;bottom:0;left:0;max-width:none;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px)}
 html.lock .top{margin:0;flex:none;justify-content:flex-end}
 html.lock .lockb{min-height:34px;padding:2px 16px;background:var(--card);border-color:var(--line);color:var(--soft)}
-html.lock h1,html.lock #lockT,html.lock .modes,html.lock #chip,html.lock #voice,html.lock .parents,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .k.fn,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
+html.lock h1,html.lock #lockT,html.lock .modes,html.lock #chip,html.lock #voice,html.lock #gun,html.lock .parents,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .k.fn,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
 html.lock .t{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
 html.lock .a3.art{display:block}
 html.lock .main{flex:1;min-height:0;gap:10px}
@@ -272,6 +272,7 @@ html.lock .ic .a3{width:100%;height:100%}
 html.lock .pad{flex:1 1 0;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:6px}
 html.lock .k{order:var(--o);min-height:0;font-size:clamp(30px,6vh,56px);border-radius:18px}
 html.lock:not(.sv) .shelf,html.lock.sv .pad{display:none}
+html.lock.gun .ptabs{display:none}
 html.lock .lines,html.lock .shelf,html.lock .sheet{touch-action:pan-y;overscroll-behavior:contain}
 html.lock .camov{border-radius:22px 22px 0 0}
 html.lock .a3.camhint{display:block;position:absolute;left:50%;top:3%;height:auto;width:min(22%,110px);aspect-ratio:1;transform:translateX(-50%);animation:nudge 1.4s ease-in-out infinite}
@@ -283,8 +284,9 @@ html.lock #camDone .a3{height:min(84%,70px);width:auto;aspect-ratio:1}
 /* the shop: customer, conveyor belt, scanner, register, bag */
 html.lock{--h:clamp(150px,25vh,320px)}
 @media(max-height:480px){html.lock .wrap{gap:4px}html.lock .lockb{min-height:28px}}
-/* 3D pictures (art.webp, 5 by 4) */
-.a3{display:block;width:100%;height:100%;background:url(art.webp) calc(var(--x)*25%) calc(var(--y)*33.3333%)/500% 400% no-repeat}
+/* 3D pictures (art.webp, 5 across, --rows set from the list) */
+.a3{display:block;width:100%;height:100%;background:url(art.webp) calc(var(--x)*25%) calc(var(--y)*100%/(var(--rows,4) - 1))/500% calc(var(--rows,4)*100%) no-repeat}
+.z10,html.lock .z0{display:none}html.lock .z10{display:inline}
 .boot body{visibility:hidden}
 /* the 3D shop fills the top (upright) or the left (sideways); everything else is a cream panel */
 .s3{position:absolute;left:0;top:0;right:0;bottom:0;display:none}
@@ -339,6 +341,7 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
   <div class="modes" role="group" aria-label="模式"><button id="mSell" class="on" type="button" aria-pressed="true">收銀</button><button id="mReg" type="button" aria-pressed="false">登錄商品</button></div>
   <button class="chip" id="chip" type="button"><span class="dot"></span><span id="chipT">點一下畫面，掃描槍才收得到</span></button>
   <button class="chip" id="voice" type="button" aria-pressed="true">語音：開</button>
+  <button class="chip" id="gun" type="button" aria-pressed="false">掃描槍：沒有</button>
   <button class="chip lockb" id="lock" type="button"><svg viewBox="0 0 20 20" aria-hidden="true" style="position:relative"><rect x="3" y="9" width="14" height="9" rx="2.5" fill="currentColor"/><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span id="lockT">兒童鎖</span></button>
 </header>
 
@@ -503,17 +506,18 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=4"></script>
+<script src="shop3d.js?v=5"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
-const PRODUCTS=[{n:'鮮奶',p:45,c:'#3a7bd5',i:'milk'},{n:'蘋果',p:30,c:'#e5342f',i:'apple'},{n:'吐司',p:55,c:'#d98e3a',i:'bread'},{n:'香蕉',p:25,c:'#e8b800',i:'banana'},{n:'餅乾',p:35,c:'#b97530',i:'cookie'},{n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice'},{n:'雞蛋',p:75,c:'#c9a46a',i:'egg'},{n:'布丁',p:20,c:'#8a4b1f',i:'pudding'}];
+const PRODUCTS=[{k:1,n:'鮮奶',p:45,c:'#3a7bd5',i:'milk'},{k:2,n:'蘋果',p:30,c:'#e5342f',i:'apple'},{k:3,n:'吐司',p:55,c:'#d98e3a',i:'bread'},{k:4,n:'香蕉',p:25,c:'#e8b800',i:'banana'},{k:6,n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice'},{k:7,n:'雞蛋',p:75,c:'#c9a46a',i:'egg'},{k:8,n:'布丁',p:20,c:'#8a4b1f',i:'pudding'}];
 
 /* ---------- pictures for the toddler screens ---------- */
-const A3='milk,apple,bread,banana,cookie,juice,egg,pudding,book,box,scan,money,card,smile,check,hand,nums,basket,pack'.split(',');
+const A3='milk,apple,bread,banana,cookie,juice,egg,pudding,book,box,scan,money,card,smile,check,hand,nums,basket,pack,f_bear,f_bunny,f_fox,f_panda,f_pig,f_cat0,f_cat1,f_cat2'.split(',');
+document.documentElement.style.setProperty('--rows',Math.ceil(A3.length/5));
 const at3=k=>{const i=Math.max(0,A3.indexOf(k));return `--x:${i%5};--y:${i/5|0}`};
 const a3=(k,st='')=>`<i class="a3" style="${at3(k)}${st}"></i>`;
 document.querySelectorAll('[data-a]').forEach(e=>{e.style.cssText=at3(e.dataset.a)});
@@ -530,7 +534,7 @@ document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=ART[e.dataset.ar
 
 /* ---------- EAN-13 ---------- */
 const chk=d=>{let s=0;for(let i=0;i<12;i++)s+=(+d[i])*(i%2?3:1);return String((10-s%10)%10)};
-PRODUCTS.forEach((p,i)=>{const b='2004710000'+String(i+1).padStart(2,'0');p.code=b+chk(b)});
+PRODUCTS.forEach(p=>{const b='2004710000'+String(p.k).padStart(2,'0');p.code=b+chk(b)});
 const DEMO=Object.fromEntries(PRODUCTS.map(p=>[p.code,p]));
 const isEAN=c=>/^\d{13}$/.test(c)&&chk(c)===c[12];
 const EL=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
@@ -609,7 +613,15 @@ let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function pickV(){try{const vs=speechSynthesis.getVoices();zhV=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
 try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
-function say(t){if(!voiceOn)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=.95;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+// speech waits its turn instead of cutting the last sentence off. Lines that come quickly one after another
+// (product names, coins, hints) are marked "skip": of those only the newest one waits, so the voice never falls far behind
+const talkQ=[];let talking=null,talkT=0;
+function say(t,skip){if(!voiceOn)return;if(skip)for(let i=talkQ.length-1;i>=0;i--)if(talkQ[i].skip)talkQ.splice(i,1);talkQ.push({t,skip,at:Date.now()});if(talkQ.length>4)talkQ.splice(0,talkQ.length-4);talkNext()}
+function talkNext(){
+  if(talking)return;let it;while((it=talkQ.shift())&&Date.now()-it.at>6000);if(!it)return;
+  try{const u=new SpeechSynthesisUtterance(it.t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=.95;u.pitch=1.15;const done=()=>{if(talking!==u)return;talking=null;clearTimeout(talkT);setTimeout(talkNext,30)};u.onend=u.onerror=done;talking=u;talkT=setTimeout(done,1500+it.t.length*300);speechSynthesis.speak(u)}catch(e){talking=null}
+}
+function hush(){talkQ.length=0;talking=null;clearTimeout(talkT);try{speechSynthesis.cancel()}catch(e){}}
 function prime(e){actx();if(primed)return;const ua=navigator.userActivation;if(ua?!ua.isActive:e&&e.type==='touchend')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speakItem(it){
   if(it.code&&it.code[0]==='K')return `${it.p}元`;
@@ -751,13 +763,13 @@ function render(){
   const L=$('#lines'),nl=L.querySelector('.new');
   if(nl&&L.scrollHeight>L.clientHeight){const top=nl.offsetTop-L.offsetTop,h=nl.offsetHeight;if(top<L.scrollTop)L.scrollTop=top;else if(top+h>L.scrollTop+L.clientHeight)L.scrollTop=top+h-L.clientHeight}
 }
-function newReceipt(){stopShow();cart=[];paid=false;payInfo='';lastCode='';rno++;LS.set('kp.no',rno);$('#drawer').classList.remove('open');render();show('歡迎光臨，請掃描商品','',0);if(locked)welcome()}
+function newReceipt(){stopShow();if(!G)$('#bag svg').style.filter=`hue-rotate(${Math.random()*360|0}deg)`;cart=[];paid=false;payInfo='';lastCode='';rno++;LS.set('kp.no',rno);$('#drawer').classList.remove('open');render();show('歡迎光臨，請掃描商品','',0);if(locked)welcome()}
 function add(it){
   if(locked){$('#kPay').hidden=true;if(H.classList.contains('cp')&&!paid)cardStop()}
   if(paid)newReceipt();
   const ex=cart.find(x=>x.code===it.code);
   if(ex){ex.q++;ex.n=it.n;ex.p=it.p}else cart.push({code:it.code,n:it.n,p:it.p,o:it.o,q:1});
-  lastCode=it.code;render();const go=()=>{beep();if(locked&&!$('#kPay').hidden)return;show(it.n,it.o,it.p,it);say(speakItem(it))};
+  lastCode=it.code;render();const go=()=>{beep();if(locked&&!$('#kPay').hidden)return;show(it.n,it.o,it.p,it);say(speakItem(it),1)};
   if(locked){ride(it,go);if(G&&count()===3)later(2300,()=>{if(!paid&&G.cat('peek',rno))catSoon(14000)})}else go();
 }
 function scan(raw,src){
@@ -791,10 +803,10 @@ $('#mSell').addEventListener('click',()=>{if(mode!=='sell')setMode('sell')});
 $('#mReg').addEventListener('click',()=>{if(mode!=='reg')setMode('reg')});
 
 /* ---------- keypad ---------- */
-$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" style="--o:${k==='0'?10:+k||11};--kc:#${'f282b4,ff7d6b,ffa347,f2bb1d,84c751,45be86,34b6c6,4fa8f0,7d8cf5,b080ee'.split(',')[+k]||'fff'}">${k}</button>`).join('');
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" style="--o:${k==='0'?10:+k||11};--kc:#${'f282b4,ff7d6b,ffa347,f2bb1d,84c751,45be86,34b6c6,4fa8f0,7d8cf5,b080ee'.split(',')[+k]||'fff'}">${k==='0'?'<span class="z0">0</span><span class="z10">10</span>':k}</button>`).join('');
 $('#pad').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  if(locked){click();show('','',k);if(G&&!paid)G.apples(+k);$('#dph').innerHTML='<span class="dots">'+Array.from({length:+k},(_,i)=>a3('apple',`;--d:${i}`)).join('')+'</span>';say('零一二三四五六七八九'[+k]);return}
+  if(locked){const n=+k||10;click();show('','',n);if(G&&!paid)G.apples(n);$('#dph').innerHTML='<span class="dots">'+Array.from({length:n},(_,i)=>a3('apple',`;--d:${i}`)).join('')+'</span>';say(' 一兩三四五六七八九十'[n]+'個蘋果',1);return}
   if(k==='清除'){entry='';click();if(mode==='reg')showReg();else show('歡迎光臨，請掃描商品','',paid?0:total());return}
   if(k==='輸入'){if(!entry){err();return}const v=entry;entry='';if(mode==='reg')route(v,'pad');else scan(v,v.length<=5?'pad':'gun');return}
   if(entry.length<13)entry+=k;click();if(mode==='reg')$('#cur').textContent='';show((mode==='reg'?'條碼 ':'輸入 ')+entry,'',entry);
@@ -854,7 +866,7 @@ function camFail(m){$('#camMsg').textContent=m;$('#camMsg').classList.add('bad')
 async function openCam(){
   if(cam)return;prime();if(locked&&!paid)$('#kPay').hidden=true;
   const me=cam={stream:null,timer:0,last:'',lastT:0,busy:false,read:null,c:null};
-  place('#camOv');$('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';$('#camMsg').classList.remove('bad');if(locked)say('把條碼放進框框裡');
+  place('#camOv');$('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';$('#camMsg').classList.remove('bad');if(locked)say('把條碼放進框框裡',1);
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia){camFail('這裡不能開相機，請改用拍照。');return}
   try{
@@ -900,7 +912,7 @@ function onCamCode(me,t){
 }
 $('#camBtn').addEventListener('click',openCam);
 $('#camDone').addEventListener('click',closeCam);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){closeCam();stopSong()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){closeCam();stopSong();hush()}});
 
 /* ---------- receipt actions ---------- */
 $('#lines').addEventListener('click',e=>{
@@ -916,7 +928,7 @@ let clearArm=0;
 $('#clear').addEventListener('click',()=>{const b=$('#clear');if(!clearArm){b.textContent='再按一次清空';clearArm=setTimeout(()=>{clearArm=0;b.textContent='清空'},2500);return}clearTimeout(clearArm);clearArm=0;b.textContent='清空';cart=[];lastCode='';render();show('歡迎光臨，請掃描商品','',0)});
 $('#next').addEventListener('click',()=>{newReceipt();say('歡迎光臨')});
 $('#drawer').addEventListener('click',()=>{const d=$('#drawer');d.classList.toggle('open');d.classList.contains('open')?ching():click()});
-$('#voice').addEventListener('click',()=>{voiceOn=!voiceOn;LS.set('kp.voice',voiceOn);$('#voice').textContent='語音：'+(voiceOn?'開':'關');$('#voice').setAttribute('aria-pressed',voiceOn);if(voiceOn)say('語音打開了');else try{speechSynthesis.cancel()}catch(e){}});
+$('#voice').addEventListener('click',()=>{voiceOn=!voiceOn;LS.set('kp.voice',voiceOn);$('#voice').textContent='語音：'+(voiceOn?'開':'關');$('#voice').setAttribute('aria-pressed',voiceOn);if(voiceOn)say('語音打開了');else hush()});
 $('#voice').textContent='語音：'+(voiceOn?'開':'關');$('#voice').setAttribute('aria-pressed',voiceOn);
 
 /* ---------- shelf ---------- */
@@ -1107,7 +1119,7 @@ function finish(m){
   render();if(!locked){$('#drawer').classList.toggle('open',m==='cash');ching()}
   if(locked){paidShow(m,t);return}
   show('謝謝光臨',m==='cash'?'找零':'刷卡',m==='cash'?ch:t);
-  say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝光臨`:`收您${given}元，謝謝光臨`):'刷卡成功，謝謝光臨');
+  say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝惠顧`:`收您${given}元，謝謝惠顧`):'刷卡成功，謝謝光臨');
 }
 function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!saving&&!locked)closeAll()}));
@@ -1163,10 +1175,15 @@ function coins(){
 }
 // the customer cheers, takes the bag home, and the next one comes in
 function bye(){
-  $('#kPay').hidden=true;$('#kYay').hidden=false;kOpen=Date.now()-2500;say('謝謝光臨');hooray();G.cheer();
-  const go=()=>{$('#kYay').hidden=false;G.leave();later(2100,()=>{newReceipt();greet()})};
+  $('#kPay').hidden=true;yay();kOpen=Date.now()-2500;say('謝謝惠顧');hooray();G.cheer();
+  const go=()=>{yay();G.leave();later(2100,()=>{newReceipt();greet()})};
   if(G.isCat())later(1700,()=>party(go));else later(1400,go);
 }
+// the done screen: this customer's smiling face (the plain smile when there is no 3D)
+function yay(){const k=G&&'f_'+G.whoId();$('#kYay').innerHTML=a3(A3.includes(k)?k:'smile');$('#kYay').hidden=false}
+// tapping a customer: one of these, never the same twice in a row
+const LINES=['哈囉','你好','我要結帳','今天天氣真好'];let lastLine=-1;
+function chat(){let i;do i=Math.random()*LINES.length|0;while(i===lastLine);lastLine=i;say(LINES[i],1)}
 const greet=()=>{if(G&&G.isCat()){meow(1);later(750,()=>say('歡迎光臨'))}else say('歡迎光臨')};
 // three cats dance and sing; every tap makes one jump
 function party(then){
@@ -1185,18 +1202,18 @@ function plan(t){
 function cashPlay(){
   const t=total(),p=plan(t);$('#kPay').hidden=true;H.classList.add('cp');say(`${t}元，從皮包拿錢出來`);
   G.cashOpen({total:t,pays:p.given,pay:p.pay,change:p.back,egg:rno%2?rno%3:null,on(e,v,note){
-    if(e==='hint')say('把錢放到盤子上');
+    if(e==='hint')say('把錢放到盤子上',1);
     if(e==='open'||e==='shut')zipper();
     if(e==='paper')paper();
     if(e==='tink')clink();
     if(e==='grab')click();
-    if(e==='drop'){if(note)paper();else coin();say(v+'元')}
+    if(e==='drop'){if(note)paper();else coin();say(v+'元',1)}
     if(e==='full'){given=p.given;finish('cash')}
     if(e==='sum')say(p.back.length?`收你${p.given}元`:`一共${t}元，剛剛好`);
     if(e==='drawer')ching();
     if(e==='change')say(`找你${v}元`);
     if(e==='cat')meow(PUR[v]);
-    if(e==='back'){H.classList.remove('cp');G.fit();$('#kYay').hidden=false;kOpen=Date.now();later(500,()=>{G.receipt();zip()});later(1300,bye)}
+    if(e==='back'){H.classList.remove('cp');G.fit();yay();kOpen=Date.now();later(500,()=>{G.receipt();zip()});later(1300,bye)}
   }});
 }
 // the receipt that comes out of the card reader: pictures of what was bought, then the price
@@ -1221,16 +1238,16 @@ function cardPlay(){
   const c=document.createElement('canvas');c.width=480;c.height=690;drawSlip(c);
   $('#kPay').hidden=true;given=total();H.classList.add('cp');say('把卡片拿到讀卡機，嗶一下');
   G.cardOpen({total:total(),slip:c,on(e){
-    if(e==='hint')say('把卡片拿到讀卡機，嗶一下');
+    if(e==='hint')say('把卡片拿到讀卡機，嗶一下',1);
     if(e==='read'){paidBeep();finish('card')}
     if(e==='ok')say('付款完成');
     if(e==='print')printing();
-    if(e==='tear')say('把收據撕下來');
+    if(e==='tear')say('把收據撕下來',1);
     if(e==='rip')rip();
     if(e==='back'){H.classList.remove('cp');G.fit();bye()}
   }});
 }
-function cardStop(){stopSong();H.classList.remove('cp');G.cardClose();G.fit()}
+function cardStop(){stopSong();talkQ.length=0;H.classList.remove('cp');G.cardClose();G.fit()}
 $('#cX').addEventListener('click',()=>{if(paid||!H.classList.contains('cp'))return;click();if(song){stopSong();G.partyOut();return}cardStop();$('#checkout').click()});
 // paying: money or card goes to the register, receipt prints, customer takes the bag home
 function paidShow(m,t){
@@ -1241,7 +1258,7 @@ function paidShow(m,t){
   const hold={duration:500,easing:'ease-out',fill:'forwards'};
   later(600,()=>{if(m==='cash'){$('#mreg').classList.add('open');ching();coins()}else{beep();move($('#mreg'),[{transform:'none'},{transform:'scale(1.15)'},{transform:'none'}],350)}});
   later(1200,()=>{$('#mreg').classList.remove('open');move($('#slip'),[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],hold)});
-  later(1800,()=>{$('#kPay').hidden=true;$('#kYay').hidden=false;$('#dph').innerHTML=a3('smile');say('謝謝光臨');hop();move($('#slip'),[{transform:'none',opacity:1},{transform:'translateX(-260%) scale(.6)',opacity:0}],hold)});
+  later(1800,()=>{$('#kPay').hidden=true;yay();$('#dph').innerHTML=a3('smile');say('謝謝惠顧');hop();move($('#slip'),[{transform:'none',opacity:1},{transform:'translateX(-260%) scale(.6)',opacity:0}],hold)});
   later(2500,()=>{
     cu.style.zIndex=1;
     const W=$('#stage').clientWidth,dx=bag.offsetLeft-cu.offsetLeft-cu.offsetWidth*.75,out={duration:1300,easing:'ease-in',fill:'forwards'};
@@ -1256,13 +1273,18 @@ $('#s3').addEventListener('pointerdown',e=>{
   if(!G||!locked)return;if(H.classList.contains('cp')){G.cardTouch('down',e.clientX,e.clientY);cardFinger=e.pointerId;return}const k=G.poke(e.clientX,e.clientY);
   if(paid){pop(5);return}
   if(k==='cat'){meow(PUR[G.petHit()]);if(++catHits%5===0)party();return}
-  if(k==='cust'){G.hello();if(G.isCat())meow(1);else say('你好')}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
+  if(k==='cust'){G.hello();if(G.isCat()){meow(1);later(650,chat)}else chat()}else if(k==='bag'){pop(2);say(`總共是${total()}元`,1)}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
 });
-$('#cust').addEventListener('click',()=>{if(paid)return;hop();say('你好')});
+$('#cust').addEventListener('click',()=>{if(paid)return;hop();chat()});
+$('#bag').addEventListener('click',()=>{if(paid)return;pop(2);say(`總共是${total()}元`,1)});
 $('#mreg').addEventListener('click',()=>{if(paid)return;const o=$('#mreg').classList.toggle('open');if(o){ching();coins()}else click()});
 const VP=$('meta[name=viewport]'),VP0=VP.content;
 let holdT=0,ty=0,kOpen=0;
-function shelfTab(on){H.classList.toggle('sv',on);$('#tS').classList.toggle('on',on);$('#tN').classList.toggle('on',!on)}
+let gunOn=LS.get('kp.gun',false);
+function applyGun(){H.classList.toggle('gun',gunOn);$('#gun').textContent='掃描槍：'+(gunOn?'有':'沒有');$('#gun').setAttribute('aria-pressed',gunOn);if(gunOn)shelfTab(false)}
+$('#gun').addEventListener('click',()=>{gunOn=!gunOn;LS.set('kp.gun',gunOn);applyGun();toast(gunOn?'這台有掃描槍：兒童鎖畫面不放商品架，讓孩子拿真的東西來掃':'這台沒有掃描槍：兒童鎖畫面有商品架，點商品就能買')});
+applyGun();
+function shelfTab(on){if(on&&gunOn)on=false;H.classList.toggle('sv',on);$('#tS').classList.toggle('on',on);$('#tN').classList.toggle('on',!on)}
 function setLock(on){
   closeCam();closeAll();stopShow();$('#kPay').hidden=true;
   if(paid)newReceipt();
