@@ -167,6 +167,26 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .pdg{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:start}
 .phbox{aspect-ratio:1;border-radius:16px;background:#fff;border:2px dashed #b9cfe0;display:grid;place-items:center;overflow:hidden;color:#888;font-size:15px}
 .phbox img{width:100%;height:100%;object-fit:contain}
+#phIc{width:86%;height:86%;display:grid;place-items:center}
+.pick{display:flex;flex-direction:column;gap:6px}
+.pick .fl b{font-weight:400;color:var(--ink)}
+.pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;max-height:186px;overflow-y:auto;padding:6px;border-radius:16px;background:#fff;border:2px solid var(--line);overscroll-behavior:contain}
+.pk{aspect-ratio:1;border:2px solid transparent;border-radius:12px;background:#f6f8fb;display:grid;place-items:center;padding:3px;font-size:13px;color:var(--soft)}
+.pk .a3{width:100%;height:100%}
+.pk.on{border-color:#2f8be0;background:#e6f2ff}
+.cols{display:flex;flex-wrap:wrap;gap:8px}
+.sw{min-width:48px;min-height:44px;border-radius:14px;border:3px solid #fff;background:var(--s,#fff);box-shadow:0 0 0 2px var(--line);font-size:15px;color:#fff;text-shadow:0 1px 2px #0006;padding:0 8px}
+.sw[data-sw=''],.sw[data-sw=white],.sw[data-sw=yellow]{color:#333;text-shadow:none}
+.sw[data-sw='']{background:repeating-linear-gradient(45deg,#fff 0 6px,#eef2f6 6px 12px)}
+.sw.on{box-shadow:0 0 0 3px #2f8be0}
+.sw:disabled{opacity:.35}
+.net{margin:0;font-size:14px;color:#2a6fb0;min-height:1.2em}
+.note2{margin:0;font-size:14px;color:var(--soft);line-height:1.5}
+.sys{margin:0;padding:10px 12px;border-radius:12px;background:#eef6ff;color:#1f5d96;font-size:15px}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:16px;background:#fff;border:2px solid var(--line)}
+#syC{width:min(240px,70vw);height:auto;image-rendering:pixelated}
+.mlist{margin:0;font-size:14px;color:var(--ink);line-height:1.7;word-break:break-all}
+em.auto{font-style:normal;font-size:12px;background:#e6f2ff;color:#2a6fb0;border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
 .phbtns{display:flex;flex-direction:column;gap:8px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;padding:4px 12px;font-size:17px}
 .fields{display:flex;flex-direction:column;gap:6px}
@@ -398,7 +418,8 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
   <div class="tools" id="tools" hidden>
     <button class="pri" id="addP" type="button">＋ 新增商品</button>
     <button class="sec tb" id="expP" type="button">備份商品</button>
-    <label class="sec tb" for="impF">匯入商品</label><input class="vh" type="file" id="impF" accept="application/json,.json">
+    <label class="sec tb" for="impF">匯入商品</label>
+    <button class="sec tb" id="shareB" type="button">多台共享</button><input class="vh" type="file" id="impF" accept="application/json,.json">
     <input id="q" type="search" placeholder="找商品名稱或條碼" autocomplete="off" aria-label="找商品">
   </div>
   <p class="store" id="store"></p>
@@ -423,10 +444,11 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
       <ol>
         <li>按上方「登錄商品」，收銀機會變藍色。</li>
         <li>用相機或掃描槍掃商品條碼，或按「新增商品」自己輸入號碼。</li>
-        <li>按「拍照」拍商品，打上名字和價錢，按「儲存」。</li>
+        <li>有網路時會自動上網查商品名稱，也先幫你挑好卡通圖案和顏色；可以改，也可以改用「拍照」。打上價錢，按「儲存」。</li>
         <li>切回「收銀」，之後一掃就會出現照片、名字和價錢，還會唸出來。</li>
       </ol>
-      <p>在「登錄商品」裡點貨架上的商品，可以修改或刪除。</p>
+      <p>在「登錄商品」裡點貨架上的商品，可以修改或刪除。孩子玩的時候掃到沒登錄、但查得到的條碼，會自動登錄，貨架上標「自動」。</p>
+      <p>家裡有好幾台手機或平板：按「多台共享」，商品清單就會存到 GitHub，每一台都讀得到。金鑰只要在一台貼上，其他台用「登錄商品」的相機掃那台顯示的 QR 碼就設定好了。查不到的條碼也會列在那裡。</p>
     </article>
     <article>
       <h3>相機和掃描槍</h3>
@@ -472,20 +494,42 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
   </div>
 </div>
 
+<div class="ov" id="sy" hidden role="dialog" aria-modal="true" aria-labelledby="syT">
+  <div class="sheet wide">
+    <div class="ph"><h2 id="syT">多台裝置共享商品</h2><button class="x" id="syX" type="button" aria-label="關閉">×</button></div>
+    <p class="sys" id="syS" aria-live="polite">還沒同步</p>
+    <p class="note2">登錄的商品（條碼、名稱、價錢、卡通圖案和顏色）會存在你的 GitHub 專案 kid-register 的 products.json，其他手機、平板打開收銀機就會自動讀到。照片只留在拍照的那台。</p>
+    <label class="fl" for="syK">GitHub 金鑰（要新增或修改商品的裝置才需要）</label>
+    <input id="syK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 github_pat_ 開頭的金鑰">
+    <p class="note2" id="syH"></p>
+    <div class="row"><button class="sec" type="button" id="syDel">移除金鑰</button><button class="sec" type="button" id="syNow">立即同步</button><button class="pri" type="button" id="syOk">儲存金鑰</button></div>
+    <button class="sec tb" type="button" id="syQR" hidden>把金鑰傳給另一台（顯示 QR 碼）</button>
+    <div class="qrbox" id="syQ" hidden><canvas id="syC" width="10" height="10" aria-label="金鑰 QR 碼"></canvas><p class="note2">在另一台打開收銀機：解鎖 → 登錄商品 → 相機掃描，把這個 QR 碼放進框框裡，就設定好了。</p></div>
+    <h3 class="sub">查不到的條碼<span id="syMn"></span></h3>
+    <p class="mlist" id="syM"></p>
+    <p class="note2">免費商品資料庫裡沒有的條碼會記在這裡（也會一起存到 GitHub），之後可以請 Claude 幫忙查名字、畫卡通圖。</p>
+  </div>
+</div>
 <div class="ov" id="pd" hidden role="dialog" aria-modal="true" aria-labelledby="pdT">
   <form class="sheet wide" id="pdF" novalidate>
     <div class="ph"><h2 id="pdT">登錄商品</h2><button class="x" id="pdX" type="button" aria-label="關閉">×</button></div>
     <div class="pdg" id="phRow">
-      <div class="phbox"><img id="phImg" alt="商品照片" hidden><span id="phNone">還沒有照片</span></div>
+      <div class="phbox"><img id="phImg" alt="商品圖" hidden><span id="phIc" hidden></span><span id="phNone">還沒有圖</span></div>
       <div class="phbtns">
         <label class="btn sec" for="phCam">拍照</label><input class="vh" type="file" id="phCam" accept="image/*" capture="environment">
         <label class="btn sec" for="phPick">從相簿選</label><input class="vh" type="file" id="phPick" accept="image/*">
         <button class="btn sec" type="button" id="phDel" hidden>拿掉照片</button>
-        <p class="hint">照片會縮成小方圖，拍到整個商品就好。</p>
+        <p class="hint">照片會縮成小方圖，拍到整個商品就好。也可以在下面選卡通圖案。</p>
       </div>
     </div>
+    <div class="pick" id="pkRow">
+      <p class="fl">卡通圖案<b id="pkN"></b></p>
+      <div class="pkg" id="pkG" aria-label="卡通圖案"></div>
+      <p class="fl">顏色<small>（換掉圖案最大一塊的顏色）</small></p>
+      <div class="cols" id="pkC" aria-label="顏色"></div>
+    </div>
     <div class="fields">
-      <div class="fields" id="codeRow"><label class="fl" for="pdC">條碼</label><input id="pdC" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="用掃描槍掃，或輸入號碼"><p class="hint" id="pdO"></p></div>
+      <div class="fields" id="codeRow"><label class="fl" for="pdC">條碼</label><input id="pdC" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="用掃描槍掃，或輸入號碼"><p class="hint" id="pdO"></p><p class="net" id="pdL" aria-live="polite"></p></div>
       <label class="fl" for="pdN">名稱</label><input id="pdN" maxlength="16" autocomplete="off" placeholder="例如：乖乖">
       <label class="fl" for="pdP">價格（元）</label><input id="pdP" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="25">
     </div>
@@ -515,7 +559,7 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=6"></script>
+<script src="shop3d.js?v=7"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -540,6 +584,13 @@ const PRODUCTS=[
 /* ---------- pictures for the toddler screens ---------- */
 const A3='milk,apple,bread,banana,cookie,juice,egg,pudding,book,box,scan,money,card,smile,check,hand,nums,basket,pack,f_bear,f_bunny,f_fox,f_panda,f_pig,f_cat0,f_cat1,f_cat2,orange,kiwi,strawberry,mango,guava,grapes,lemon,broccoli,spinach,peapod,tomato,carrot,corn,potato,chicken,beef,pork,shrimp,fish,crab,clam,burger,roast,boule,sandwich,bao,rice,noodles,pasta,cereal,flour,coffee,soymilk,greenjuice,uht,greentea,water,yogurt,cookiebox,soysauce,ketchup,salt,pepper,can,showergel,medicine'.split(',');
 document.documentElement.style.setProperty('--rows',Math.ceil(A3.length/5));
+// pictures and colours a parent can give a registered product in the back office
+const COLS={red:['紅','#ec4a4a'],orange:['橙','#ff8c2e'],yellow:['黃','#ffd23f'],green:['綠','#55bf5a'],blue:['藍','#3f8fe0'],purple:['紫','#9b6be0'],white:['白','#f6f3ec'],brown:['咖','#9a6438']};
+const ICN={cookie:'餅乾',box:'零食'};PRODUCTS.forEach(p=>{ICN[p.i]=p.n});
+const PICK=[...PRODUCTS.map(p=>p.i),'cookie','box'];
+const PACKED=new Set('milk,juice,box,book,cookiebox,cereal,flour,coffee,soymilk,greenjuice,uht,greentea,water,yogurt,soysauce,ketchup,salt,pepper,can,showergel,medicine,noodles,pasta,egg'.split(','));
+const hexOf=k=>COLS[k]?COLS[k][1]:'';
+const snapOf=(k,c)=>G&&G.snap&&A3.includes(k)?G.snap(k,c||''):'';
 const at3=k=>{const i=Math.max(0,A3.indexOf(k));return `--x:${i%5};--y:${i/5|0}`};
 const a3=(k,st='')=>`<i class="a3" style="${at3(k)}${st}"></i>`;
 document.querySelectorAll('[data-a]').forEach(e=>{e.style.cssText=at3(e.dataset.a)});
@@ -692,7 +743,10 @@ function clean(v){
   if(!v||typeof v!=='object')return null;
   const code=String(v.code||'');if(!okCode(code))return null;
   const p=Math.round(+v.p);
-  return{code,n:String(v.n||'').trim().slice(0,16)||'商品 '+code.slice(-4),p:Number.isFinite(p)&&p>=0&&p<=99999?p:0,t:+v.t||0};
+  const r={code,n:String(v.n||'').trim().slice(0,16)||'商品 '+code.slice(-4),p:Number.isFinite(p)&&p>=0&&p<=99999?p:0,t:+v.t||0};
+  if(PICK.includes(v.icon)){r.icon=v.icon;if(COLS[v.colr])r.colr=v.colr}
+  if(v.auto)r.auto=1;
+  return r;
 }
 function photoURL(r){if(!r||!r.photo)return '';return S.urls[r.code]||(S.urls[r.code]=URL.createObjectURL(r.photo))}
 function dropURL(code){if(S.urls[code]){URL.revokeObjectURL(S.urls[code]);delete S.urls[code]}}
@@ -714,19 +768,217 @@ async function initStore(){
 }
 let persistAsked=false;
 function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
-async function put(r){
-  if(S.state==='idb'){const rec={code:r.code,n:r.n,p:r.p,t:r.t};if(r.photo)rec.photo={buf:await r.photo.arrayBuffer(),type:r.photo.type||'image/jpeg'};await IDB.put(rec);askPersist()}
+async function put(r,fromSync){
+  if(S.state==='idb'){const rec={code:r.code,n:r.n,p:r.p,t:r.t};for(const k of ['icon','colr','auto'])if(r[k])rec[k]=r[k];if(r.photo)rec.photo={buf:await r.photo.arrayBuffer(),type:r.photo.type||'image/jpeg'};await IDB.put(rec);askPersist()}
   dropURL(r.code);S.items[r.code]=r;
+  if(!fromSync){if(SY.gone[r.code]){delete SY.gone[r.code];LS.set('kp.gone',SY.gone)}syncSoon()}
 }
-async function remove(code){if(S.state==='idb')await IDB.del(code);dropURL(code);delete S.items[code]}
+async function remove(code,fromSync){if(S.state==='idb')await IDB.del(code);dropURL(code);delete S.items[code];if(!fromSync){SY.gone[code]=Date.now();LS.set('kp.gone',SY.gone);syncSoon()}}
+
+/* ---------- sharing the product list between devices: products.json in the GitHub project ---------- */
+// Every device reads it (no key needed, the project is public). A device with the parent's key also writes it.
+// Newest change wins, per barcode; deletions are kept as "gone" so they spread too. Photos stay on their device.
+const SY={tok:LS.get('kp.tok',''),gone:LS.get('kp.gone',{}),miss:LS.get('kp.miss',[]),at:0,busy:false,again:false,msg:'還沒同步'};
+const GH=(()=>{const m=location.hostname.match(/^([\w-]+)\.github\.io$/i),seg=location.pathname.split('/').filter(Boolean)[0];return m&&seg?{o:m[1],r:seg}:{o:'pochunfang-eng',r:'kid-register'}})();
+const GHU=`https://api.github.com/repos/${GH.o}/${GH.r}/contents/products.json`;
+const syncOn=()=>/\.github\.io$/i.test(location.hostname)||!!SY.tok;
+function b64e(t){const b=new TextEncoder().encode(t);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)}
+function b64d(t){const x=atob(String(t).replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(x,c=>c.charCodeAt(0)))}
+const pub=r=>{const o={code:r.code,n:r.n,p:r.p,t:r.t||0};if(r.icon)o.icon=r.icon;if(r.colr)o.colr=r.colr;if(r.auto)o.auto=1;return o};
+const byCode=(a,b)=>a.code<b.code?-1:a.code>b.code?1:0;
+function pack(items,gone,miss){return{app:'kid-register',v:2,
+  products:items.map(pub).sort(byCode),
+  gone:Object.entries(gone).map(([code,t])=>({code,t})).sort((a,b)=>b.t-a.t||byCode(a,b)).slice(0,300),
+  miss:miss.map(m=>({code:m.code,t:m.t})).sort((a,b)=>a.t-b.t||byCode(a,b)).slice(-300)}}
+async function ghGet(){
+  const h={Accept:'application/vnd.github+json'};if(SY.tok)h.Authorization='Bearer '+SY.tok;
+  const res=await fetch(GHU+'?ref=main',{headers:h,cache:'no-store'});
+  if(res.status===404)return{data:null,sha:null};
+  if(res.status===401)throw new Error('auth');
+  if(res.status===403||res.status===429)throw new Error(SY.tok?'auth':'limit');
+  if(!res.ok)throw new Error('net');
+  const j=await res.json();let data=null;try{data=JSON.parse(b64d(j.content))}catch(e){}
+  return{data,sha:j.sha};
+}
+async function ghPut(text,sha){
+  const body={message:'更新收銀機商品清單',content:b64e(text),branch:'main'};if(sha)body.sha=sha;
+  const res=await fetch(GHU,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.tok,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res.status===409||res.status===422)return false;
+  if(res.status===401||res.status===403||res.status===404)throw new Error('auth');
+  if(!res.ok)throw new Error('net');
+  return true;
+}
+function syncMsg(m){SY.msg=m;if(!$('#sy').hidden)syShow()}
+let syT=0;
+function syncSoon(){if(!SY.tok)return;clearTimeout(syT);syT=setTimeout(sync,2500)}
+async function sync(){
+  if(S.state==='loading')return;
+  if(SY.busy){SY.again=true;return}
+  SY.busy=true;syncMsg('同步中…');
+  try{
+    for(let n=0;n<3;n++){
+      const {data,sha}=await ghGet();
+      const d=data&&data.app==='kid-register'?data:{};
+      const rg={};for(const g of Array.isArray(d.gone)?d.gone:[])if(g&&okCode(String(g.code))){const c=String(g.code);rg[c]=Math.max(rg[c]||0,+g.t||0)}
+      let ch=false;
+      for(const v of Array.isArray(d.products)?d.products:[]){
+        const x=clean(v);if(!x)continue;const l=S.items[x.code];
+        if((SY.gone[x.code]||0)>=x.t||(rg[x.code]||0)>=x.t||(l&&l.t>=x.t))continue;
+        if(l&&l.photo&&!x.icon)x.photo=l.photo;
+        await put(x,1);ch=true;
+      }
+      for(const c in rg){const l=S.items[c];if(l&&rg[c]>=l.t){await remove(c,1);ch=true}if((SY.gone[c]||0)<rg[c])SY.gone[c]=rg[c]}
+      const gk=Object.keys(SY.gone);if(gk.length>400)gk.sort((a,b)=>SY.gone[a]-SY.gone[b]).slice(0,gk.length-400).forEach(k=>delete SY.gone[k]);
+      LS.set('kp.gone',SY.gone);
+      const rm=(Array.isArray(d.miss)?d.miss:[]).filter(m=>m&&okCode(String(m.code))).map(m=>({code:String(m.code),t:+m.t||0}));
+      const mm=new Map(SY.miss.map(m=>[m.code,m]));for(const m of rm)if(!mm.has(m.code))mm.set(m.code,m);
+      SY.miss=[...mm.values()].sort((a,b)=>a.t-b.t).slice(-300);LS.set('kp.miss',SY.miss);
+      if(ch)onItems();
+      SY.at=Date.now();
+      const N=Object.keys(S.items).length;
+      if(!SY.tok){syncMsg(data?`已讀到共享的商品清單（這台有 ${N} 件）。這台沒有金鑰，只能讀不能上傳。`:'共享清單還是空的。這台沒有金鑰，只能讀不能上傳。');return}
+      const out=pack(Object.values(S.items),SY.gone,SY.miss),txt=JSON.stringify(out);
+      if(data&&txt===JSON.stringify(pack((Array.isArray(d.products)?d.products:[]).map(clean).filter(Boolean),rg,rm))){syncMsg(`已同步，共 ${N} 件商品。`);return}
+      if(await ghPut(JSON.stringify(out,null,1),sha)){syncMsg(`已同步，共 ${N} 件商品。`);return}
+    }
+    syncMsg('同步沒有完成，等一下會再試。');
+  }catch(e){syncMsg(e&&e.message==='auth'?'金鑰不對、過期了或權限不夠，請重新設定。':e&&e.message==='limit'?'讀太多次了，GitHub 要等一小時。':'連不上 GitHub（可能沒有網路），等一下會再試。')}
+  finally{SY.busy=false;if(SY.again){SY.again=false;setTimeout(sync,800)}}
+}
+// the key travels to another device as a QR code shown here and read by that device's camera in the back office
+const KEYRE=/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/;
+function takeKey(v){
+  v=String(v||'').trim();
+  if(!KEYRE.test(v)){err();showReg('這個 QR 碼不是收銀機的金鑰');return}
+  ching();
+  if(v===SY.tok)toast('這台已經是這把金鑰了');else{SY.tok=v;LS.set('kp.tok',v);toast('金鑰設定好了，開始同步');say('金鑰設定好了')}
+  syShow();$('#sy').hidden=false;sync();
+}
+async function showQR(){
+  if(!SY.tok)return;
+  try{
+    const Z=await loadZX(),hi=new Map([[Z.EncodeHintType.ERROR_CORRECTION,Z.QRCodeDecoderErrorCorrectionLevel.M]]),m=new Z.QRCodeWriter().encode('KR-KEY:'+SY.tok,Z.BarcodeFormat.QR_CODE,1,1,hi),n=m.getWidth(),k=8,c=$('#syC'),g=c.getContext('2d');
+    c.width=c.height=n*k;g.fillStyle='#fff';g.fillRect(0,0,n*k,n*k);g.fillStyle='#000';
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m.get(x,y))g.fillRect(x*k,y*k,k,k);
+    $('#syQ').hidden=false;$('#syQR').textContent='收起 QR 碼';
+  }catch(e){syncMsg('QR 碼做不出來，請改用貼上金鑰。')}
+}
+function hideQR(){$('#syQ').hidden=true;$('#syQR').textContent='把金鑰傳給另一台（顯示 QR 碼）';const c=$('#syC');c.width=c.height=10}
+function syShow(){
+  $('#syS').textContent=SY.msg;
+  $('#syH').textContent=SY.tok?`這台已經設定金鑰（尾碼 ${SY.tok.slice(-4)}），新增或修改商品會自動上傳。`:'這台還沒有金鑰：會自動讀到共享的商品，但這台的修改不會上傳。可以在已經設定好的那台按「把金鑰傳給另一台」，再用這台的相機掃 QR 碼。';
+  $('#syDel').hidden=!SY.tok;$('#syQR').hidden=!SY.tok;if(!SY.tok)hideQR();
+  $('#syMn').textContent=SY.miss.length?` ${SY.miss.length} 個`:'';
+  $('#syM').textContent=SY.miss.length?SY.miss.slice().reverse().map(m=>m.code+(S.items[m.code]?`（${S.items[m.code].n}）`:'')).join('、'):'目前沒有。';
+}
+
+/* ---------- looking a new barcode up in the free product databases (Open Food Facts and its sister sites) ---------- */
+const CJK=/[\u3400-\u9fff]/;
+const netOK=c=>/^(\d{8}|\d{12,14})$/.test(c)&&c[0]!=='2'&&!/^97[789]/.test(c);
+const BRANDS='統一,義美,光泉,味全,黑松,泰山,愛之味,金蘭,龜甲萬,桂格,大成,小磨坊,卜蜂,台糖,臺糖,聯華,維力,味丹,華元,新東陽,萬家香,旺旺,掬水軒,盛香珍,喜年來,雀巢,立頓,森永,明治,固力果,林鳳營,瑞穗,福樂,悅氏,樂事,品客,可口可樂,百事,金車,伯朗,天仁,黑人,好來,白蘭,多芬,花王,獅王,新素美,牛頭牌,憶霖,宏亞,雅方,福壽,南僑,桂冠,克寧,亞培,安佳,小美,杜老爺,御茶園,茶裏王,原萃,每朝,舒跑,波蜜,開喜,生活,義美食品,統一企業,光泉牧場,味全食品,佳格,得意的一天,泰山企業,大成長城,台灣菸酒,台酒,金門高粱,三好米,中興米,池上,屏榮,新光,東和,同榮,遠東,南僑化工'.split(',');
+function shortName(s,brands){
+  s=String(s||'');if(!CJK.test(s))return '';
+  const bs=[...String(brands||'').split(/[,，、;]/),...BRANDS].map(x=>x.trim()).filter(x=>x.length>1&&x.length<=12).sort((a,b)=>b.length-a.length);
+  for(const b of bs)s=s.split(b).join(' ');
+  s=s.replace(/[（(【\[「『].*?[）)】\]」』]/g,' ')
+   .replace(/\d+(?:\.\d+)?\s*(?:ml|l|g|kg|cc|公克|克|公斤|毫升|公升|入|包|罐|瓶|片|顆|個|盒|袋|條|支|粒|枚|杯|組|件)/gi,' ')
+   .replace(/台灣|臺灣|日本|韓國|美國|泰國|中國|越南|義大利|法國|澳洲|紐西蘭|德國|英國|馬來西亞|新加坡|印尼|菲律賓|西班牙|荷蘭|比利時|加拿大|瑞士|進口|國產|原裝/g,' ')
+   .replace(/股份有限公司|有限公司|企業社|企業|公司|集團|實業|工業|食品廠|製造|出品|商行/g,' ')
+   .replace(/調味(?=粉)|風味|口味|特級|嚴選|精選|頂級|經典|招牌|特選|家庭號|量販包|分享包|超值|限定|新品|升級/g,'')
+   .replace(/[^\u3400-\u9fff]+/g,' ').trim();
+  const parts=s.split(/\s+/).filter(Boolean);if(!parts.length)return '';
+  const last=parts[parts.length-1],n=last.length>=2?last:parts.join('');
+  return n.length>6?n.slice(-6):n;
+}
+const GUESS=[
+ ['ketchup',/番茄醬|蕃茄醬|ketchup/],['flour',/麵粉|\bflours?\b/],['milk',/奶粉|milk powder/],
+ ['noodles',/泡麵|拉麵|烏龍麵|米粉|冬粉|麵條|\bnoodles?\b|ramen|udon/],['pasta',/義大利麵|通心粉|pasta|spaghetti|macaroni/],
+ ['soysauce',/醬油|醬|醋|油膏|sauce|vinegar|condiment/],['salt',/鹽|\bsalt\b/],
+ ['pepper',/胡椒|香料|調味粉|調味料|咖哩|五香|味素|味精|雞粉|梅粉|spice|pepper|seasoning|curry/],
+ ['soymilk',/豆漿|豆奶|豆乳|soy ?milk|soy (?:beverage|drink)/],['uht',/保久乳|\buht\b/],
+ ['yogurt',/優格|優酪|養樂多|發酵乳|yog[h]?urt|fermented milk/],['pudding',/布丁|奶酪|果凍|pudding|jelly/],
+ ['coffee',/咖啡|拿鐵|coffee|latte|espresso/],['greenjuice',/蔬果汁|蔬菜汁|綠拿鐵|vegetable juice|smoothie/],
+ ['juice',/果汁|柳橙汁|蘋果汁|\bjuice|nectar/],['greentea',/茶|\btea\b/],
+ ['milk',/鮮奶|鮮乳|牛奶|牛乳|調味乳|乳品|\bmilk|dairy/],
+ ['cookiebox',/餅乾|蘇打餅|夾心|蛋捲|蛋糕|cookie|biscuit|cracker|wafer|\bcakes?\b/],
+ ['box',/洋芋片|薯片|零食|點心|糖果|巧克力|軟糖|堅果|銅鑼燒|chips|crisps|snack|candy|chocolate|gumm|\bnuts?\b/],
+ ['water',/礦泉水|純水|天然水|飲用水|汽水|可樂|沙士|運動飲料|飲料|\bwaters?\b|\bsoda\b|\bcola\b|beverage|\bdrinks?\b/],
+ ['cereal',/麥片|穀片|燕麥|cereal|\boats?\b|granola|muesli/],['corn',/玉米|\bcorn\b/],['rice',/米|飯|\brice\b/],
+ ['bread',/吐司|土司|toast|sliced bread/],['boule',/麵包|貝果|可頌|\bbread|\bbuns?\b|bagel|croissant|baguette/],
+ ['bao',/包子|饅頭|水餃|餃|燒賣|\bbao\b|dumpling/],['sandwich',/三明治|sandwich/],['burger',/漢堡|burger/],
+ ['can',/罐頭|canned|tinned|\btuna\b/],['egg',/雞蛋|蛋|\beggs?\b/],
+ ['shrimp',/蝦|shrimp|prawn/],['crab',/蟹|\bcrabs?\b/],['clam',/蛤|蜆|牡蠣|\bclams?\b|oyster|mussel|shellfish/],
+ ['fish',/魚|鮭|鮪|鯖|\bfish|salmon|seafood/],['chicken',/雞|chicken|poultry/],['beef',/牛肉|牛排|\bbeef|steak/],
+ ['pork',/豬|培根|火腿|香腸|肉鬆|\bpork|\bham\b|bacon|sausage/],
+ ['strawberry',/草莓|strawberr/],['apple',/蘋果|\bapples?\b/],['banana',/香蕉|banana/],['orange',/柳丁|柳橙|橘|橙|\boranges?\b|citrus|mandarin/],
+ ['kiwi',/奇異果|kiwi/],['mango',/芒果|mango/],['guava',/芭樂|番石榴|guava/],['grapes',/葡萄|grape|raisin/],['lemon',/檸檬|lemon|\blimes?\b/],
+ ['broccoli',/花椰|broccoli|cauliflower/],['tomato',/番茄|蕃茄|tomato/],['carrot',/紅蘿蔔|胡蘿蔔|carrot/],['potato',/馬鈴薯|洋芋|地瓜|番薯|potato/],
+ ['peapod',/毛豆|豆莢|四季豆|豌豆|edamame|\bpeas?\b|\bbeans?\b/],['spinach',/菠菜|青菜|高麗菜|菜|spinach|lettuce|cabbage|\bkale\b|vegetable/],
+ ['showergel',/沐浴|洗髮|洗手|洗碗|洗衣|清潔|乳液|牙膏|shampoo|soap|shower|detergent|lotion|toothpaste/],
+ ['medicine',/藥|維他命|保健|膠囊|錠|vitamin|supplement|medicine|tablet/],['book',/書|\bbooks?\b/]
+];
+function guessIcon(t){t=String(t||'').toLowerCase();if(!t.trim())return '';for(const [k,re] of GUESS)if(re.test(t))return k;return ''}
+// the main colour of the package photo, as one of the eight colours
+function imgColour(u){return new Promise(res=>{
+  if(!/^https:\/\/(images|static)\.open(food|beauty|products|petfood)facts\.org\//.test(u)){res('');return}
+  const i=new Image(),tm=setTimeout(()=>res(''),6000);i.crossOrigin='anonymous';
+  i.onerror=()=>{clearTimeout(tm);res('')};
+  i.onload=()=>{clearTimeout(tm);try{
+    const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.drawImage(i,0,0,24,24);
+    const d=g.getImageData(0,0,24,24).data,n={};let tot=0,light=0;
+    for(let j=0;j<d.length;j+=4){
+      if(d[j+3]<128)continue;tot++;
+      const R=d[j]/255,Gr=d[j+1]/255,B=d[j+2]/255,mx=Math.max(R,Gr,B),mn=Math.min(R,Gr,B),l=(mx+mn)/2,sa=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));
+      if(l>.86&&sa<.4){light++;continue}if(sa<.28||l<.13)continue;
+      let h=mx===R?((Gr-B)/(mx-mn)+6)%6:mx===Gr?(B-R)/(mx-mn)+2:(R-Gr)/(mx-mn)+4;h*=60;
+      const k=h<14||h>=340?(l<.3?'brown':'red'):h<42?(l<.36?'brown':'orange'):h<68?'yellow':h<165?'green':h<255?'blue':'purple';
+      n[k]=(n[k]||0)+1;
+    }
+    const best=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];
+    res(best&&best[1]>tot*.12?best[0]:light>tot*.5?'white':'');
+  }catch(e){res('')}};
+  i.src=u;
+})}
+function miss(code){if(SY.miss.some(m=>m.code===code))return;SY.miss.push({code,t:Date.now()});if(SY.miss.length>300)SY.miss.splice(0,SY.miss.length-300);LS.set('kp.miss',SY.miss);syncSoon()}
+const NETQ=new Map();
+function netFind(code){if(!NETQ.has(code))NETQ.set(code,netFind0(code).then(r=>{if(!r)NETQ.delete(code);return r}));return NETQ.get(code)}
+async function netFind0(code){
+  if(!navigator.onLine)return null;
+  const F='product_name,product_name_zh,generic_name,generic_name_zh,brands,brand_owner,categories_tags,image_front_small_url,image_small_url';
+  const hosts=['world.openfoodfacts.org','world.openbeautyfacts.org','world.openproductsfacts.org'];
+  let heard=0;
+  const one=async h=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);try{const res=await fetch(`https://${h}/api/v2/product/${code}.json?fields=${F}`,{signal:ac.signal});heard++;const d=await res.json();return d&&d.status===1&&d.product?d.product:null}catch(e){return null}finally{clearTimeout(tm)}};
+  const p=await new Promise(res=>{let left=hosts.length;hosts.forEach(h=>one(h).then(x=>{if(x)res(x);else if(!--left)res(null)}))});
+  if(!p){if(!heard)return null;miss(code);return{found:false}}
+  const names=[p.product_name_zh,p.generic_name_zh,p.product_name,p.generic_name].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
+  const raw=(names.find(x=>CJK.test(x))||names[0]||'').slice(0,40);
+  let icon='';for(const x of names)if(icon=guessIcon(x))break;
+  if(!icon)icon=guessIcon((p.categories_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,'').replace(/-/g,' ')).reverse().join(' | '))||'box';
+  const n=shortName(raw,[p.brands,p.brand_owner].filter(Boolean).join(','))||(icon!=='box'?ICN[icon]:'');
+  if(!n&&!CJK.test(raw))miss(code);
+  const colr=PACKED.has(icon)?await imgColour(p.image_front_small_url||p.image_small_url||''):'';
+  return{found:true,raw,n,icon,colr};
+}
+// a barcode scanned while playing that nobody registered: look it up and register it, marked "自動" for the parent to check
+function autoReg(c){
+  if(!netOK(c)||S.items[c]||DEMO[c]||S.state==='loading'||SY.miss.some(m=>m.code===c))return;
+  const t0=Date.now(),p=autoPrice(c);
+  netFind(c).then(async r=>{
+    if(!r||!r.found||S.items[c])return;
+    const n=r.n||'商品 '+c.slice(-4),rec={code:c,n,p,t:Date.now(),icon:r.icon,auto:1};if(r.colr)rec.colr=r.colr;
+    try{await put(rec)}catch(e){return}
+    setTimeout(()=>{onItems();if(lastCode===c&&!paid&&mode!=='reg'&&Date.now()-t0<9000){const it=lookup(c);show(it.n,it.o,it.p,it);if(r.n)say('這是'+r.n,1)}},Math.max(0,1700-(Date.now()-t0)));
+  });
+}
 function lookup(c){
   const r=S.items[c],d=DEMO[c],o=origin(c);
-  if(r)return{code:c,n:r.n,p:r.p,o,img:photoURL(r),icon:d?d.i:'',col:d?d.c:'',aisle:d?d.a:'',reg:true};
+  if(r)return{code:c,n:r.n,p:r.p,o,img:r.icon?'':photoURL(r),icon:r.icon||(d?d.i:''),colr:hexOf(r.colr),col:hexOf(r.colr)||(d?d.c:''),aisle:d?d.a:'',reg:true,auto:!!r.auto};
   if(d)return{code:c,n:d.n,p:d.p,o,img:'',icon:d.i,col:d.c,aisle:d.a,demo:true};
   return{code:c,n:o==='書'?'一本書':o==='雜誌'?'雜誌':'商品 '+c.slice(-4),p:autoPrice(c),o,img:'',icon:''};
 }
 function pic(it){
   if(it.img)return `<img src="${esc(it.img)}" alt="">`;
+  if(it.colr){const u=snapOf(it.icon,it.colr);if(u)return `<img src="${u}" alt="">`}
   if(A3.includes(it.icon))return a3(it.icon);
   if(locked)return a3(it.o==='書'||it.o==='雜誌'?'book':'box');
   return `<b>${esc((it.n||'?').slice(0,1))}</b>`;
@@ -799,11 +1051,12 @@ function scan(raw,src){
   if(!c)return;
   if(src==='pad'&&/^\d{1,5}$/.test(c)){const p=+c;if(!p){err();return}add({code:'K'+p,n:'手動輸入',p,o:''});return}
   if(!okCode(c)){err();show('讀不懂這個條碼','',0);return}
-  add(lookup(c));
+  add(lookup(c));autoReg(c);
 }
 function route(raw,src){
   if(mode!=='reg'){scan(raw,src);return}
   const c=String(raw).trim();
+  if(/^KR-KEY:/.test(c)){takeKey(c.slice(7));return}
   if(!okCode(c)){err();showReg('讀不懂這個條碼');return}
   beep();openProduct(c);
 }
@@ -818,7 +1071,7 @@ function setMode(m){
   $('#cur').textContent=r?'件商品':'NT$';
   $('#tools').hidden=!r;
   $('#shHint').textContent=r?'點商品可以修改照片、名字和價錢。':'沒有掃描槍也能玩：點一下商品就會「嗶」一聲加進收據。';
-  if(r){showReg();say('登錄模式')}else{$('#q').value='';const l=cart.find(x=>x.code===lastCode);if(l&&!paid){const it=l.code[0]==='K'?null:lookup(l.code);show(l.n,l.o,l.p,it)}else show('歡迎光臨，請掃描商品','',paid?0:total())}
+  if(r){showReg();say('登錄模式');if(syncOn()&&Date.now()-SY.at>15000)sync()}else{$('#q').value='';const l=cart.find(x=>x.code===lastCode);if(l&&!paid){const it=l.code[0]==='K'?null:lookup(l.code);show(l.n,l.o,l.p,it)}else show('歡迎光臨，請掃描商品','',paid?0:total())}
   renderShelf();
 }
 $('#mSell').addEventListener('click',()=>{if(mode!=='sell')setMode('sell')});
@@ -854,15 +1107,15 @@ for(const ev of ['touchend','click'])document.addEventListener(ev,prime,{capture
 /* ---------- barcode reading (camera and photos) ---------- */
 let zx=null;
 function loadZX(){if(!zx)zx=new Promise((res,rej)=>{if(window.ZXing){res(window.ZXing);return}const s=document.createElement('script');s.src='zxing.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('zxing'));s.onerror=()=>{zx=null;rej(new Error('load'))};document.head.appendChild(s)});return zx}
-function makeReader(Z){
+function makeReader(Z,qr){
   const F=Z.BarcodeFormat,h=new Map();
-  h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF]);
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,...(qr?[F.QR_CODE]:[])]);
   h.set(Z.DecodeHintType.TRY_HARDER,true);
   const r=new Z.MultiFormatReader();r.setHints(h);
   return c=>{try{return r.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()}catch(e){return ''}finally{try{r.reset()}catch(e){}}};
 }
 function decodeImg(Z,img){
-  const read=makeReader(Z),W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+  const read=makeReader(Z,mode==='reg'),W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
   for(const max of [1400,900,2200]){
     const k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
@@ -894,7 +1147,7 @@ async function openCam(){
   try{
     const [Z,stream]=await Promise.all([loadZX(),md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})]);
     if(cam!==me){stream.getTracks().forEach(t=>t.stop());return}
-    me.stream=stream;me.read=makeReader(Z);
+    me.stream=stream;me.qr=mode==='reg';me.read=makeReader(Z,me.qr);
     const v=$('#camV');v.srcObject=stream;try{await v.play()}catch(e){}
     $('#camMsg').textContent=mode==='reg'?'把要登錄的商品條碼放進框框裡':'把條碼放進框框裡';
     me.timer=setInterval(()=>tick(me),160);
@@ -914,8 +1167,8 @@ function tick(me){
   const v=$('#camV');if(v.readyState<2||!v.videoWidth)return;
   me.busy=true;
   try{
-    const r=crop(v);if(r.w<10||r.h<10)return;
-    const k=Math.min(1,900/r.w),c=me.c||(me.c=document.createElement('canvas'));
+    const full=me.qr&&(me.n=(me.n||0)+1)%4===0,r=full?{x:0,y:0,w:v.videoWidth,h:v.videoHeight}:crop(v);if(r.w<10||r.h<10)return;
+    const k=Math.min(1,(full?me.n%8?640:800:900)/r.w),c=me.c||(me.c=document.createElement('canvas'));
     c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);
     c.getContext('2d',{willReadFrequently:true}).drawImage(v,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
     const t=me.read(c);if(t)onCamCode(me,t);
@@ -934,7 +1187,17 @@ function onCamCode(me,t){
 }
 $('#camBtn').addEventListener('click',openCam);
 $('#camDone').addEventListener('click',closeCam);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){closeCam();stopSong();hush()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){closeCam();stopSong();hush()}else if(syncOn()&&Date.now()-SY.at>60000)sync()});
+$('#shareB').addEventListener('click',()=>{syShow();$('#sy').hidden=false;sync()});
+$('#syX').addEventListener('click',closeAll);
+$('#syNow').addEventListener('click',()=>sync());
+$('#syQR').addEventListener('click',()=>{if($('#syQ').hidden)showQR();else hideQR()});
+$('#syOk').addEventListener('click',()=>{
+  const v=$('#syK').value.trim();
+  if(!KEYRE.test(v)){syncMsg('這看起來不像 GitHub 金鑰，要是 github_pat_ 開頭的一長串字。');return}
+  SY.tok=v;LS.set('kp.tok',v);$('#syK').value='';syShow();sync();
+});
+$('#syDel').addEventListener('click',()=>{SY.tok='';try{localStorage.removeItem('kp.tok')}catch(e){}syncMsg('已經移除這台的金鑰，之後只會讀共享清單。');syShow()});
 
 /* ---------- receipt actions ---------- */
 $('#lines').addEventListener('click',e=>{
@@ -956,7 +1219,7 @@ $('#voice').textContent='語音：'+(voiceOn?'開':'關');$('#voice').setAttribu
 /* ---------- shelf ---------- */
 function card(it){
   const st=it.col?` style="--c:${it.col}"`:'';
-  return `<button class="card" type="button" data-c="${esc(it.code)}"${st}><span class="ic${it.img?' ph':''}">${pic(it)}</span><span class="cn">${esc(it.n)}<small>${it.p} 元</small></span><span class="bc">${barcode(it.code)}</span></button>`;
+  return `<button class="card" type="button" data-c="${esc(it.code)}"${st}><span class="ic${it.img?' ph':''}">${pic(it)}</span><span class="cn">${esc(it.n)}${it.auto&&mode==='reg'?'<em class="auto">自動</em>':''}<small>${it.p} 元</small></span><span class="bc">${barcode(it.code)}</span></button>`;
 }
 // the demo products under one heading per aisle
 const byAisle=D=>AISLES.map(a=>{const L=D.filter(it=>it.aisle===a.id);return L.length?`<h3 class="sub">${a.n}<span>${L.length} 件</span></h3><div class="cards">${L.map(card).join('')}</div>`:''}).join('');
@@ -1019,7 +1282,7 @@ $('#expP').addEventListener('click',async()=>{
   if(!list.length){toast('還沒有登錄的商品可以備份');return}
   try{
     const products=[];
-    for(const r of list)products.push({code:r.code,n:r.n,p:r.p,t:r.t,photo:r.photo?await blobToData(r.photo):''});
+    for(const r of list)products.push({...pub(r),photo:r.photo?await blobToData(r.photo):''});
     const file=new File([JSON.stringify({app:'kid-register',v:1,products})],`收銀機商品-${today()}.json`,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:'收銀機商品備份'});toast(`已備份 ${list.length} 件商品`);return}catch(e){if(e&&e.name==='AbortError')return}
@@ -1062,21 +1325,53 @@ function codeHint(){
 function openProduct(code,line){
   const k=line!=null&&cart[line]&&cart[line].code[0]==='K';
   const r=!k&&code?S.items[code]:null,d=!k&&code?DEMO[code]:null;
-  ed={code:code||'',line:line??null,k,existing:!!r,blob:null,url:'',remove:false,busy:null};
+  ed={code:code||'',line:line??null,k,existing:!!r,blob:null,url:'',remove:false,busy:null,had:r&&!r.icon?photoURL(r):'',icon:r?r.icon||(d?d.i:''):d?d.i:'',colr:r&&r.colr||'',pkT:false,nT:false};
   $('#pdT').textContent=k?'改這一筆':r?'修改商品':'登錄商品';
-  $('#codeRow').hidden=k;$('#phRow').hidden=k;
+  $('#codeRow').hidden=k;$('#phRow').hidden=k;$('#pkRow').hidden=k;$('#pdL').textContent='';
   $('#pdC').value=k?'':ed.code;$('#pdC').readOnly=!!r;
   $('#pdN').value=k?cart[line].n:r?r.n:d?d.n:'';
   $('#pdP').value=k?cart[line].p:r?r.p:d?d.p:'';
   $('#pdP').placeholder=!k&&code?String(lookup(code).p):'25';
-  setPhoto(r?photoURL(r):'');
+  preview();
   $('#pdDel').hidden=!r;$('#pdDel').textContent='刪除';clearTimeout(delArm);delArm=0;
   $('#pdE').textContent='';$('#pdS').disabled=false;$('#pdS').textContent='儲存';
   codeHint();
   $('#pd').hidden=false;
+  if(!k&&code&&!r)autoFill(code);
   setTimeout(()=>(k||code?$('#pdN'):$('#pdC')).focus(),60);
 }
+// the picture box shows the photo, or else the chosen cartoon in its colour
+function preview(){
+  if(!ed)return;
+  const photo=ed.blob?ed.url:!ed.remove&&ed.had?ed.had:'',i=$('#phImg'),ic=$('#phIc');
+  let u=photo,icn='';
+  if(!photo&&ed.icon){u=snapOf(ed.icon,hexOf(ed.colr));if(!u)icn=a3(ed.icon)}
+  if(u){i.style.visibility='';i.src=u;i.hidden=false}else{i.removeAttribute('src');i.hidden=true}
+  ic.innerHTML=icn;ic.hidden=!icn;$('#phNone').hidden=!!(u||icn);$('#phDel').hidden=!photo;
+  document.querySelectorAll('#pkG .pk').forEach(b=>{const on=b.dataset.pk===ed.icon;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#pkC .sw').forEach(b=>{const on=b.dataset.sw===ed.colr;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!ed.icon});
+  $('#pkN').textContent=ed.icon?'：'+ICN[ed.icon]+(ed.colr?'・'+COLS[ed.colr][0]+'色':''):'（沒選）';
+}
+$('#pkG').innerHTML=`<button type="button" class="pk" data-pk="" aria-label="不用卡通圖案">不用</button>`+PICK.map(k=>`<button type="button" class="pk" data-pk="${k}" aria-label="${ICN[k]}" title="${ICN[k]}">${a3(k)}</button>`).join('');
+$('#pkC').innerHTML=`<button type="button" class="sw" data-sw="" aria-label="原本的顏色">原色</button>`+Object.entries(COLS).map(([k,[n,h]])=>`<button type="button" class="sw" data-sw="${k}" style="--s:${h}" aria-label="${n}色">${n}</button>`).join('');
+$('#pkG').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!ed)return;ed.pkT=true;ed.icon=b.dataset.pk;if(ed.icon){if(ed.blob||ed.had){ed.blob=null;ed.remove=true}}else ed.colr='';preview()});
+$('#pkC').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b||!ed||!ed.icon)return;ed.pkT=true;ed.colr=b.dataset.sw;preview()});
+$('#pdN').addEventListener('input',()=>{if(ed)ed.nT=true});
+// a new barcode: ask the free product databases for its name, and pick a cartoon and colour like it
+async function autoFill(code){
+  const mine=ed,L=$('#pdL');if(!mine||mine.k||mine.existing)return;
+  if(!netOK(code)){L.textContent='';return}
+  L.textContent='上網查這個條碼…';
+  const r=await netFind(code);
+  if(ed!==mine||$('#pdC').value.trim()!==code)return;
+  if(!r){L.textContent='沒有網路，查不到商品資料。';return}
+  if(!r.found){L.textContent='商品資料庫裡沒有這個條碼，已經記下來了，之後可以請 Claude 幫忙查。';return}
+  if(r.n&&!mine.nT&&!$('#pdN').value.trim())$('#pdN').value=r.n;
+  if(!mine.pkT&&!mine.blob){mine.icon=r.icon;mine.colr=r.colr||'';preview()}
+  L.textContent=`查到：${r.raw||'（沒有中文名稱）'}${r.n&&r.raw!==r.n?` → 「${r.n}」`:''}，圖案和顏色也先幫你選好了，都可以改。`;
+}
 $('#pdC').addEventListener('input',codeHint);
+$('#pdC').addEventListener('change',()=>{const c=$('#pdC').value.trim();if(ed&&!ed.existing&&okCode(c)&&!S.items[c])autoFill(c)});
 $('#pdF').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
   const id=e.target.id;if(id==='pdP')return;
@@ -1092,13 +1387,13 @@ function onPhoto(e){
       const b=await toSquare(f,480,.82);
       if(ed!==mine)return;
       if(mine.url)URL.revokeObjectURL(mine.url);
-      mine.blob=b;mine.url=URL.createObjectURL(b);mine.remove=false;
-      setPhoto(mine.url);$('#pdE').textContent='';
+      mine.blob=b;mine.url=URL.createObjectURL(b);mine.remove=false;mine.icon='';mine.colr='';mine.pkT=true;
+      preview();$('#pdE').textContent='';
     }catch(x){if(ed===mine)$('#pdE').textContent='這張照片讀不到，換一張試試。'}
   })();
 }
 $('#phCam').addEventListener('change',onPhoto);$('#phPick').addEventListener('change',onPhoto);
-$('#phDel').addEventListener('click',()=>{if(!ed)return;ed.blob=null;ed.remove=true;setPhoto('')});
+$('#phDel').addEventListener('click',()=>{if(!ed)return;ed.blob=null;ed.remove=true;preview()});
 const failMsg=x=>x&&x.name==='QuotaExceededError'?'裝置空間不夠，刪掉一些商品或照片再試。':'儲存失敗，請再試一次。';
 $('#pdF').addEventListener('submit',async e=>{
   e.preventDefault();if(!ed||saving)return;
@@ -1111,7 +1406,8 @@ $('#pdF').addEventListener('submit',async e=>{
   const p=pv===''?lookup(code).p:Math.round(+pv);
   if(!Number.isFinite(p)||p<0||p>99999){E.textContent='價格要是 0～99999 的整數。';$('#pdP').focus();return}
   const old=S.items[code],rec={code,n,p,t:Date.now()};
-  if(ed.blob)rec.photo=ed.blob;else if(!ed.remove&&old&&old.photo)rec.photo=old.photo;
+  if(ed.icon){rec.icon=ed.icon;if(ed.colr)rec.colr=ed.colr}
+  else if(ed.blob)rec.photo=ed.blob;else if(!ed.remove&&old&&old.photo)rec.photo=old.photo;
   saving=true;$('#pdS').disabled=true;$('#pdS').textContent='儲存中…';E.textContent='';
   try{
     await put(rec);
@@ -1168,7 +1464,7 @@ function finish(m){
   show('謝謝光臨',m==='cash'?'找零':'刷卡',m==='cash'?ch:t);
   say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝惠顧`:`收您${given}元，謝謝惠顧`):'刷卡成功，謝謝光臨');
 }
-function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null}
+function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(!$('#sy').hidden)hideQR();$('#sy').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!saving&&!locked)closeAll()}));
 
 /* ---------- child lock: the picture mode ---------- */
@@ -1277,7 +1573,7 @@ async function drawSlip(c){
     const y=470;line(y);g.fillStyle='#2b2420';g.font='78px '+F;g.textAlign='center';g.fillText('$'+T,w/2,y+58);
     g.fillStyle='#222';let x=70;for(let i=0;x<w-74;i++){const b=3+(i*7%5)*2;g.fillRect(x,y+112,b,74);x+=b+4+(i*5%3)*3}
   };
-  draw();for(const r of rows)if(r.it.img)try{r.img=await loadImg(r.it.img)}catch(e){}
+  draw();for(const r of rows){const u=r.it.img||(r.it.colr?snapOf(r.it.icon,r.it.colr):'');if(u)try{r.img=await loadImg(u)}catch(e){}}
   try{if(!artImg.complete)await artImg.decode()}catch(e){}
   draw();G.slipReady();
 }
@@ -1376,7 +1672,7 @@ for(const ev of ['gesturestart','contextmenu','dragstart'])document.addEventList
 render();focusChip();show('歡迎光臨，請掃描商品','',0);renderShelf();
 setLock(true);toast('家長：按住右上角的鎖 3 秒，可以登錄商品');
 H.classList.remove('boot');
-initStore();
+initStore().then(()=>{if(syncOn())setTimeout(sync,1200)});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
 </script>

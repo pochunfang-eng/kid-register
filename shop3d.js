@@ -141,9 +141,9 @@ function bottle(par, o, def, p, prof) { return mk(lathe(prof, 44, 44), col(o, de
 
 /* ---------- groceries: base at y=0, about .95 tall, facing +z ---------- */
 const GOODS = {
-  milk(g) {
+  milk(g, o) {
     const t = tex(256, 256, (c) => {
-      c.fillStyle = '#fff'; c.fillRect(0, 0, 256, 256);
+      c.fillStyle = o.col || '#fff'; c.fillRect(0, 0, 256, 256);
       c.fillStyle = '#4aa8f5'; c.beginPath(); c.moveTo(0, 256); c.lineTo(0, 176); for (let x = 0; x <= 256; x += 4) c.lineTo(x, 176 + sin(x / 256 * PI * 4) * 11); c.lineTo(256, 256); c.fill();
       c.fillStyle = '#8fd0ff'; c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 256; x += 4) c.lineTo(x, 206 + sin(x / 256 * PI * 4 + 1.6) * 8); c.lineTo(256, 256); c.fill();
     });
@@ -153,21 +153,21 @@ const GOODS = {
     mk(rbox(.59, .14, .07, .03), WHITE, 0, .9, 0, g);
     face(g, 0, .42, .252, 1.05);
   },
-  apple(g) {
+  apple(g, o) {
     const geo = paint(lathe([[0, .05], [.13, .0], [.32, .07], [.45, .33], [.43, .56], [.3, .73], [.14, .74], [0, .64]], 44, 40), (x, y, z, c) => c.set('#f2382f').lerp(new T.Color('#ffb73d'), step(.6, .78, y) * .55 + step(.16, 0, y) * .35).lerp(new T.Color('#ff6a4d'), .25 * step(-.1, .4, x + y * .3)));
     warp(geo, v => { const a = Math.atan2(v.z, v.x), k = 1 + .025 * cos(a * 5) * step(.35, 0, v.y); v.x *= k; v.z *= k; });
-    mk(geo, M('#ffffff', { vertexColors: true, roughness: .28 }), 0, 0, 0, g);
+    mk(geo, o.col ? M(o.col, { roughness: .28 }) : M('#ffffff', { vertexColors: true, roughness: .28 }), 0, 0, 0, g);
     wire([[0, .64, 0], [.02, .78, 0], [.07, .9, .01]], .022, M('#7a4a25'), g);
     const l = egg(g, M('#58bb4f', { roughness: .45 }), .2, .87, .02, .15, .035, .08); l.rotation.set(.3, .3, .35);
     face(g, 0, .38, .45, 1.15, .52);
   },
-  bread(g) {
+  bread(g, o) {
     const s = k => shapeFrom(p => { const w = .36 * k, b = .02 + (1 - k) * .4, t = .58; p.moveTo(-w + .06, b); p.lineTo(w - .06, b); p.quadraticCurveTo(w, b, w, b + .06); p.lineTo(w, t - .04); p.bezierCurveTo(w + .13 * k, t + .03, w + .1 * k, t + .27 * k, w - .1 * k, t + .27 * k); p.quadraticCurveTo(0, t + .34 * k, -w + .1 * k, t + .27 * k); p.bezierCurveTo(-w - .1 * k, t + .27 * k, -w - .13 * k, t + .03, -w, t - .04); p.lineTo(-w, b + .06); p.quadraticCurveTo(-w, b, -w + .06, b); });
-    mk(puff(s(1), .3, .05), M('#d88a3e', { roughness: .7 }), 0, .03, 0, g);
+    mk(puff(s(1), .3, .05), col(o, '#d88a3e', { roughness: .7 }), 0, .03, 0, g);
     mk(puff(s(.88), .02, .025), M('#ffe9bd', { roughness: .85 }), 0, .035, .192, g);
     face(g, 0, .42, .232, 1.2);
   },
-  banana(g) {
+  banana(g, o) {
     const one = (par) => {
       const n = 34, m = 14, R = .62, P = [], I = [], C = [], c = new T.Color();
       for (let i = 0; i <= n; i++) {
@@ -182,49 +182,49 @@ const GOODS = {
         }
       }
       const e = new T.BufferGeometry(); e.setIndex(I); e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); e.setAttribute('color', new T.Float32BufferAttribute(C, 3)); e.computeVertexNormals();
-      return mk(e, M('#ffffff', { vertexColors: true, roughness: .5, side: T.DoubleSide }), 0, 0, 0, par);
+      return mk(e, o.col ? M(o.col, { roughness: .5, side: T.DoubleSide }) : M('#ffffff', { vertexColors: true, roughness: .5, side: T.DoubleSide }), 0, 0, 0, par);
     };
     const a = new T.Group(), b = new T.Group(); g.add(a, b); one(a); one(b);
     b.position.set(.17, .02, -.14); b.rotation.set(0, -.35, -.16); a.position.x = -.02; a.rotation.z = .02;
     face(a, -.135, .5, .155, .82, .2);
     g.children.forEach(c => { c.position.x += .05; });
   },
-  cookie(g) {
+  cookie(g, o) {
     const w = new T.Group(); g.add(w); w.position.y = .46; w.rotation.x = -.1;
     const geo = warp(lathe([[0, -.1], [.3, -.1], [.43, -.06], [.46, .02], [.4, .1], [.2, .13], [0, .13]], 56, 36).rotateX(PI / 2), v => { const a = Math.atan2(v.y, v.x), r = Math.hypot(v.x, v.y), k = 1 + .02 * sin(a * 7) * r; v.x *= k; v.y *= k; v.z += .012 * sin(v.x * 21) * cos(v.y * 19); });
-    mk(geo, M('#dd9a50', { roughness: .85 }), 0, 0, 0, w);
+    mk(geo, col(o, '#dd9a50', { roughness: .85 }), 0, 0, 0, w);
     const ch = M('#5a3220', { roughness: .35 });
     for (const [x, y, s] of [[-.24, .24, .06], [.02, .31, .055], [.27, .2, .065], [-.33, -.02, .045], [.34, -.06, .045], [-.2, -.24, .06], [.06, -.3, .06], [.25, -.22, .045], [.1, .2, .035], [-.1, .16, .03]]) { const r = Math.hypot(x, y); egg(w, ch, x, y, r > .3 ? .105 : .128, s, s * .85, .04, true); }
     face(w, 0, -.02, .142, 1.15);
   },
-  juice(g) {
-    mk(lathe([[0, 0], [.2, 0], [.27, .03], [.285, .12], [.275, .4], [.28, .56], [.2, .7], [.12, .76], [.115, .82], [0, .82]], 40, 48), M('#ff9c22', { roughness: .16, rim: .5 }), 0, 0, 0, g);
+  juice(g, o) {
+    mk(lathe([[0, 0], [.2, 0], [.27, .03], [.285, .12], [.275, .4], [.28, .56], [.2, .7], [.12, .76], [.115, .82], [0, .82]], 40, 48), col(o, '#ff9c22', { roughness: .16, rim: .5 }), 0, 0, 0, g);
     const t = tex(512, 128, (c) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 512, 128); c.fillStyle = '#6cc24a'; c.fillRect(0, 0, 512, 12); c.fillRect(0, 116, 512, 12); });
     mk(new T.CylinderGeometry(.292, .292, .34, 40, 1, true), tint(t, { roughness: .5 }), 0, .34, 0, g);
     mk(new T.CylinderGeometry(.135, .135, .13, 28), M('#4fb25a', { roughness: .4 }), 0, .865, 0, g);
     egg(g, M('#4fb25a', { roughness: .4 }), 0, .93, 0, .135, .03, .135);
-    const o = new T.Group(); g.add(o); o.position.set(.3, .14, .16);
-    egg(o, M('#ffa72e', { roughness: .5 }), 0, 0, 0, .15); const l = egg(o, M('#58bb4f'), .03, .16, .02, .07, .02, .04, true); l.rotation.z = .4;
+    const fr = new T.Group(); g.add(fr); fr.position.set(.3, .14, .16);
+    egg(fr, M('#ffa72e', { roughness: .5 }), 0, 0, 0, .15); const l = egg(fr, M('#58bb4f'), .03, .16, .02, .07, .02, .04, true); l.rotation.z = .4;
     face(g, 0, .35, .294, .95, .3);
   },
-  egg(g) {
-    mk(rbox(1, .2, .56, .09), M('#b9a6e8', { roughness: .8 }), 0, .13, 0, g);
-    mk(rbox(1.04, .06, .6, .03), M('#cbbcf2', { roughness: .8 }), 0, .23, 0, g);
+  egg(g, o) {
+    mk(rbox(1, .2, .56, .09), col(o, '#b9a6e8', { roughness: .8 }), 0, .13, 0, g);
+    mk(rbox(1.04, .06, .6, .03), col(o, '#cbbcf2', { roughness: .65 }), 0, .23, 0, g);
     const e = lathe([[0, 0], [.1, .015], [.17, .12], [.165, .24], [.1, .39], [0, .43]], 28, 26), cs = ['#fff4e4', '#f3cfa6', '#fff4e4'];
     for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const m = mk(e, M(cs[(i + r) % 3], { roughness: .45 }), (i - 1) * .315, .17 + r * .02, r ? -.14 : .13, g); m.rotation.z = (i - 1) * -.06; }
     for (let i = 0; i < 3; i++) face(g, (i - 1) * .315 + (i - 1) * .012, .37, .302, .52, .3);
   },
-  pudding(g) {
+  pudding(g, o) {
     mk(lathe([[0, 0], [.28, 0], [.46, .05], [.5, .085], [.46, .075], [.28, .035], [0, .035]], 44, 40), M('#8ad1f0', { roughness: .25 }), 0, 0, 0, g);
     const w = new T.Group(); g.add(w); w.position.y = .05; g.jelly = w;
-    mk(lathe([[0, 0], [.33, 0], [.385, .04], [.36, .2], [.3, .42], [.26, .5], [.2, .53], [0, .53]], 44, 44), M('#ffce52', { roughness: .22, rim: .5 }), 0, 0, 0, w);
+    mk(lathe([[0, 0], [.33, 0], [.385, .04], [.36, .2], [.3, .42], [.26, .5], [.2, .53], [0, .53]], 44, 44), col(o, '#ffce52', { roughness: .22, rim: .5 }), 0, 0, 0, w);
     const cap = lathe([[0, .575], [.2, .57], [.275, .53], [.305, .46], [.325, .39], [.3, .375]], 60, 24);
     mk(warp(cap, v => { if (v.y < .47) { const a = Math.atan2(v.z, v.x), d = (.47 - v.y) / .1 * .075 * (sin(a * 6 + 1) * .7 + sin(a * 3) * .3); v.y -= d; const k = 1 + d * .35; v.x *= k; v.z *= k; } }), M('#9a4f1e', { roughness: .14, side: T.DoubleSide }), 0, 0, 0, w);
     egg(w, M('#ea2f3f', { roughness: .15 }), 0, .67, 0, .1); wire([[0, .75, 0], [.03, .85, 0], [.1, .92, 0]], .012, M('#6b8f3a'), w, 10);
     face(w, 0, .22, .365, 1.05, .4);
   },
-  book(g) {
-    const c = M('#5b8def', { roughness: .5 });
+  book(g, o) {
+    const c = col(o, '#5b8def', { roughness: .5 });
     mk(rbox(.72, .92, .05, .025), c, 0, .46, .1, g); mk(rbox(.72, .92, .05, .025), c, 0, .46, -.1, g); mk(rbox(.06, .92, .24, .028), c, -.34, .46, 0, g);
     mk(rbox(.66, .84, .16, .02), M('#fffaf0', { roughness: .9 }), .01, .46, 0, g);
     mk(puff(star(.2, .55), .01, .02), M('#ffd23f', { roughness: .4 }), .03, .62, .135, g);
@@ -613,7 +613,7 @@ const GOODS = {
   },
   // any barcode that is not registered: a snack bag whose colour follows the number
   box(g, o) {
-    const h = ((o.seed || 7) * 47) % 360, c1 = `hsl(${h},85%,62%)`, c2 = `hsl(${(h + 40) % 360},95%,70%)`;
+    const h = ((o.seed || 7) * 47) % 360, c1 = o.col || `hsl(${h},85%,62%)`, c2 = o.col ? 'rgba(255,255,255,.28)' : `hsl(${(h + 40) % 360},95%,70%)`;
     const t = tex(256, 320, (c) => {
       c.fillStyle = c1; c.fillRect(0, 0, 256, 320); c.translate(128, 178);
       c.fillStyle = c2; for (let i = 0; i < 12; i++) { c.rotate(PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, -260); c.lineTo(30, -260); c.fill(); }
@@ -952,10 +952,24 @@ function photo(u) { let t = photos.get(u); if (!t) { t = new T.TextureLoader().l
 const seed = s => { let h = 7; for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 const RIMS = ['#ff7d66', '#4fb8f0', '#ffc53d', '#6fcf7a', '#b08cf0'];
 const proto = new Map();
+// a picture of one grocery (in the colour chosen in the back office) for the flat screens; drawn once per picture and colour
+let snapR = null; const snaps = new Map();
+function snap(kind, colr) {
+  const id = kind + '|' + (colr || ''); if (snaps.has(id)) return snaps.get(id);
+  let url = '';
+  try {
+    if (!snapR) { snapR = makeRenderer({ alpha: true, preserveDrawingBuffer: true }); snapR.shadowMap.enabled = false; snapR.setPixelRatio(1); snapR.setSize(256, 256, false); snapR.setClearColor(0, 0); snapR.sc = new T.Scene(); snapR.sc.environment = room(snapR); lights(snapR.sc, .9); }
+    const g = good(kind, { col: colr || '', seed: 3 }); g.rotation.y = kind === 'book' ? .3 : -.2; snapR.sc.add(g);
+    const bb = new T.Box3().setFromObject(g), c = bb.getCenter(V()), z = bb.getSize(V()), cam = new T.PerspectiveCamera(16, 1, .3, 40), dist = Math.max(z.x, z.y, z.z) * .62 / Math.tan(8 * PI / 180);
+    cam.position.copy(c).addScaledVector(V(0, .22, 1).normalize(), dist); cam.lookAt(c);
+    snapR.clear(); snapR.render(snapR.sc, cam); url = snapR.domElement.toDataURL('image/png'); snapR.sc.remove(g);
+  } catch (e) { url = ''; }
+  snaps.set(id, url); return url;
+}
 function model(it) {
   if (it.img) return good('pack', { map: photo(it.img), rim: RIMS[seed(it.code) % 5] });
-  const k = it.icon || it.kind || 'box', id = k === 'box' ? k + seed(it.code) % 12 : k;
-  if (!proto.has(id)) proto.set(id, good(k, { seed: seed(it.code) % 12 }));
+  const k = it.icon || it.kind || 'box', id = k === 'box' && !it.colr ? k + seed(it.code) % 12 : k + (it.colr || '');
+  if (!proto.has(id)) proto.set(id, good(k, { seed: seed(it.code) % 12, col: it.colr || '' }));
   return proto.get(id).clone();
 }
 
@@ -1533,7 +1547,7 @@ window.Shop3D = {
   },
   power, enter, item, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', whoId: () => who ? who.w.id || who.w.k : '',
   // for tests: where the bag, the customer's head or the register is on screen
-  at: k => { const o = k === 'bag' ? bag.b : k === 'cust' ? who && who.head : reg.g; if (!o) return null; const r = el.getBoundingClientRect(), p = o.getWorldPosition(V()).add(V(0, k === 'bag' ? .55 : 0, 0)).project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; }, cardState: () => C && C.st,
+  at: k => { const o = k === 'bag' ? bag.b : k === 'cust' ? who && who.head : reg.g; if (!o) return null; const r = el.getBoundingClientRect(), p = o.getWorldPosition(V()).add(V(0, k === 'bag' ? .55 : 0, 0)).project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; }, cardState: () => C && C.st, snap,
   // where the loose money and its places are on the page, for tests
   cashAt: () => { const g = hero.cg, h = el.clientHeight, w = el.clientWidth, f = (x, y) => ({ x: w / 2 + (g.position.x + x * g.scale.x) * h, y: h / 2 - (g.position.y + y * g.scale.x) * h }); return { in: C.ps.filter(p => p.st === 'in').map(p => ({ d: p.d, ...f(p.h.x, p.h.y + (isBill(p.d) ? .08 : 0)), to: f(slotFor(p).x, slotFor(p).y) })) }; }, slipReady: () => { if (hero) hero.map.needsUpdate = true; },
   isOpen: () => !!reg.open,
