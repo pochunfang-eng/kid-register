@@ -105,6 +105,40 @@ function face(par, x, y, z, s = 1, R = 1e3) {
   return g;
 }
 
+/* ---------- helpers for the bigger shop ----------
+   o.col: the product's main colour (the biggest surface), chosen in the back office. Pictures printed on a product keep their colours. */
+const col = (o, def, p = {}) => M(o.col || def, p);
+// a surface with a colour gradient, or one plain colour when the back office picked one
+function skin(par, o, geo, f, p = {}, x = 0, y = 0, z = 0) { return o.col ? mk(geo, M(o.col, p), x, y, z, par) : mk(paint(geo, f), M('#ffffff', { vertexColors: true, ...p }), x, y, z, par); }
+const LEAF = shapeFrom(s => { s.moveTo(0, 0); s.quadraticCurveTo(.45, .36, 1, 0); s.quadraticCurveTo(.45, -.36, 0, 0); });
+function leaf(par, x, y, z, s, rz = 0, ry = 0, c = '#58bb4f') { const m = mk(puff(LEAF, .03, .015), M(c, { roughness: .45 }), x, y, z, par); m.scale.set(s, s, 1); m.rotation.set(0, ry, rz); return m; }
+// little bumps (seeds, sesame, rice grains) on chosen points of a surface, as one instanced mesh
+function studs(par, geo, mat, r, f, sh = [1, 1.5, .6], at = [0, 0, 0]) {
+  const P = geo.attributes.position, N = geo.attributes.normal, L = [], q = new T.Object3D();
+  for (let i = 0; i < P.count; i++) { const p = V().fromBufferAttribute(P, i), n = V().fromBufferAttribute(N, i); if (f(i, p, n)) L.push([p, n]); }
+  const geo2 = BALLS.clone(), box = new T.Box3(), m = new T.InstancedMesh(geo2, mat, L.length);
+  L.forEach(([p, n], k) => { q.position.copy(p).addScaledVector(n, r * .25); q.lookAt(p.clone().add(n)); q.rotateZ(k * 2.4); q.scale.set(r * sh[0], r * sh[1], r * sh[2]); q.updateMatrix(); m.setMatrixAt(k, q.matrix); box.expandByPoint(q.position); });
+  box.expandByScalar(r * 2); geo2.boundingBox = box; geo2.boundingSphere = box.getBoundingSphere(new T.Sphere());
+  m.position.set(...at); m.castShadow = false; par.add(m); return m;
+}
+// a label printed all round a bottle or can; the picture's middle faces the front. px = pixels per unit
+function wrapTex(r, h, draw) { const W = 1024, H = Math.max(32, Math.round(W * h / (2 * PI * r))); return tex(W, H, c => draw(c, W, H, W / (2 * PI * r))); }
+// sits a little outside the bottle, whose smooth profile can bulge past r
+function band(par, r, h, y, map, o = {}) { return mk(new T.CylinderGeometry(r + .008, r + .008, h, 48, 1, true, PI), tint(map, { roughness: .45, ...o }), 0, y, 0, par); }
+// a flat picture on the front of a box
+function sticker(par, w, h, x, y, z, draw) { const t = tex(256, Math.round(256 * h / w), (c) => draw(c, 256, Math.round(256 * h / w))); const m = mk(fitUV(new T.ShapeGeometry(rrect(w, h, min(w, h) * .14), 6), w, h), tint(t, { roughness: .5, rim: 0, transparent: true }), x, y, z, par); m.castShadow = false; return m; }
+function tray(g, w = .98, d = .72) { mk(rbox(w, .09, d, .04), M('#f3f5f7', { roughness: .7 }), 0, .045, 0, g); mk(rbox(w * .88, .02, d * .86, .01), M('#e3e8ee', { roughness: .7 }), 0, .09, 0, g); }
+function drumstick(par, m, x, y, z, rz, s = 1) {
+  const b = new T.Group(); par.add(b); b.position.set(x, y, z); b.rotation.z = rz; b.scale.setScalar(s);
+  mk(lathe([[0, -.36], [.16, -.31], [.23, -.12], [.2, .08], [.11, .2], [.06, .26], [0, .27]], 30, 24), m, 0, 0, 0, b);
+  mk(new T.CylinderGeometry(.045, .05, .2, 12), M('#fff6e6', { roughness: .5 }), 0, .34, 0, b);
+  egg(b, M('#fff6e6', { roughness: .5 }), -.04, .45, 0, .055); egg(b, M('#fff6e6', { roughness: .5 }), .04, .45, 0, .055);
+  return b;
+}
+const bowl = (r, h, lip = .02) => lathe([[0, 0], [r * .42, 0], [r * .45, .03], [r * .8, h * .3], [r, h * .9], [r, h], [r - lip, h], [r * .96, h * .9], [r * .76, h * .33], [r * .4, h * .12], [0, h * .1]], 44, 40, true);
+function bottle(par, o, def, p, prof) { return mk(lathe(prof, 44, 44), col(o, def, p), 0, 0, 0, par); }
+
+
 /* ---------- groceries: base at y=0, about .95 tall, facing +z ---------- */
 const GOODS = {
   milk(g) {
@@ -195,6 +229,387 @@ const GOODS = {
     mk(rbox(.66, .84, .16, .02), M('#fffaf0', { roughness: .9 }), .01, .46, 0, g);
     mk(puff(star(.2, .55), .01, .02), M('#ffd23f', { roughness: .4 }), .03, .62, .135, g);
     mk(rbox(.4, .06, .02, .01), WHITE, .03, .3, .13, g); mk(rbox(.28, .05, .02, .01), WHITE, .03, .2, .13, g);
+  },
+  /* ---------- fruit ---------- */
+  orange(g, o) {
+    const geo = warp(ball(1, 48, 36), v => { const k = 1 + .012 * sin(v.x * 40) * sin(v.y * 40) * sin(v.z * 40); v.multiplyScalar(.43 * k); v.y *= .93; });
+    mk(geo, col(o, '#ff981d', { roughness: .55 }), 0, .4, 0, g);
+    mk(new T.CylinderGeometry(.025, .03, .08, 10), M('#6b8f3a'), 0, .8, 0, g);
+    leaf(g, .02, .8, .02, .26, .5, -.3);
+    face(g, 0, .4, .43, 1.1, .43);
+  },
+  kiwi(g, o) {
+    const fur = col(o, '#9a7445', { roughness: 1 });
+    const w = egg(g, fur, -.22, .3, -.16, .26, .29, .34); w.rotation.y = .7;
+    const t = tex(256, 256, c => {
+      const r = c.createRadialGradient(128, 128, 8, 128, 128, 128); r.addColorStop(0, '#fffbe0'); r.addColorStop(.26, '#f2f5b8'); r.addColorStop(.34, '#a6d548'); r.addColorStop(.86, '#7cc23a'); r.addColorStop(.93, '#a8d86a'); r.addColorStop(1, '#a8d86a'); c.fillStyle = r; c.fillRect(0, 0, 256, 256);
+      c.fillStyle = '#2a1a10'; for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2, d = 52 + (i % 2) * 9; c.beginPath(); c.ellipse(128 + cos(a) * d, 128 + sin(a) * d, 3.5, 7, a + PI / 2, 0, 7); c.fill(); }
+    });
+    const h = new T.Group(); g.add(h); h.position.set(.12, .36, .06);
+    const d = mk(new T.SphereGeometry(1, 36, 18, 0, PI * 2, 0, PI / 2).rotateX(-PI / 2), fur, 0, 0, 0, h); d.scale.set(.3, .35, .22);
+    const cut = mk(fitUV(new T.CircleGeometry(1, 48), 2, 2), tint(t, { roughness: .35 }), 0, 0, .002, h); cut.scale.set(.3, .35, 1); cut.castShadow = false;
+    face(h, 0, -.02, .006, .78);
+  },
+  strawberry(g, o) {
+    const geo = lathe([[0, .02], [.1, .06], [.26, .25], [.37, .5], [.36, .66], [.27, .76], [.12, .8], [0, .8]], 44, 40);
+    mk(geo, col(o, '#f2304a', { roughness: .3 }), 0, 0, 0, g);
+    studs(g, geo, M('#ffe36b', { roughness: .4 }), .02, (i, p) => { const a = i / 41 | 0, j = i % 41; return a < 44 && a % 3 === 0 && j % 4 === (a / 3 % 2) * 2 && p.y > .1 && p.y < .7 && !(p.z > .2 && abs(p.x) < .26 && p.y > .3 && p.y < .58); });
+    mk(puff(star(.3, .42, 6), .02, .02).rotateX(-PI / 2), M('#4fae46', { roughness: .5 }), 0, .79, 0, g);
+    wire([[0, .8, 0], [.02, .92, 0], [.07, .98, 0]], .025, M('#4f9a3a'), g, 8);
+    face(g, 0, .45, .37, 1, .37);
+  },
+  mango(g, o) {
+    const geo = warp(ball(1, 44, 32), v => { const x = v.x; v.x *= .47; v.y = v.y * .33 + .06 * x * x - .05 * x; v.z *= .3; });
+    const b = skin(g, o, geo, (x, y, z, c) => c.set('#ffbd2e').lerp(new T.Color('#ff6a3d'), step(-.15, .45, x * .8 + y) * .75).lerp(new T.Color('#9ac646'), step(-.2, -.45, x) * .5), { roughness: .35 }, 0, .36, 0);
+    b.rotation.z = .15;
+    wire([[-.36, .5, 0], [-.42, .6, 0]], .025, M('#6b8f3a'), g, 6);
+    leaf(g, -.42, .6, 0, .3, 2.6, .2);
+    face(g, .02, .36, .3, 1, .4);
+  },
+  guava(g, o) {
+    const geo = warp(lathe([[0, .02], [.18, .03], [.36, .18], [.42, .38], [.38, .58], [.26, .72], [.12, .79], [0, .8]], 44, 40), v => { const k = 1 + .035 * sin(v.x * 21 + v.y * 9) * sin(v.z * 19 + v.y * 5); v.x *= k; v.z *= k; });
+    skin(g, o, geo, (x, y, z, c) => c.set('#93d455').lerp(new T.Color('#dcf2a0'), step(.25, .8, y) * .55), { roughness: .55 });
+    mk(new T.CylinderGeometry(.03, .035, .07, 10), M('#7a5a2a'), 0, .82, 0, g);
+    leaf(g, 0, .83, 0, .32, 2.7, .3, '#4fa64a');
+    face(g, 0, .4, .42, 1.1, .42);
+  },
+  grapes(g, o) {
+    const m = col(o, '#7d43c4', { roughness: .2 });
+    [[4, .78], [4, .63], [3, .48], [2, .33], [1, .18]].forEach(([n, y], r) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * .2 + (r === 1 ? .03 : 0); egg(g, m, x, y, .06, .12); if (r < 4) egg(g, m, x + .08, y + .05, -.1, .12); } });
+    wire([[0, .86, 0], [.02, .96, 0], [-.04, 1.04, 0]], .025, M('#7a5a2a'), g, 8);
+    leaf(g, .02, .93, -.02, .36, .5, -.2);
+    face(g, 0, .56, .19, .72, .2);
+  },
+  lemon(g, o) {
+    const geo = lathe([[0, -.48], [.04, -.45], [.12, -.38], [.27, -.2], [.31, 0], [.27, .2], [.12, .38], [.04, .45], [0, .48]], 40, 40).rotateZ(PI / 2);
+    mk(geo, col(o, '#ffd92e', { roughness: .45 }), 0, .32, 0, g);
+    leaf(g, .38, .38, .02, .28, .6, -.2);
+    face(g, 0, .32, .31, 1, .31);
+  },
+  /* ---------- vegetables ---------- */
+  broccoli(g, o) {
+    mk(lathe([[0, 0], [.13, 0], [.12, .2], [.15, .36], [.22, .46], [0, .46]], 24, 20), M('#a9d873', { roughness: .6 }), 0, 0, 0, g);
+    const hd = col(o, '#3f9b45', { roughness: .85 }), lt = M('#56b04f', { roughness: .85 });
+    egg(g, hd, 0, .66, -.02, .26, .2, .24);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2 + .3; egg(g, i % 2 ? hd : lt, cos(a) * .24, .56 + (i % 3) * .03, sin(a) * .2, .17); }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + 1; egg(g, lt, cos(a) * .12, .8, sin(a) * .1, .12); }
+    face(g, 0, .6, .37, .9, .4);
+  },
+  spinach(g, o) {
+    const lf = col(o, '#2f8f3a', { roughness: .55 }), stem = M('#a3d977', { roughness: .6 });
+    const SP = shapeFrom(p => { p.moveTo(0, 0); p.bezierCurveTo(.15, .16, .55, .32, .85, .2); p.quadraticCurveTo(1.02, .02, .85, -.16); p.bezierCurveTo(.55, -.3, .15, -.14, 0, 0); });
+    for (const [rz, s, z] of [[-.62, .9, -.08], [.62, .9, -.08], [0, 1, -.06], [-.3, .92, .04], [.3, .92, .04]]) {
+      const b = new T.Group(); b.position.set(0, .16, z); b.rotation.z = rz; g.add(b);
+      wire([[0, 0, 0], [0, .36 * s, 0]], .024, stem, b, 6);
+      const m = mk(puff(SP, .03, .018), lf, 0, .32 * s, 0, b); m.rotation.z = PI / 2; m.scale.set(.5 * s, .62 * s, 1);
+    }
+    egg(g, M('#e8607e', { roughness: .5 }), 0, .1, 0, .12, .08, .1);
+    mk(new T.TorusGeometry(.085, .03, 10, 24).rotateX(PI / 2), M('#ff5a5a', { roughness: .4 }), 0, .22, 0, g);
+    face(g, 0, .55, .075, .62);
+  },
+  peapod(g, o) {
+    // the profile bulges five times, once for every pea inside
+    const P = []; for (let i = 0; i <= 60; i++) { const t = i / 60; P.push([.17 * Math.pow(sin(PI * t), .55) * (1 + .15 * abs(sin(t * PI * 5))), -.5 + t]); }
+    const sh = warp(lathe(P, 36, 0, true).rotateZ(PI / 2), v => { const t = v.x / .5; v.z *= .82; v.y += .16 * t * t; });
+    mk(sh, col(o, '#6cc24a', { roughness: .4 }), 0, .24, 0, g);
+    wire([[-.5, .4, 0], [-.56, .5, 0], [-.5, .58, 0]], .02, M('#4f9a3a'), g, 8);
+    face(g, 0, .25, .165, .62, .2);
+  },
+  tomato(g, o) {
+    const geo = warp(ball(1, 48, 36), v => { const a = Math.atan2(v.z, v.x), k = 1 + .045 * cos(a * 5) * (1 - abs(v.y)); v.x *= .44 * k; v.z *= .44 * k; v.y *= .36; });
+    mk(geo, col(o, '#f2362c', { roughness: .2 }), 0, .37, 0, g);
+    mk(puff(star(.22, .38, 5), .02, .015).rotateX(-PI / 2), M('#3e9a3b', { roughness: .5 }), 0, .72, 0, g);
+    wire([[0, .72, 0], [0, .8, 0], [.04, .86, 0]], .025, M('#3e9a3b'), g, 8);
+    face(g, 0, .36, .44, 1.1, .44);
+  },
+  carrot(g, o) {
+    const b = new T.Group(); g.add(b); b.position.set(-.26, .06, 0); b.rotation.z = -.55;
+    const geo = warp(lathe([[0, 0], [.05, .08], [.11, .3], [.16, .58], [.18, .76], [.13, .84], [0, .86]], 36, 36), v => { const k = 1 + .04 * sin(v.y * 46); v.x *= k; v.z *= k; });
+    mk(geo, col(o, '#ff8a1e', { roughness: .5 }), 0, 0, 0, b);
+    const gr = M('#4fae46', { roughness: .5 });
+    for (const [a, l] of [[-.35, .32], [0, .38], [.35, .3]]) { const t = new T.Group(); t.position.set(0, .84, 0); t.rotation.z = a; b.add(t); wire([[0, 0, 0], [0, l * .5, 0]], .02, gr, t, 6); leaf(t, 0, l * .45, 0, l * .7, PI / 2); }
+    face(b, 0, .58, .16, .7, .16);
+  },
+  corn(g, o) {
+    const b = new T.Group(); g.add(b); b.position.set(.02, .04, 0); b.rotation.z = -.32;
+    const k = tex(256, 256, c => { c.fillStyle = '#d9c78a'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#ffffff'; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { c.beginPath(); c.roundRect(i * 16 + 1.5 + (j % 2) * 8, j * 16 + 1.5, 13, 13, 5); c.fill(); } });
+    k.wrapS = k.wrapT = T.RepeatWrapping; k.repeat.set(2, 3);
+    mk(lathe([[0, 0], [.12, .02], [.19, .15], [.2, .5], [.17, .78], [.08, .9], [0, .91]], 36, 36), tint(k, { color: o.col || '#ffd23a', roughness: .35 }), 0, 0, 0, b);
+    const hk = M('#7cc04a', { roughness: .6, side: T.DoubleSide });
+    for (const ry of [1.5, -1.5, PI]) { const h = new T.Group(); h.rotation.y = ry; b.add(h); const m = mk(puff(LEAF, .01, .008), hk, 0, -.02, .19, h); m.rotation.set(-.12, 0, PI / 2); m.scale.set(.62, .9, 1); }
+    face(b, 0, .55, .2, .8, .2);
+  },
+  potato(g, o) {
+    const geo = warp(ball(1, 40, 30), v => { const n = sin(v.x * 4.1 + 1) * sin(v.y * 3.3) * sin(v.z * 3.7 + .5); v.x *= .46 * (1 + .08 * n); v.y *= .31 * (1 + .1 * n); v.z *= .35 * (1 + .08 * n); });
+    mk(geo, col(o, '#d4a25f', { roughness: .85 }), 0, .31, 0, g);
+    const dk = M('#9a6a35', { roughness: .9 });
+    for (const [x, y, z] of [[-.33, .4, .18], [.35, .24, .2], [.12, .56, .16], [-.18, .14, .27], [.28, .48, .14]]) egg(g, dk, x, y, z, .025, .02, .012, true);
+    face(g, 0, .33, .35, 1, .35);
+  },
+  /* ---------- meat and seafood ---------- */
+  chicken(g, o) {
+    tray(g);
+    const m = col(o, '#f7bc98', { roughness: .5 });
+    const b = drumstick(g, m, -.06, .3, .05, -1.15, 1.05); b.rotation.x = .3;
+    face(g, -.12, .3, .27, .8, .3);
+  },
+  beef(g, o) {
+    tray(g);
+    const s = shapeFrom(p => { p.moveTo(-.36, -.04); p.bezierCurveTo(-.42, .2, -.16, .3, .04, .24); p.bezierCurveTo(.24, .32, .43, .16, .37, -.06); p.bezierCurveTo(.3, -.26, -.3, -.28, -.36, -.04); });
+    const st = new T.Group(); g.add(st); st.position.set(0, .2, .02); st.rotation.x = -.5;
+    mk(puff(s, .06, .03), M('#fff1e0', { roughness: .6 }), 0, 0, -.025, st).scale.set(1.06, 1.08, 1);
+    mk(puff(s, .07, .03), col(o, '#cf3b3f', { roughness: .55 }), 0, 0, .01, st);
+    const fat = M('#ffe9e4', { roughness: .6 });
+    for (const L of [[[.12, .14, .085], [.2, .06, .085], [.3, .08, .085]], [[.06, -.14, .085], [.18, -.1, .085], [.28, -.16, .085]]]) wire(L, .014, fat, st, 12);
+    face(st, -.12, .04, .09, .8);
+  },
+  pork(g, o) {
+    tray(g);
+    const b = new T.Group(); g.add(b); b.position.set(0, .1, 0); b.rotation.set(-.2, -.3, 0);
+    const pk = col(o, '#f59aa3', { roughness: .55 }), wh = M('#fff3ec', { roughness: .6 });
+    [[pk, .09], [wh, .04], [pk, .08], [wh, .04], [pk, .07], [M('#ffd9c9', { roughness: .6 }), .03]].reduce((y, [m, h]) => { mk(rbox(.72, h, .42, min(.02, h / 2)), m, 0, y + h / 2, 0, b); return y + h; }, 0);
+    face(b, 0, .2, .215, .8);
+  },
+  shrimp(g, o) {
+    const m = col(o, '#ff7a45', { roughness: .38 }), lt = M('#ffc8a8', { roughness: .4 });
+    const n = 8; for (let i = 0; i < n; i++) { const a = 1.0 + i / (n - 1) * 3.5, r = .2 - i * .018; egg(g, i % 2 ? m : m, cos(a) * .27, .44 + sin(a) * .27, 0, r * 1.05, r, r * .9); if (i > 0 && i < n - 1) { const s = egg(g, lt, cos(a) * .27, .44 + sin(a) * .27, 0, r * .25, r * 1.02, r * .92); s.rotation.z = a; } }
+    const tail = new T.Group(); tail.position.set(cos(4.5) * .27 + .05, .44 + sin(4.5) * .27, 0); g.add(tail);
+    for (const q of [-1, 1]) { const f = egg(tail, m, .07, q * .05, 0, .1, .045, .03); f.rotation.z = q * .5; }
+    for (const q of [-1, 1]) wire([[cos(1) * .27 + .1, .44 + sin(1) * .27 + .1, q * .04], [.3, .92, q * .1], [.05, 1.02, q * .14]], .008, M('#e8552a'), g, 12);
+    face(g, cos(1) * .27 + .02, .44 + sin(1) * .27, .17, .6, .2);
+  },
+  fish(g, o) {
+    const s = shapeFrom(p => { p.moveTo(.46, 0); p.bezierCurveTo(.42, .2, .12, .28, -.1, .17); p.quadraticCurveTo(-.22, .1, -.3, .04); p.lineTo(-.48, .2); p.quadraticCurveTo(-.4, 0, -.48, -.2); p.lineTo(-.3, -.04); p.quadraticCurveTo(-.22, -.1, -.1, -.17); p.bezierCurveTo(.12, -.26, .42, -.2, .46, 0); });
+    const m = col(o, '#4f9ee6', { roughness: .3 });
+    mk(puff(s, .14, .08), m, 0, .36, 0, g);
+    const fin = shapeFrom(p => { p.moveTo(-.12, .16); p.quadraticCurveTo(0, .36, .16, .22); p.quadraticCurveTo(.02, .2, -.12, .16); });
+    mk(puff(fin, .03, .02), M('#2f78c4', { roughness: .4 }), 0, .36, 0, g);
+    mk(puff(shapeFrom(p => { p.moveTo(.38, -.02); p.bezierCurveTo(.3, -.16, .02, -.2, -.14, -.12); p.bezierCurveTo(.04, -.1, .26, -.08, .38, -.02); }), .02, .012), M('#dff1ff', { roughness: .4 }), 0, .36, .145, g);
+    wire([[.12, .52, .148], [.08, .36, .152], [.12, .22, .148]], .012, M('#2f78c4'), g, 10);
+    face(g, .26, .4, .155, .62);
+  },
+  crab(g, o) {
+    const m = col(o, '#f2553a', { roughness: .4 }), dk = M('#d23d26', { roughness: .4 });
+    egg(g, m, 0, .3, 0, .4, .22, .3);
+    for (const q of [-1, 1]) {
+      wire([[q * .3, .3, .12], [q * .42, .42, .18], [q * .45, .52, .18]], .045, m, g, 10);
+      const c = new T.Group(); c.position.set(q * .46, .62, .18); c.rotation.z = q * -.3; g.add(c);
+      egg(c, m, 0, 0, 0, .14, .12, .1); const t = egg(c, dk, q * -.03, .12, 0, .05, .1, .06); t.rotation.z = q * .3; egg(c, dk, q * .06, .11, 0, .045, .08, .055);
+      for (let i = 0; i < 3; i++) wire([[q * .3, .24, -.08 + i * .1], [q * .5, .24, -.1 + i * .12], [q * .58, .04, -.12 + i * .13]], .03, dk, g, 10);
+    }
+    face(g, 0, .3, .3, 1.05, .4);
+  },
+  clam(g, o) {
+    const t = tex(64, 256, c => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 64, 256); c.fillStyle = 'rgba(120,80,50,.28)'; for (let i = 0; i < 9; i++) c.fillRect(0, 20 + i * 26, 64, 9); });
+    const geo = warp(ball(1, 48, 32), v => { const x = v.x, y = v.y, a = Math.atan2(x, -y); v.x = x * .45 * (1 - .32 * max(0, y) ** 2); v.y = y * .34 + .05 * max(0, y) ** 4; v.z = v.z * .17 * (1 + .05 * cos(a * 16)); });
+    mk(geo, tint(t, { color: o.col || '#e9c59a', roughness: .45 }), 0, .36, 0, g);
+    mk(new T.TorusGeometry(.43, .014, 8, 60), M('#a06a3a', { roughness: .5 }), 0, .36, 0, g).scale.set(1, .8, 1);
+    face(g, 0, .32, .175, .95, .6);
+  },
+  /* ---------- bakery and ready food ---------- */
+  burger(g, o) {
+    mk(lathe([[0, 0], [.36, 0], [.42, .04], [.43, .11], [0, .12]], 40, 16, true), M('#e3a356', { roughness: .6 }), 0, 0, 0, g);
+    mk(lathe([[0, .12], [.43, .12], [.46, .16], [.44, .21], [0, .21]], 40, 16, true), M('#6e3b22', { roughness: .85 }), 0, 0, 0, g);
+    const ch = mk(rbox(.66, .025, .66, .01), M('#ffc531', { roughness: .4 }), 0, .225, 0, g); ch.rotation.y = PI / 4;
+    mk(warp(new T.CylinderGeometry(.48, .48, .03, 60, 1), v => { const a = Math.atan2(v.z, v.x); v.y += .02 * sin(a * 12); }), M('#7ccf4b', { roughness: .5 }), 0, .255, 0, g);
+    mk(new T.CylinderGeometry(.36, .36, .04, 36), M('#ef4b3c', { roughness: .4 }), 0, .29, 0, g);
+    const top = lathe([[0, .64], [.2, .63], [.36, .56], [.45, .44], [.46, .35], [.41, .31], [0, .31]], 44, 40);
+    mk(top, col(o, '#eaa14a', { roughness: .5 }), 0, 0, 0, g);
+    studs(g, top, M('#fff7e0', { roughness: .5 }), .02, (i, p) => { const a = i / 41 | 0, j = i % 41; return a < 44 && p.y > .48 && (a * 7 + j * 3) % 11 === 0 && !(p.z > .25 && abs(p.x) < .25 && p.y < .58); }, [.8, 1.6, .5]);
+    face(g, 0, .45, .41, 1, .45);
+  },
+  roast(g, o) {
+    mk(lathe([[0, 0], [.4, 0], [.5, .05], [.52, .07], [.48, .07], [.38, .035], [0, .035]], 44, 20, true), M('#ffffff', { roughness: .3 }), 0, 0, 0, g);
+    const m = col(o, '#d9842e', { roughness: .3 });
+    egg(g, m, 0, .3, 0, .42, .26, .32);
+    for (const q of [-1, 1]) { const d = drumstick(g, m, q * .3, .32, .2, q * -.7, .62); d.rotation.x = -.5; egg(g, M('#ffffff', { roughness: .6 }), q * .46, .52, .32, .05, .03, .05); }
+    face(g, 0, .34, .32, 1, .4);
+  },
+  boule(g, o) {
+    const geo = warp(ball(1, 48, 32), v => { v.x *= .44; v.z *= .4; v.y = v.y > 0 ? v.y * .36 : v.y * .08; });
+    skin(g, o, geo, (x, y, z, c) => c.set('#b8692e').lerp(new T.Color('#f1ddc0'), step(.22, .36, y) * .7), { roughness: .8 }, 0, .08, 0);
+    const cr = M('#f6dfb0', { roughness: .8 });
+    for (const x of [-.14, 0, .14]) wire([[x - .1, .4, -.18], [x, .45, 0], [x + .1, .41, .16]], .022, cr, g, 10);
+    face(g, 0, .22, .4, 1, .42);
+  },
+  sandwich(g, o) {
+    const tri = k => shapeFrom(p => { const r = .06 * k; p.moveTo(-.4 * k + r, -.02); p.lineTo(.4 * k - r, -.02); p.quadraticCurveTo(.4 * k, -.02, .38 * k, .04); p.lineTo(.04, .6 * k); p.quadraticCurveTo(0, .64 * k, -.04, .6 * k); p.lineTo(-.38 * k, .04); p.quadraticCurveTo(-.4 * k, -.02, -.4 * k + r, -.02); });
+    const b = new T.Group(); g.add(b); b.position.y = .06; b.rotation.y = -.35;
+    const br = col(o, '#fff1d6', { roughness: .75 }), cr = M('#d9a05b', { roughness: .7 });
+    for (const z of [.11, -.11]) { mk(puff(tri(1.04), .03, .02), cr, 0, -.01, z - Math.sign(z) * .012, b); mk(puff(tri(1), .03, .02), br, 0, 0, z, b); }
+    mk(puff(tri(.98), .07, .02), M('#ffd84a', { roughness: .6 }), 0, 0, .0, b);
+    mk(warp(puff(tri(1.05), .01, .01), v => { v.z += .015 * sin(v.x * 40 + v.y * 30); }), M('#7ccf4b', { roughness: .5 }), 0, -.01, .05, b);
+    mk(puff(tri(1.02), .015, .01), M('#ff9fa8', { roughness: .5 }), 0, -.005, -.05, b);
+    face(b, 0, .22, .155, .85);
+  },
+  bao(g, o) {
+    mk(rbox(.82, .01, .82, .005), M('#f3dfb8', { roughness: .9 }), 0, .005, 0, g);
+    const geo = warp(lathe([[0, .02], [.3, .02], [.42, .12], [.44, .24], [.37, .4], [.22, .52], [.08, .59], [0, .6]], 48, 40), v => { const a = Math.atan2(v.z, v.x), t = step(.3, .58, v.y), k = 1 + .06 * t * sin(a * 12 + v.y * 18); v.x *= k; v.z *= k; });
+    mk(geo, col(o, '#fff8ec', { roughness: .75 }), 0, 0, 0, g);
+    egg(g, M('#fff8ec', { roughness: .75 }), 0, .6, 0, .07, .05, .07);
+    face(g, 0, .26, .43, 1.05, .45);
+  },
+  /* ---------- rice, noodles and grains ---------- */
+  rice(g, o) {
+    mk(bowl(.44, .42), col(o, '#f4f7fb', { roughness: .25, side: T.DoubleSide }), 0, 0, 0, g);
+    mk(new T.TorusGeometry(.43, .018, 8, 60).rotateX(PI / 2), M('#4f8fd6', { roughness: .3 }), 0, .4, 0, g);
+    mk(new T.CylinderGeometry(.35, .37, .04, 40, 1, true), M('#4f8fd6', { roughness: .3 }), 0, .2, 0, g);
+    const r = lathe([[0, .56], [.2, .54], [.36, .46], [.42, .38], [0, .38]], 44, 30);
+    mk(r, M('#ffffff', { roughness: .9 }), 0, 0, 0, g);
+    studs(g, r, M('#ffffff', { roughness: .6 }), .028, (i, p) => { const a = i / 31 | 0, j = i % 31; return a < 44 && (a * 5 + j * 3) % 4 === 0 && p.y > .39; }, [.7, 1.6, .7]);
+    face(g, 0, .22, .4, .95, .42);
+  },
+  noodles(g, o) {
+    mk(bowl(.46, .4), col(o, '#e8553f', { roughness: .3, side: T.DoubleSide }), 0, 0, 0, g);
+    mk(new T.TorusGeometry(.45, .02, 8, 60).rotateX(PI / 2), M('#ffffff', { roughness: .3 }), 0, .39, 0, g);
+    mk(new T.CircleGeometry(.43, 40).rotateX(-PI / 2), M('#e7a45a', { roughness: .3 }), 0, .34, 0, g);
+    const nd = M('#ffd77a', { roughness: .45 });
+    for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .05; wire([[x - .2, .35, .15 - i * .05], [x - .05, .36, .05], [x + .15, .35, -.1 + i * .03]], .018, nd, g, 10); }
+    for (let i = 0; i < 4; i++) { const x = .02 + i * .035; wire([[x, .35, .02], [x + .03, .55, .04], [x + .1, .78, .06]], .016, nd, g, 10); }
+    const wd = M('#c98d4e', { roughness: .5 });
+    for (const q of [0, 1]) { const c = mk(new T.CylinderGeometry(.014, .02, .8, 8), wd, .24 + q * .06, .82, .04 + q * .03, g); c.rotation.z = -.95 + q * .08; }
+    egg(g, M('#ffffff', { roughness: .4 }), -.22, .36, -.05, .12, .05, .09); egg(g, M('#ffb52e', { roughness: .3 }), -.22, .39, -.05, .06, .03, .05);
+    for (const [x, z] of [[-.05, .2], [.15, -.18], [-.25, .14]]) egg(g, M('#6cc24a'), x, .36, z, .03, .015, .03, true);
+    face(g, 0, .2, .41, .95, .44);
+  },
+  pasta(g, o) {
+    mk(lathe([[0, 0], [.3, 0], [.34, .03], [.48, .08], [.5, .1], [.47, .105], [.33, .065], [0, .055]], 44, 20, true), col(o, '#ffffff', { roughness: .25 }), 0, 0, 0, g);
+    const nd = M('#f5c86a', { roughness: .45 });
+    for (const [s, y, r] of [[1, .17, 0], [.8, .25, 1.3], [.62, .32, 2.2]]) { const k = mk(new T.TorusKnotGeometry(.18 * s, .03, 140, 8, 3, 7), nd, 0, y, 0, g); k.scale.set(1.25, .45, 1.25); k.rotation.y = r; }
+    egg(g, M('#d9352b', { roughness: .35 }), 0, .38, .02, .2, .06, .18);
+    egg(g, M('#7a3f22', { roughness: .7 }), -.08, .43, .04, .07); egg(g, M('#7a3f22', { roughness: .7 }), .1, .42, -.02, .07);
+    leaf(g, .02, .47, .06, .16, .3, -.2, '#3a9a3a');
+    face(g, 0, .22, .3, .85, .35);
+  },
+  cereal(g, o) {
+    mk(rbox(.64, .88, .26, .04), col(o, '#ff8a2a', { roughness: .45 }), 0, .44, 0, g);
+    sticker(g, .52, .44, 0, .34, .132, (c, w, h) => {
+      c.fillStyle = '#fff8e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd43b'; c.beginPath(); c.arc(w * .82, h * .2, 22, 0, 7); c.fill();
+      c.fillStyle = '#4f9ae6'; c.beginPath(); c.moveTo(30, 105); c.quadraticCurveTo(128, 250, 226, 105); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(128, 105, 98, 20, 0, 0, 7); c.fill();
+      c.strokeStyle = '#e8902a'; c.lineWidth = 9; for (const [x, y] of [[80, 92], [112, 84], [150, 90], [178, 98], [100, 104], [136, 104], [160, 82], [64, 104]]) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.stroke(); }
+    });
+    face(g, 0, .72, .132, .8);
+  },
+  flour(g, o) {
+    const geo = warp(rbox(.62, .78, .38, .12), v => { const t = step(.18, .39, v.y); v.x *= 1 - .12 * t; v.z *= 1 - .55 * t; });
+    mk(geo, col(o, '#f3e6cc', { roughness: .9 }), 0, .39, 0, g);
+    mk(rbox(.56, .06, .1, .03), M('#e2cfa8', { roughness: .9 }), 0, .79, 0, g);
+    sticker(g, .4, .4, 0, .36, .192, (c, w, h) => {
+      c.fillStyle = 'rgba(255,255,255,0)'; c.clearRect(0, 0, w, h); c.strokeStyle = '#c98a2e'; c.lineWidth = 7; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(128, 236); c.lineTo(128, 40); c.stroke(); c.fillStyle = '#e8b04a';
+      for (let i = 0; i < 6; i++) for (const q of [-1, 1]) { c.save(); c.translate(128 + q * 16, 60 + i * 26); c.rotate(q * .5); c.beginPath(); c.ellipse(0, 0, 11, 20, 0, 0, 7); c.fill(); c.restore(); }
+      c.beginPath(); c.ellipse(128, 34, 10, 18, 0, 0, 7); c.fill();
+    });
+    face(g, 0, .17, .19, .75);
+  },
+  /* ---------- drinks ---------- */
+  coffee(g, o) {
+    mk(lathe([[0, 0], [.21, 0], [.23, .02], [.3, .7], [0, .7]], 40, 20, true), col(o, '#ffffff', { roughness: .4 }), 0, 0, 0, g);
+    mk(new T.CylinderGeometry(.285, .25, .28, 40, 1, true), M('#b5773e', { roughness: .7 }), 0, .34, 0, g);
+    mk(lathe([[0, .82], [.2, .82], [.27, .79], [.32, .75], [.32, .69], [0, .69]], 40, 20), M('#5a3a2a', { roughness: .4 }), 0, 0, 0, g);
+    egg(g, M('#2a1a14'), .14, .82, .06, .04, .012, .02, true);
+    face(g, 0, .34, .272, .85, .27);
+  },
+  soymilk(g, o) {
+    bottle(g, o, '#f4e8cb', { roughness: .22 }, [[0, 0], [.22, 0], [.25, .03], [.26, .5], [.2, .62], [.12, .7], [.12, .76], [0, .76]]);
+    mk(new T.CylinderGeometry(.13, .13, .1, 28), M('#55b25a', { roughness: .4 }), 0, .8, 0, g);
+    band(g, .262, .26, .3, wrapTex(.262, .26, (c, W, H) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.fillStyle = '#6cc24a'; c.fillRect(0, 0, W, 8); c.fillRect(0, H - 8, W, 8); const x = W / 2; c.fillStyle = '#7cc04a'; c.beginPath(); c.ellipse(x, H / 2, 70, 24, -.3, 0, 7); c.fill(); c.fillStyle = '#ffe08a'; for (const d of [-36, 0, 36]) { c.beginPath(); c.arc(x + d, H / 2 - d * .3, 15, 0, 7); c.fill(); } }));
+    face(g, 0, .38, .273, .75, .26);
+  },
+  greenjuice(g, o) {
+    mk(lathe([[0, 0], [.2, 0], [.22, .02], [.29, .64], [0, .64]], 40, 20, true), col(o, '#7cc943', { roughness: .15 }), 0, 0, 0, g);
+    const d = egg(g, M('#ffffff', { roughness: .05, transparent: true, opacity: .45 }), 0, .64, 0, .3, .17, .3); d.material.depthWrite = false;
+    mk(new T.TorusGeometry(.295, .02, 8, 40).rotateX(PI / 2), M('#ffffff', { roughness: .3 }), 0, .645, 0, g);
+    wire([[.04, .7, 0], [.08, .9, 0], [.16, 1.02, .02]], .028, M('#ff6a7a', { roughness: .4 }), g, 8);
+    leaf(g, -.2, .52, .26, .22, .9, .3);
+    face(g, 0, .32, .26, .85, .26);
+  },
+  uht(g, o) {
+    mk(rbox(.46, .72, .3, .04), col(o, '#ffe08a', { roughness: .45 }), 0, .36, 0, g);
+    sticker(g, .38, .36, 0, .3, .152, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#2e2a30'; for (const [x, y, r] of [[40, 40, 26], [210, 70, 30], [80, 200, 22], [200, 210, 18], [130, 120, 12]]) { c.beginPath(); c.ellipse(x, y, r * 1.3, r, .4, 0, 7); c.fill(); } });
+    wire([[.12, .72, 0], [.13, .86, 0], [.2, .92, 0]], .018, M('#ffffff', { roughness: .4 }), g, 8);
+    face(g, 0, .3, .156, .8);
+  },
+  greentea(g, o) {
+    const geo = warp(lathe([[0, 0], [.18, 0], [.2, .03], [.2, .52], [.17, .6], [.09, .72], [.09, .8], [0, .8]], 40, 40), v => { if (v.y < .16) { const k = 1 - .04 * (1 + sin(v.y * 90)) * .5; v.x *= k; v.z *= k; } });
+    mk(geo, col(o, '#d6e57d', { roughness: .1 }), 0, 0, 0, g);
+    mk(new T.CylinderGeometry(.1, .1, .09, 28), M('#3f9a4a', { roughness: .4 }), 0, .84, 0, g);
+    band(g, .203, .28, .33, wrapTex(.203, .28, (c, W, H) => { c.fillStyle = '#3f9a4a'; c.fillRect(0, 0, W, H); c.fillStyle = '#e9f6d0'; c.beginPath(); c.ellipse(W / 2, H / 2, 46, 70, 0, 0, 7); c.fill(); c.fillStyle = '#5bb85a'; c.beginPath(); c.ellipse(W / 2, H / 2, 22, 44, .5, 0, 7); c.fill(); }));
+    face(g, 0, .36, .214, .7, .2);
+  },
+  water(g, o) {
+    const geo = warp(lathe([[0, 0], [.19, 0], [.21, .03], [.21, .58], [.17, .66], [.08, .78], [.08, .86], [0, .86]], 40, 44), v => { const k = 1 - .03 * (1 + sin(v.y * 60)) * .5 * step(.5, .45, v.y); v.x *= k; v.z *= k; });
+    mk(geo, col(o, '#a9dcff', { roughness: .05 }), 0, 0, 0, g);
+    mk(new T.CylinderGeometry(.09, .09, .08, 28), M('#2f7de1', { roughness: .4 }), 0, .9, 0, g);
+    band(g, .212, .22, .3, wrapTex(.212, .22, (c, W, H) => { c.fillStyle = '#2f7de1'; c.fillRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(W / 2, 10); c.bezierCurveTo(W / 2 + 40, 60, W / 2 + 30, H - 12, W / 2, H - 12); c.bezierCurveTo(W / 2 - 30, H - 12, W / 2 - 40, 60, W / 2, 10); c.fill(); }));
+    face(g, 0, .3, .223, .7, .21);
+  },
+  /* ---------- dairy and snacks ---------- */
+  yogurt(g, o) {
+    mk(lathe([[0, 0], [.24, 0], [.26, .02], [.32, .5], [.34, .52], [0, .52]], 40, 20, true), col(o, '#ffffff', { roughness: .35 }), 0, 0, 0, g);
+    mk(new T.CylinderGeometry(.33, .27, .22, 40, 1, true, PI), tint(wrapTex(.3, .22, (c, W, H) => { c.fillStyle = '#ff9fbf'; c.fillRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(W / 2, H / 2, 46, 0, 7); c.fill(); c.fillStyle = '#f2304a'; c.beginPath(); c.moveTo(W / 2, H / 2 + 34); c.quadraticCurveTo(W / 2 - 34, H / 2 - 4, W / 2 - 14, H / 2 - 24); c.quadraticCurveTo(W / 2, H / 2 - 30, W / 2 + 14, H / 2 - 24); c.quadraticCurveTo(W / 2 + 34, H / 2 - 4, W / 2, H / 2 + 34); c.fill(); c.fillStyle = '#4fae46'; c.fillRect(W / 2 - 14, H / 2 - 34, 28, 10); }), { roughness: .45 }), 0, .27, 0, g);
+    mk(new T.CylinderGeometry(.35, .35, .02, 40), M('#e6edf4', { metalness: .5, roughness: .3 }), 0, .53, 0, g);
+    face(g, 0, .25, .31, .85, .3);
+  },
+  cookiebox(g, o) {
+    mk(rbox(.88, .5, .5, .06), col(o, '#e8553f', { roughness: .35 }), 0, .25, 0, g);
+    mk(rbox(.92, .12, .54, .05), col(o, '#e8553f', { roughness: .35 }), 0, .52, 0, g);
+    mk(rbox(.93, .02, .55, .01), M('#ffd45a', { metalness: .3, roughness: .3 }), 0, .46, 0, g);
+    const c = good('cookie'); c.scale.setScalar(.52); c.position.set(0, .02, .27); g.add(c);
+  },
+  /* ---------- sauces, salt and tins ---------- */
+  soysauce(g, o) {
+    bottle(g, o, '#3a1f14', { roughness: .08 }, [[0, 0], [.18, 0], [.2, .03], [.2, .45], [.16, .56], [.08, .66], [.07, .78], [0, .78]]);
+    mk(lathe([[0, .9], [.03, .9], [.05, .86], [.09, .84], [.09, .76], [0, .76]], 24, 12, true), M('#e23b2e', { roughness: .35 }), 0, 0, 0, g);
+    band(g, .203, .24, .26, wrapTex(.203, .24, (c, W, H) => { c.fillStyle = '#fff6e0'; c.fillRect(0, 0, W, H); c.fillStyle = '#e23b2e'; c.beginPath(); c.arc(W / 2, H / 2, 34, 0, 7); c.fill(); c.fillStyle = '#5a2e1a'; c.beginPath(); c.moveTo(W / 2, H / 2 - 22); c.bezierCurveTo(W / 2 + 18, H / 2, W / 2 + 14, H / 2 + 18, W / 2, H / 2 + 18); c.bezierCurveTo(W / 2 - 14, H / 2 + 18, W / 2 - 18, H / 2, W / 2, H / 2 - 22); c.fill(); }));
+    face(g, 0, .26, .214, .7, .2);
+  },
+  ketchup(g, o) {
+    bottle(g, o, '#e8302a', { roughness: .18 }, [[0, 0], [.2, 0], [.25, .06], [.27, .5], [.23, .68], [.1, .78], [0, .78]]);
+    mk(lathe([[0, .92], [.05, .92], [.12, .86], [.13, .76], [0, .76]], 30, 12, true), M('#ffffff', { roughness: .35 }), 0, 0, 0, g);
+    band(g, .272, .24, .32, wrapTex(.272, .24, (c, W, H) => { c.fillStyle = 'rgba(0,0,0,0)'; c.clearRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(W / 2, H / 2, 62, H / 2 - 6, 0, 0, 7); c.fill(); c.fillStyle = '#f2362c'; c.beginPath(); c.arc(W / 2, H / 2 + 4, 26, 0, 7); c.fill(); c.fillStyle = '#3e9a3b'; c.beginPath(); c.ellipse(W / 2, H / 2 - 22, 16, 6, 0, 0, 7); c.fill(); }), { transparent: true });
+    face(g, 0, .3, .283, .8, .27);
+  },
+  salt(g, o) {
+    bottle(g, o, '#f5f7fa', { roughness: .3 }, [[0, 0], [.22, 0], [.24, .03], [.24, .5], [.22, .55], [0, .55]]);
+    const cap = lathe([[0, .75], [.12, .74], [.22, .68], [.25, .6], [.25, .54], [0, .54]], 40, 24);
+    mk(cap, M('#3a8de0', { roughness: .35 }), 0, 0, 0, g);
+    studs(g, cap, M('#1f3f66'), .018, (i, p) => { const a = i / 25 | 0, j = i % 25; return a < 40 && p.y > .72 && (a % 8 === 0) && j % 6 === 3; }, [1, 1, .4]);
+    for (const [x, z] of [[.3, .14], [.36, .02], [-.32, .12]]) mk(rbox(.05, .05, .05, .012), M('#ffffff', { roughness: .2 }), x, .025, z, g).rotation.y = x * 3;
+    face(g, 0, .28, .245, .85, .24);
+  },
+  pepper(g, o) {
+    const b = bottle(g, o, '#dfe3e8', { roughness: .3 }, [[0, 0], [.2, 0], [.22, .04], [.22, .46], [0, .46]]);
+    studs(g, b.geometry, M('#1a1210', { roughness: .8 }), .014, (i, p) => { const a = i / 45 | 0, j = i % 45; return a < 44 && (a * 7 + j * 5) % 9 === 0 && p.y > .05 && p.y < .44 && !(p.z > .12 && abs(p.x) < .15 && p.y > .16 && p.y < .34); }, [1, 1, .5]);
+    mk(lathe([[0, .46], [.21, .46], [.22, .56], [.17, .72], [.08, .82], [0, .84]], 40, 24), M('#3d3a3a', { roughness: .45 }), 0, 0, 0, g);
+    egg(g, M('#2a2626', { roughness: .45 }), 0, .86, 0, .05);
+    face(g, 0, .25, .236, .8, .22);
+  },
+  can(g, o) {
+    const sv = M('#c9d1da', { metalness: .6, roughness: .28 });
+    mk(new T.CylinderGeometry(.3, .3, .58, 44), sv, 0, .29, 0, g);
+    mk(new T.CylinderGeometry(.305, .305, .42, 44, 1, true), col(o, '#e8453c', { roughness: .45 }), 0, .29, 0, g);
+    for (const y of [.02, .56]) mk(new T.TorusGeometry(.295, .022, 8, 44).rotateX(PI / 2), sv, 0, y, 0, g);
+    mk(new T.TorusGeometry(.07, .015, 8, 20).rotateX(PI / 2), sv, .1, .59, .05, g);
+    sticker(g, .26, .2, 0, .4, .31, (c, w, h) => { c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(w / 2, h / 2, w / 2 - 4, h / 2 - 4, 0, 0, 7); c.fill(); c.fillStyle = '#ffb02e'; c.beginPath(); c.ellipse(w / 2 - 10, h / 2, 64, 36, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w / 2 + 46, h / 2); c.lineTo(w / 2 + 86, h / 2 - 30); c.lineTo(w / 2 + 86, h / 2 + 30); c.fill(); c.fillStyle = '#2a1a16'; c.beginPath(); c.arc(w / 2 - 44, h / 2 - 6, 6, 0, 7); c.fill(); });
+    face(g, 0, .2, .31, .8, .31);
+  },
+  /* ---------- household ---------- */
+  showergel(g, o) {
+    bottle(g, o, '#ff8fbf', { roughness: .22 }, [[0, 0], [.2, 0], [.26, .04], [.28, .5], [.22, .62], [.1, .66], [0, .66]]);
+    const w = M('#ffffff', { roughness: .35 });
+    mk(new T.CylinderGeometry(.08, .09, .1, 20), w, 0, .7, 0, g); mk(new T.CylinderGeometry(.03, .03, .1, 12), w, 0, .8, 0, g);
+    mk(rbox(.14, .08, .14, .03), w, 0, .87, 0, g); mk(new T.CylinderGeometry(.022, .022, .16, 10).rotateZ(PI / 2), w, .12, .88, 0, g);
+    const bub = M('#e8f6ff', { roughness: .05, transparent: true, opacity: .55 });
+    for (const [x, y, z, r] of [[.36, .62, .1, .07], [.42, .76, 0, .05], [-.34, .5, .12, .06]]) egg(g, bub, x, y, z, r).material.depthWrite = false;
+    face(g, 0, .32, .28, .9, .28);
+  },
+  medicine(g, o) {
+    bottle(g, o, '#ffffff', { roughness: .3 }, [[0, 0], [.2, 0], [.22, .03], [.22, .5], [.17, .56], [.13, .6], [0, .6]]);
+    mk(warp(new T.CylinderGeometry(.15, .15, .16, 40), v => { const a = Math.atan2(v.z, v.x), k = 1 + .03 * (cos(a * 24) > 0 ? 1 : 0); v.x *= k; v.z *= k; }), M('#ff9a3c', { roughness: .4 }), 0, .66, 0, g);
+    band(g, .222, .22, .27, wrapTex(.222, .22, (c, W, H) => { c.fillStyle = '#eaf6ff'; c.fillRect(0, 0, W, H); c.fillStyle = '#3cb371'; const x = W / 2, y = H / 2, s = 15; c.fillRect(x - s, y - s * 2.6, s * 2, s * 5.2); c.fillRect(x - s * 2.6, y - s, s * 5.2, s * 2); }));
+    face(g, 0, .38, .233, .65, .22);
   },
   // any barcode that is not registered: a snack bag whose colour follows the number
   box(g, o) {

@@ -274,6 +274,16 @@ html.lock .k{order:var(--o);min-height:0;font-size:clamp(30px,6vh,56px);border-r
 html.lock:not(.sv) .shelf,html.lock.sv .pad{display:none}
 html.lock.gun .ptabs{display:none}
 html.lock .lines,html.lock .shelf,html.lock .sheet{touch-action:pan-y;overscroll-behavior:contain}
+/* aisles: tabs on top, one page per aisle swiped sideways */
+html.lock .shelf,html.lock .pages,html.lock .aisles{touch-action:pan-x pan-y}
+html.lock .aisles{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;background:var(--bg);scrollbar-width:none;overscroll-behavior-x:contain}
+html.lock .aisles::-webkit-scrollbar,html.lock .pages::-webkit-scrollbar{display:none}
+html.lock .aisle{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:70px;padding:5px 3px 5px;border:0;border-radius:16px;background:#f8e3bf;color:#8a5a2a;font-size:12px;font-weight:700;line-height:1.1;filter:saturate(.7);opacity:.85}
+html.lock .aisle .a3{width:42px;height:42px}
+html.lock .aisle.on{background:#fff;box-shadow:0 3px 0 #f0d5a6,0 6px 10px #b77a2c26;filter:none;opacity:1}
+html.lock .pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+html.lock .page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:2px 2px 6px}
+.sub.big{font-size:1.25em;margin-top:22px}
 html.lock .camov{border-radius:22px 22px 0 0}
 html.lock .a3.camhint{display:block;position:absolute;left:50%;top:3%;height:auto;width:min(22%,110px);aspect-ratio:1;transform:translateX(-50%);animation:nudge 1.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translate(-50%,-10px) scale(1.06)}}
@@ -317,10 +327,9 @@ html.lock.g3 .card{border:0;border-radius:24px;padding:7px;background:#fff;box-s
 html.lock.g3 .card:active{transform:translateY(4px) scale(.95)}
 html.lock.g3 .ic{border-radius:18px;background:none}
 html.lock.g3 .k{border-radius:24px;background:var(--kc);color:#fff;box-shadow:inset 0 3px 0 #ffffff70,inset 0 -6px 0 #0000001f,0 8px 14px #b77a2c33;font-weight:700;text-shadow:0 2px 0 #0002}
-html.lock.g3 #shelfBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px}
-html.lock.g3 .cards{display:contents}
-@media(min-width:700px) and (min-height:600px){html.lock.g3 #shelfBody{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:16px}}
-@media(orientation:landscape) and (min-height:600px){html.lock.g3 #shelfBody{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.lock.g3 .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}html.lock.g3 [data-k="0"]{grid-column:2}}
+html.lock.g3 .page .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;margin:0}
+@media(min-width:700px) and (min-height:600px){html.lock.g3 .page .cards{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:16px}}
+@media(orientation:landscape) and (min-height:600px){html.lock.g3 .page .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.lock.g3 .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}html.lock.g3 [data-k="0"]{grid-column:2}}
 html.lock.g3.cp .s3{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5}
 .cx{display:none}
 html.lock.g3.cp:not(.paid) .cx{display:block;position:fixed;z-index:6;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:52px;background:#ffffffe0;font-size:30px;border:0;box-shadow:0 3px 8px #6b3f1a30}
@@ -506,17 +515,30 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=5"></script>
+<script src="shop3d.js?v=6"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
-const PRODUCTS=[{k:1,n:'鮮奶',p:45,c:'#3a7bd5',i:'milk'},{k:2,n:'蘋果',p:30,c:'#e5342f',i:'apple'},{k:3,n:'吐司',p:55,c:'#d98e3a',i:'bread'},{k:4,n:'香蕉',p:25,c:'#e8b800',i:'banana'},{k:6,n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice'},{k:7,n:'雞蛋',p:75,c:'#c9a46a',i:'egg'},{k:8,n:'布丁',p:20,c:'#8a4b1f',i:'pudding'}];
+// the child's shelf: one page per aisle, swiped left and right. ic = the picture on the aisle's tab
+const AISLES=[{id:'fruit',n:'水果',ic:'apple'},{id:'veg',n:'蔬菜',ic:'broccoli'},{id:'meat',n:'肉類海鮮',ic:'fish'},{id:'bakery',n:'麵包熟食',ic:'burger'},{id:'grain',n:'雜糧五穀',ic:'rice'},{id:'drink',n:'飲品',ic:'milk'},{id:'snack',n:'點心蛋奶',ic:'pudding'},{id:'sauce',n:'調味罐頭',ic:'ketchup'},{id:'home',n:'生活用品',ic:'showergel'}];
+// k = the product's own barcode number (never reused: 5 was the cookies)
+const PRODUCTS=[
+ {k:2,n:'蘋果',p:30,c:'#e5342f',i:'apple',a:'fruit'},{k:4,n:'香蕉',p:25,c:'#e8b800',i:'banana',a:'fruit'},{k:9,n:'柳丁',p:25,c:'#ff981d',i:'orange',a:'fruit'},{k:10,n:'奇異果',p:20,c:'#7cc23a',i:'kiwi',a:'fruit'},{k:11,n:'草莓',p:120,c:'#f2304a',i:'strawberry',a:'fruit'},{k:12,n:'芒果',p:60,c:'#ffb22e',i:'mango',a:'fruit'},{k:13,n:'芭樂',p:30,c:'#93d455',i:'guava',a:'fruit'},{k:14,n:'葡萄',p:89,c:'#7d43c4',i:'grapes',a:'fruit'},{k:15,n:'檸檬',p:15,c:'#ffd92e',i:'lemon',a:'fruit'},
+ {k:16,n:'花椰菜',p:45,c:'#3f9b45',i:'broccoli',a:'veg'},{k:17,n:'菠菜',p:35,c:'#2f8f3a',i:'spinach',a:'veg'},{k:18,n:'豆莢',p:30,c:'#6cc24a',i:'peapod',a:'veg'},{k:19,n:'蕃茄',p:20,c:'#f2362c',i:'tomato',a:'veg'},{k:20,n:'胡蘿蔔',p:15,c:'#ff8a1e',i:'carrot',a:'veg'},{k:21,n:'玉米',p:25,c:'#ffd23a',i:'corn',a:'veg'},{k:22,n:'馬鈴薯',p:20,c:'#d4a25f',i:'potato',a:'veg'},
+ {k:23,n:'雞肉',p:120,c:'#f7bc98',i:'chicken',a:'meat'},{k:24,n:'牛肉',p:250,c:'#cf3b3f',i:'beef',a:'meat'},{k:25,n:'豬肉',p:150,c:'#f59aa3',i:'pork',a:'meat'},{k:26,n:'蝦子',p:180,c:'#ff7a45',i:'shrimp',a:'meat'},{k:27,n:'魚',p:130,c:'#4f9ee6',i:'fish',a:'meat'},{k:28,n:'螃蟹',p:300,c:'#f2553a',i:'crab',a:'meat'},{k:29,n:'蛤蜊',p:80,c:'#e9c59a',i:'clam',a:'meat'},
+ {k:3,n:'吐司',p:55,c:'#d98e3a',i:'bread',a:'bakery'},{k:30,n:'歐式麵包',p:70,c:'#b8692e',i:'boule',a:'bakery'},{k:31,n:'漢堡',p:65,c:'#eaa14a',i:'burger',a:'bakery'},{k:32,n:'三明治',p:35,c:'#e8c48a',i:'sandwich',a:'bakery'},{k:33,n:'包子',p:25,c:'#e9dcc6',i:'bao',a:'bakery'},{k:34,n:'烤雞',p:199,c:'#d9842e',i:'roast',a:'bakery'},
+ {k:35,n:'白飯',p:15,c:'#4f8fd6',i:'rice',a:'grain'},{k:36,n:'麵',p:60,c:'#e8553f',i:'noodles',a:'grain'},{k:37,n:'義大利麵',p:120,c:'#f5c86a',i:'pasta',a:'grain'},{k:38,n:'麥片',p:110,c:'#ff8a2a',i:'cereal',a:'grain'},{k:39,n:'麵粉',p:50,c:'#d8c49c',i:'flour',a:'grain'},
+ {k:1,n:'鮮奶',p:45,c:'#3a7bd5',i:'milk',a:'drink'},{k:6,n:'柳橙汁',p:40,c:'#ff9f1c',i:'juice',a:'drink'},{k:40,n:'保久乳',p:20,c:'#f2c84a',i:'uht',a:'drink'},{k:41,n:'豆漿',p:25,c:'#d9c79a',i:'soymilk',a:'drink'},{k:42,n:'咖啡',p:55,c:'#b5773e',i:'coffee',a:'drink'},{k:43,n:'綠茶',p:25,c:'#3f9a4a',i:'greentea',a:'drink'},{k:44,n:'健康果汁',p:65,c:'#7cc943',i:'greenjuice',a:'drink'},{k:45,n:'寶特瓶',p:20,c:'#2f7de1',i:'water',a:'drink'},
+ {k:7,n:'雞蛋',p:75,c:'#c9a46a',i:'egg',a:'snack'},{k:8,n:'布丁',p:20,c:'#8a4b1f',i:'pudding',a:'snack'},{k:46,n:'優格',p:35,c:'#ff9fbf',i:'yogurt',a:'snack'},{k:47,n:'餅乾盒',p:150,c:'#e8553f',i:'cookiebox',a:'snack'},
+ {k:48,n:'醬油',p:60,c:'#5a2e1a',i:'soysauce',a:'sauce'},{k:49,n:'番茄醬',p:45,c:'#e8302a',i:'ketchup',a:'sauce'},{k:50,n:'鹽巴罐',p:25,c:'#3a8de0',i:'salt',a:'sauce'},{k:51,n:'胡椒罐',p:40,c:'#3d3a3a',i:'pepper',a:'sauce'},{k:52,n:'罐頭',p:35,c:'#e8453c',i:'can',a:'sauce'},
+ {k:53,n:'書',p:200,c:'#5b8def',i:'book',a:'home'},{k:54,n:'沐浴乳',p:150,c:'#ff8fbf',i:'showergel',a:'home'},{k:55,n:'藥罐',p:100,c:'#ff9a3c',i:'medicine',a:'home'}
+];
 
 /* ---------- pictures for the toddler screens ---------- */
-const A3='milk,apple,bread,banana,cookie,juice,egg,pudding,book,box,scan,money,card,smile,check,hand,nums,basket,pack,f_bear,f_bunny,f_fox,f_panda,f_pig,f_cat0,f_cat1,f_cat2'.split(',');
+const A3='milk,apple,bread,banana,cookie,juice,egg,pudding,book,box,scan,money,card,smile,check,hand,nums,basket,pack,f_bear,f_bunny,f_fox,f_panda,f_pig,f_cat0,f_cat1,f_cat2,orange,kiwi,strawberry,mango,guava,grapes,lemon,broccoli,spinach,peapod,tomato,carrot,corn,potato,chicken,beef,pork,shrimp,fish,crab,clam,burger,roast,boule,sandwich,bao,rice,noodles,pasta,cereal,flour,coffee,soymilk,greenjuice,uht,greentea,water,yogurt,cookiebox,soysauce,ketchup,salt,pepper,can,showergel,medicine'.split(',');
 document.documentElement.style.setProperty('--rows',Math.ceil(A3.length/5));
 const at3=k=>{const i=Math.max(0,A3.indexOf(k));return `--x:${i%5};--y:${i/5|0}`};
 const a3=(k,st='')=>`<i class="a3" style="${at3(k)}${st}"></i>`;
@@ -699,8 +721,8 @@ async function put(r){
 async function remove(code){if(S.state==='idb')await IDB.del(code);dropURL(code);delete S.items[code]}
 function lookup(c){
   const r=S.items[c],d=DEMO[c],o=origin(c);
-  if(r)return{code:c,n:r.n,p:r.p,o,img:photoURL(r),icon:d?d.i:'',col:d?d.c:'',reg:true};
-  if(d)return{code:c,n:d.n,p:d.p,o,img:'',icon:d.i,col:d.c,demo:true};
+  if(r)return{code:c,n:r.n,p:r.p,o,img:photoURL(r),icon:d?d.i:'',col:d?d.c:'',aisle:d?d.a:'',reg:true};
+  if(d)return{code:c,n:d.n,p:d.p,o,img:'',icon:d.i,col:d.c,aisle:d.a,demo:true};
   return{code:c,n:o==='書'?'一本書':o==='雜誌'?'雜誌':'商品 '+c.slice(-4),p:autoPrice(c),o,img:'',icon:''};
 }
 function pic(it){
@@ -936,7 +958,30 @@ function card(it){
   const st=it.col?` style="--c:${it.col}"`:'';
   return `<button class="card" type="button" data-c="${esc(it.code)}"${st}><span class="ic${it.img?' ph':''}">${pic(it)}</span><span class="cn">${esc(it.n)}<small>${it.p} 元</small></span><span class="bc">${barcode(it.code)}</span></button>`;
 }
+// the demo products under one heading per aisle
+const byAisle=D=>AISLES.map(a=>{const L=D.filter(it=>it.aisle===a.id);return L.length?`<h3 class="sub">${a.n}<span>${L.length} 件</span></h3><div class="cards">${L.map(card).join('')}</div>`:''}).join('');
+// the child's shelf: a row of aisle tabs and one page per aisle that is swiped sideways
+let aisle=0,aisleList=[],aisleSaid=-1,aisleT=0;
+function renderAisles(){
+  const regs=Object.values(S.items).sort((a,b)=>b.t-a.t).map(r=>lookup(r.code));
+  aisleList=[{n:'我的商品',ic:'basket',items:regs},...AISLES.map(a=>({...a,items:PRODUCTS.filter(p=>p.a===a.id&&!S.items[p.code]).map(p=>lookup(p.code))}))].filter(a=>a.items.length);
+  aisle=Math.max(0,Math.min(aisle,aisleList.length-1));aisleSaid=aisle;
+  $('#shelfBody').innerHTML=`<div class="aisles" id="aisles">${aisleList.map((a,i)=>`<button type="button" class="aisle${i===aisle?' on':''}" data-aisle="${i}" aria-label="${a.n}">${a3(a.ic)}<span>${a.n}</span></button>`).join('')}</div><div class="pages" id="pages">${aisleList.map(a=>`<div class="page"><div class="cards">${a.items.map(card).join('')}</div></div>`).join('')}</div>`;
+  requestAnimationFrame(()=>{const pg=$('#pages');if(pg)pg.scrollLeft=aisle*pg.clientWidth;markAisle(false)});
+}
+function markAisle(smooth=true){
+  const c=$('#aisles');if(!c)return;c.querySelectorAll('.aisle').forEach((b,i)=>b.classList.toggle('on',i===aisle));
+  const b=c.children[aisle];if(b)c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2,behavior:smooth?'smooth':'auto'});
+}
+// when a swipe settles on another aisle, say its name
+$('#shelfBody').addEventListener('scroll',e=>{
+  const pg=e.target;if(pg.id!=='pages')return;const i=Math.round(pg.scrollLeft/pg.clientWidth);
+  if(i!==aisle){aisle=i;markAisle()}
+  clearTimeout(aisleT);aisleT=setTimeout(()=>{if(aisle!==aisleSaid&&aisleList[aisle]){aisleSaid=aisle;say(aisleList[aisle].n,1)}},260);
+},true);
+addEventListener('resize',()=>{const pg=$('#pages');if(pg)pg.scrollLeft=aisle*pg.clientWidth});
 function renderShelf(){
+  if(locked&&mode!=='reg'){renderAisles();return}
   const q=mode==='reg'?$('#q').value.trim().toLowerCase():'';
   const f=it=>!q||it.n.toLowerCase().includes(q)||it.code.includes(q);
   const regs=Object.values(S.items).sort((a,b)=>b.t-a.t).map(r=>lookup(r.code));
@@ -945,14 +990,16 @@ function renderShelf(){
   let h='';
   if(regs.length){
     h+=`<h3 class="sub">我的商品<span>${regs.length} 件</span></h3>`+(R.length?`<div class="cards">${R.map(card).join('')}</div>`:'<p class="none">找不到符合的商品。</p>');
-    if(D.length)h+=`<h3 class="sub">範例商品</h3><div class="cards">${D.map(card).join('')}</div>`;
+    if(D.length)h+=`<h3 class="sub big">範例商品</h3>`+byAisle(D);
   }else{
     if(mode==='reg')h+='<p class="none">還沒有登錄商品。掃一下家裡的零食，或按「新增商品」開始。</p>';
-    h+=D.length?`<div class="cards">${D.map(card).join('')}</div>`:'<p class="none">找不到符合的商品。</p>';
+    h+=D.length?byAisle(D):'<p class="none">找不到符合的商品。</p>';
   }
   $('#shelfBody').innerHTML=h;
 }
-$('#shelfBody').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(mode==='reg')openProduct(c);else{if(locked){flyFrom=b.querySelector('.ic').getBoundingClientRect();click()}scan(c,'tap')}});
+$('#shelfBody').addEventListener('click',e=>{
+  const t=e.target.closest('[data-aisle]');if(t){const i=+t.dataset.aisle,pg=$('#pages');click();if(i===aisle){aisleSaid=i;say(aisleList[i].n,1)}else pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'});return}
+  const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(mode==='reg')openProduct(c);else{if(locked){flyFrom=b.querySelector('.ic').getBoundingClientRect();click()}scan(c,'tap')}});
 $('#q').addEventListener('input',renderShelf);
 $('#addP').addEventListener('click',()=>openProduct(''));
 const NOTES={loading:'正在讀取商品…',idb:'商品存在這台裝置裡，不用網路也能玩。',mem:'這裡不能儲存資料（可能是私密瀏覽），關掉後登錄的商品會消失。'};
