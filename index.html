@@ -206,8 +206,6 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .kpay button{position:relative;flex:1 1 0;max-width:330px;height:min(30vh,300px);border:0;border-radius:32px;background:var(--card);box-shadow:0 8px 0 #0003;display:grid;place-items:center;animation:pulse 1.3s ease-in-out infinite}
 .kpay button+button{animation-delay:.65s}
 .kpay .a3{width:min(92%,27vh);height:auto;aspect-ratio:1}
-.did button{animation:none!important;transition:opacity .2s}
-.did .x,.did #kCard{opacity:.2}
 .yay{border:0}
 .yay .a3{width:min(60vw,38vh);height:min(60vw,38vh);animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pulse{50%{transform:scale(1.06)}}
@@ -505,7 +503,7 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=3"></script>
+<script src="shop3d.js?v=4"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -581,6 +579,30 @@ const hiss=(t0,dur,f0,f1,q,vol)=>{const c=actx();if(!c)return;try{const n=c.crea
 const printing=()=>{for(let i=0;i<11;i++){hiss(i*.1545,.1,2600,2100,2.5,.5);tone(i%2?196:185,i*.1545,.09,'sawtooth',.035)}};
 const rip=()=>{hiss(0,.3,1500,5200,.8,.9);for(let i=0;i<7;i++)hiss(.03+i*.036,.02,4200,4200,1,.8)};
 const paidBeep=()=>{tone(1975,0,.16,'square',.1);tone(1975,0,.2,'sine',.25);tone(2637,.19,.35,'sine',.25)};
+const paper=()=>{hiss(0,.13,3200,1700,1.2,.5);hiss(.07,.1,2400,3600,1.5,.35)};
+const zipper=()=>{for(let i=0;i<12;i++)hiss(i*.022,.02,1500+i*170,1500+i*170,4,.7)};
+const clink=()=>{tone(2900+Math.random()*500,0,.1,'triangle',.16);tone(4300,.02,.16,'sine',.07)};
+// a cat's voice: a buzzing tone through three moving mouth shapes, m-i-a-o. f sings one note
+const PUR=[1,.84,1.22];
+function meow(k=1,t0=0,d=.62,f=0,bus=null,vol=.9){
+  const c=actx();if(!c)return;try{
+    const t=c.currentTime+t0,o=c.createOscillator(),v=c.createOscillator(),vg=c.createGain(),g=c.createGain(),b=640*k,at=(q,L)=>L.forEach((x,i)=>i?q.linearRampToValueAtTime(x,t+d*[0,.2,.5,1][i]):q.setValueAtTime(x,t));
+    o.type='sawtooth';at(o.frequency,f?[f*.93,f,f,f*.98]:[b*.72,b*1.1,b*1.02,b*.6]);v.frequency.value=6.5;vg.gain.value=(f||b)*.014;v.connect(vg);vg.connect(o.frequency);
+    for(const [L,q,a] of [[[420,900,1350,620],2.2,1],[[1500,3100,2350,1150],4,.75],[[3600,4300,4000,3000],5,.3]]){const z=c.createBiquadFilter(),h=c.createGain();z.type='bandpass';z.Q.value=q;at(z.frequency,L.map(x=>x*(.75+.25*k)));h.gain.value=a;o.connect(z);z.connect(h);h.connect(g)}
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*.35,t+d*.1);g.gain.linearRampToValueAtTime(vol,t+d*.32);g.gain.linearRampToValueAtTime(vol*.7,t+d*.62);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;lp.Q.value=.4;g.connect(lp);lp.connect(bus||c.destination);o.start(t);v.start(t);o.stop(t+d+.03);v.stop(t+d+.03);
+  }catch(e){}
+}
+// the dancing cats sing 兩隻老虎: [scale step, beats]
+let song=null;
+const stopSong=()=>{if(song){try{song.gain.value=0;song.disconnect()}catch(e){}song=null}};
+function sing(){
+  stopSong();const c=actx();if(!c)return;const B=.4,S=[0,0,2,4,5,7,9],hz=n=>523.25*Math.pow(2,(n<1?-5:S[n])/12),t0=c.currentTime+.05;song=c.createGain();song.gain.value=.8;song.connect(c.destination);const bus=song;
+  const L=[[1,1],[2,1],[3,1],[1,1]],M=[[3,1],[4,1],[5,2]],N=[[5,.5],[6,.5],[5,.5],[4,.5],[3,1],[1,1]],O=[[1,1],[0,1],[1,2]];let b=0;
+  [L,L,M,M,N,N,O,O].forEach((bar,i)=>bar.forEach(([n,q])=>{meow(PUR[i%2?1:0],.05+b*B,Math.min(.62,q*B*.95),hz(n),bus,.75);if(i>5)meow(PUR[2],.05+b*B,q*B*.9,hz(n)*1.26,bus,.35);b+=q}));
+  const pl=(f,t,d,ty,v)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t0+t);if(ty==='sine')o.frequency.exponentialRampToValueAtTime(48,t0+t+.09);g.gain.setValueAtTime(v,t0+t);g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);o.connect(g);g.connect(bus);o.start(t0+t);o.stop(t0+t+d+.02)};
+  for(let i=0;i<32;i++){pl(i%2?196:130.8,i*B,.26,'triangle',.34);pl(150,i*B,.13,'sine',.5);if(i%2)pl(1800,i*B,.05,'square',.05);pl(5200,(i+.5)*B,.03,'square',.018)}
+}
 const zip=()=>{for(let i=0;i<9;i++)tone(900+i%2*260,i*.062,.035,'square',.035)};
 const err=()=>{tone(330,0,.14);tone(250,.15,.2)};
 let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
@@ -683,7 +705,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 const H=document.documentElement;
 let locked=false,flyFrom=null,seqT=[],coinT=0;
 // the 3D shop, or false when this device cannot show it
-const G=window.Shop3D&&Shop3D.init($('#s3'),{pop,land:()=>tone(240,0,.1,'sine',.3),bag:()=>pop(4),coin(){const t=Date.now();if(t-coinT>70){coinT=t;coin()}}})&&Shop3D;
+const G=window.Shop3D&&Shop3D.init($('#s3'),{pop,land:()=>tone(240,0,.1,'sine',.3),bag:()=>pop(4),cat(k,i){if(k==='ride'){beep();meow(PUR[i],.18);later(850,()=>say('這是貓咪'))}else meow(PUR[i])},coin(){const t=Date.now();if(t-coinT>70){coinT=t;coin()}}})&&Shop3D;
 H.classList.toggle('g3',!!G);
 const power=()=>{if(!G)return;if(locked)G.fit();G.power(locked&&!document.hidden)};
 document.addEventListener('visibilitychange',power);
@@ -704,7 +726,15 @@ function guide(){
   clearTimeout(guideT);const n=count();
   H.classList.toggle('g-scan',!n&&!paid);H.classList.remove('g-pay');
   if(locked&&n&&!paid)guideT=setTimeout(()=>H.classList.add('g-pay'),5000);
+  catSoon(7000);
 }
+// the shop cat turns up when nobody is busy, at most three times until the next touch
+let catT=0,catN=0,catIdle=0,catHits=0;
+function catSoon(ms){
+  clearTimeout(catT);if(!G||!locked)return;
+  catT=setTimeout(()=>{if(document.hidden||paid||cam||H.classList.contains('cp')||!$('#kPay').hidden||catIdle>2){catSoon(6000);return}if(G.cat(catN%2?'peek':'ride',catN)){catN++;catIdle++}catSoon(20000)},ms);
+}
+document.addEventListener('pointerdown',()=>{catIdle=0},{passive:true});
 function render(){
   H.classList.toggle('paid',paid);guide();
   $('#lines').innerHTML=cart.length?cart.map((x,i)=>{
@@ -728,7 +758,7 @@ function add(it){
   const ex=cart.find(x=>x.code===it.code);
   if(ex){ex.q++;ex.n=it.n;ex.p=it.p}else cart.push({code:it.code,n:it.n,p:it.p,o:it.o,q:1});
   lastCode=it.code;render();const go=()=>{beep();if(locked&&!$('#kPay').hidden)return;show(it.n,it.o,it.p,it);say(speakItem(it))};
-  if(locked)ride(it,go);else go();
+  if(locked){ride(it,go);if(G&&count()===3)later(2300,()=>{if(!paid&&G.cat('peek',rno))catSoon(14000)})}else go();
 }
 function scan(raw,src){
   const c=String(raw).trim();
@@ -870,7 +900,7 @@ function onCamCode(me,t){
 }
 $('#camBtn').addEventListener('click',openCam);
 $('#camDone').addEventListener('click',closeCam);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCam()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){closeCam();stopSong()}});
 
 /* ---------- receipt actions ---------- */
 $('#lines').addEventListener('click',e=>{
@@ -1059,7 +1089,7 @@ $('#checkout').addEventListener('click',()=>{
   if(mode==='reg'){openProduct('');return}
   if(paid){if(!locked)newReceipt();return}
   if(!cart.length){err();show('還沒有商品喔','',0);say('還沒有商品喔');return}
-  if(locked){closeCam();place('#kPay');place('#kYay');show('','',total());$('#dph').innerHTML=a3('money');$('#kPay').classList.remove('did');$('#kPay').hidden=false;hop();kOpen=Date.now();say('點一下錢，或點一下卡片');return}
+  if(locked){closeCam();place('#kPay');place('#kYay');show('','',total());$('#dph').innerHTML=a3('money');$('#kPay').hidden=false;hop();kOpen=Date.now();say('點一下錢，或點一下卡片');return}
   given=0;setPay('cash');$('#ov').hidden=false;renderPay();say(`總共${total()}元`);
 });
 $('#money').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;given+=+b.dataset.v;coin();renderPay()});
@@ -1126,7 +1156,7 @@ function welcome(){
   $('#cust').innerHTML=animal(WHO[rno%WHO.length]);fillBag();
   move($('#cust'),[{transform:'translateX(-130%)'},{transform:'translate(-95%,-7%) rotate(-4deg)'},{transform:'translateX(-65%) rotate(4deg)'},{transform:'translate(-30%,-7%) rotate(-4deg)'},{transform:'none'}],1000);
 }
-function stopShow(){H.classList.remove('cp');if(G)G.clear();seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
+function stopShow(){H.classList.remove('cp');stopSong();if(G)G.clear();seqT.forEach(clearTimeout);seqT=[];$('#kYay').hidden=$('#kPay').hidden=true;$('#cust').style.zIndex='';$('#mreg').classList.remove('open');for(const q of ['#cust','#bag','#slip'])if($(q).getAnimations)$(q).getAnimations().forEach(a=>a.cancel())}
 function coins(){
   const st=$('#stage'),h=st.clientHeight;
   for(let i=0;i<7;i++){const c=document.createElement('span');c.className='coinp';c.style.left='50%';c.style.bottom=h*.28+'px';st.appendChild(c);const x=(i-3)*h*.13;move(c,[{transform:'none',opacity:1},{transform:`translate(${x*.6}px,${-h*(.35+i%3*.08)}px)`,opacity:1},{transform:`translate(${x}px,${h*.1}px)`,opacity:0}],{duration:800,delay:i*35});setTimeout(()=>c.remove(),calm()?0:850+i*35)}
@@ -1134,7 +1164,40 @@ function coins(){
 // the customer cheers, takes the bag home, and the next one comes in
 function bye(){
   $('#kPay').hidden=true;$('#kYay').hidden=false;kOpen=Date.now()-2500;say('謝謝光臨');hooray();G.cheer();
-  later(1400,()=>G.leave());later(3500,()=>{newReceipt();say('歡迎光臨')});
+  const go=()=>{$('#kYay').hidden=false;G.leave();later(2100,()=>{newReceipt();greet()})};
+  if(G.isCat())later(1700,()=>party(go));else later(1400,go);
+}
+const greet=()=>{if(G&&G.isCat()){meow(1);later(750,()=>say('歡迎光臨'))}else say('歡迎光臨')};
+// three cats dance and sing; every tap makes one jump
+function party(then){
+  $('#kPay').hidden=$('#kYay').hidden=true;H.classList.add('cp');say('貓咪跳舞囉');
+  G.partyOpen({on(e,i){if(e==='music')sing();if(e==='cat')meow(PUR[i],0,.5);if(e==='back'){stopSong();H.classList.remove('cp');G.fit();then&&then()}}});
+}
+// which notes and coins to pay with: the exact amount when that takes five pieces or fewer, otherwise a round amount and change
+const CASH=[1000,500,100,50,10,5,1];
+const split=n=>{const o=[];for(const d of CASH){let q=Math.floor(n/d);n-=q*d;if(d===1000&&q>2){o.push({d,n:q});q=0}while(q-->0)o.push({d,n:1})}return o};
+function plan(t){
+  const fits=L=>L.length<7&&L.filter(x=>x.d>99).length<5&&L.filter(x=>x.d<99).length<6,e=split(t);
+  if(t&&e.length<6&&fits(e))return{pay:e,given:t,back:[]};
+  let best=null;for(const m of CASH){const g=Math.max(m,Math.ceil(t/m)*m),p=split(g),b=split(g-t),c=p.length*.5+(g>t?1.5+b.length*.8:0);if(fits(p)&&(!best||c<=best.c))best={c,pay:p,given:g,back:b}}
+  return best;
+}
+function cashPlay(){
+  const t=total(),p=plan(t);$('#kPay').hidden=true;H.classList.add('cp');say(`${t}元，從皮包拿錢出來`);
+  G.cashOpen({total:t,pays:p.given,pay:p.pay,change:p.back,egg:rno%2?rno%3:null,on(e,v,note){
+    if(e==='hint')say('把錢放到盤子上');
+    if(e==='open'||e==='shut')zipper();
+    if(e==='paper')paper();
+    if(e==='tink')clink();
+    if(e==='grab')click();
+    if(e==='drop'){if(note)paper();else coin();say(v+'元')}
+    if(e==='full'){given=p.given;finish('cash')}
+    if(e==='sum')say(p.back.length?`收你${p.given}元`:`一共${t}元，剛剛好`);
+    if(e==='drawer')ching();
+    if(e==='change')say(`找你${v}元`);
+    if(e==='cat')meow(PUR[v]);
+    if(e==='back'){H.classList.remove('cp');G.fit();$('#kYay').hidden=false;kOpen=Date.now();later(500,()=>{G.receipt();zip()});later(1300,bye)}
+  }});
 }
 // the receipt that comes out of the card reader: pictures of what was bought, then the price
 const artImg=new Image();artImg.src='art.webp';
@@ -1167,18 +1230,11 @@ function cardPlay(){
     if(e==='back'){H.classList.remove('cp');G.fit();bye()}
   }});
 }
-function cardStop(){H.classList.remove('cp');G.cardClose();G.fit()}
-$('#cX').addEventListener('click',()=>{if(paid||!H.classList.contains('cp'))return;cardStop();click();$('#checkout').click()});
+function cardStop(){stopSong();H.classList.remove('cp');G.cardClose();G.fit()}
+$('#cX').addEventListener('click',()=>{if(paid||!H.classList.contains('cp'))return;click();if(song){stopSong();G.partyOut();return}cardStop();$('#checkout').click()});
 // paying: money or card goes to the register, receipt prints, customer takes the bag home
 function paidShow(m,t){
-  if(G&&m==='card')return; // the close-up runs the rest, see cardPlay
-  if(G){
-    show('','',t);kOpen=Date.now();G.pay();$('#kPay').classList.add('did');
-    later(690,ching);
-    later(1700,()=>{G.receipt();zip()});
-    later(2500,bye);
-    return;
-  }
+  if(G)return; // the close-ups run the rest, see cardPlay and cashPlay
   const from=$(m==='cash'?'#kCash i':'#kCard i').getBoundingClientRect(),mr=$('#mreg').getBoundingClientRect(),cu=$('#cust'),bag=$('#bag');
   show('','',t);$('#dph').innerHTML=a3(m==='cash'?'money':'card');kOpen=Date.now();
   fly(a3(m==='cash'?'money':'card'),from,{left:mr.left+mr.width*.15,top:mr.top+mr.height*.15,width:mr.width*.7,height:mr.height*.7},600);
@@ -1199,7 +1255,8 @@ for(const [ev,k] of [['pointermove','move'],['pointerup','up'],['pointercancel',
 $('#s3').addEventListener('pointerdown',e=>{
   if(!G||!locked)return;if(H.classList.contains('cp')){G.cardTouch('down',e.clientX,e.clientY);cardFinger=e.pointerId;return}const k=G.poke(e.clientX,e.clientY);
   if(paid){pop(5);return}
-  if(k==='cust'){G.hello();say('你好')}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
+  if(k==='cat'){meow(PUR[G.petHit()]);if(++catHits%5===0)party();return}
+  if(k==='cust'){G.hello();if(G.isCat())meow(1);else say('你好')}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
 });
 $('#cust').addEventListener('click',()=>{if(paid)return;hop();say('你好')});
 $('#mreg').addEventListener('click',()=>{if(paid)return;const o=$('#mreg').classList.toggle('open');if(o){ching();coins()}else click()});
@@ -1216,7 +1273,7 @@ function setLock(on){
   lastCode='';render();renderShelf();if(on)fillBag();show('歡迎光臨，請掃描商品','',total());if(on)welcome();power();
 }
 $('#kX').addEventListener('click',()=>{if(paid)return;$('#kPay').hidden=true;click()});
-$('#kCash').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;given=total();click();finish('cash')});
+$('#kCash').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;click();if(G){cashPlay();return}given=total();finish('cash')});
 $('#kCard').addEventListener('click',()=>{if(Date.now()-kOpen<600||paid)return;click();if(G){cardPlay();return}given=total();finish('card')});
 $('#kYay').addEventListener('click',()=>{if(Date.now()-kOpen>3200&&paid)newReceipt()});
 const lockB=$('#lock');

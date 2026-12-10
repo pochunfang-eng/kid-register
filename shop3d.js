@@ -224,17 +224,103 @@ function coinMesh() {
   const s = mk(puff(heart(.1), .006, .006).rotateX(-PI / 2), M('#fff0a8', { metalness: .2, roughness: .3 }), 0, .022, 0, g); s.rotation.y = 0;
   return g;
 }
-const NOTE = once(() => tex(512, 256, (c) => {
-  const g = c.createLinearGradient(0, 0, 512, 256); g.addColorStop(0, '#ff8d86'); g.addColorStop(1, '#e8474f'); c.fillStyle = g; c.fillRect(0, 0, 512, 256);
-  c.strokeStyle = '#ffe1dc'; c.lineWidth = 10; c.strokeRect(20, 20, 472, 216);
-  c.fillStyle = '#fff3ea'; c.beginPath(); c.ellipse(350, 128, 84, 84, 0, 0, 7); c.fill();
-  c.fillStyle = '#e8474f'; c.beginPath(); c.arc(322, 112, 10, 0, 7); c.arc(378, 112, 10, 0, 7); c.fill(); c.strokeStyle = '#e8474f'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.arc(350, 126, 36, .35, PI - .35); c.stroke();
-  c.fillStyle = '#fff'; c.font = '800 104px ' + FONT; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText('100', 152, 134);
-}));
-function note(bend = .12) {
-  const g = new T.Group(), p = warp(new T.PlaneGeometry(1.1, .55, 24, 4), v => { v.z = bend * sin(v.x * 4.2); });
-  mk(p, tint(NOTE(), { side: T.DoubleSide, roughness: .7 }), 0, 0, 0, g); return g;
+/* ---------- Taiwanese money, drawn by hand as toy money ----------
+   Same colours, pictures, numbers and relative sizes as the real notes and coins, in cartoon form. */
+const HAN = "'PingFang TC','Heiti TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
+const TWD = {
+  1000: { w: 160, c: ['#c9e8fb', '#9fd0f3', '#5b9bdc'], ink: '#233f86', gold: '#b57c28', han: '壹仟圓', coat: '#4d76b8' },
+  500: { w: 155, c: ['#e6ddf0', '#f4e6d2', '#c08f6c'], ink: '#5b3524', gold: '#b57c28', han: '伍佰圓', coat: '#8a5a42' },
+  100: { w: 145, c: ['#ffd9dc', '#f7a3ab', '#e0505f'], ink: '#8e1f36', gold: '#8a4f9c', han: '壹佰圓', coat: '#c73b4c' },
+  50: { mm: 28, c: '#efbb3f', hi: '#fff3c0', lo: '#8a5a10', mid: '#b47d1c' },
+  10: { mm: 26, c: '#c9d6e6', hi: '#ffffff', lo: '#56657a', mid: '#7f8fa6' },
+  5: { mm: 22, c: '#c9d6e6', hi: '#ffffff', lo: '#56657a', mid: '#7f8fa6' },
+  1: { mm: 20, c: '#d98552', hi: '#ffdcc0', lo: '#6e3014', mid: '#97481f' }
+};
+const isBill = d => d >= 100, COINS = { 1: '壹', 5: '伍', 10: '拾', 50: '五十' };
+function person(c, x, y, s, o) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = c.lineJoin = 'round';
+  if (o.up) { c.strokeStyle = o.coat; c.lineWidth = 20; for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 24, 62); c.lineTo(q * 52, 4 - (q > 0 ? 16 : 0)); c.stroke(); c.fillStyle = '#ffe2c8'; c.beginPath(); c.arc(q * 54, -6 - (q > 0 ? 16 : 0), 11, 0, 7); c.fill(); } }
+  c.fillStyle = o.coat; c.beginPath(); c.moveTo(-40, 150); c.quadraticCurveTo(-44, 42, 0, 42); c.quadraticCurveTo(44, 42, 40, 150); c.fill();
+  if (o.line) { c.strokeStyle = o.line; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 48); c.lineTo(0, 150); c.stroke(); }
+  c.fillStyle = '#ffe2c8'; c.beginPath(); c.arc(0, 0, 44, 0, 7); c.fill();
+  c.fillStyle = o.hair; c.beginPath(); if (o.girl) { c.arc(0, -4, 48, PI * .86, PI * 2.14); c.quadraticCurveTo(20, -30, -8, -24); c.quadraticCurveTo(-34, -18, -44, 18); } else { c.arc(0, -3, 46, PI * 1.02, PI * 1.98); c.quadraticCurveTo(0, -34, -46, -2); } c.fill();
+  if (o.girl) for (const q of [-1, 1]) { c.beginPath(); c.ellipse(q * 50, 14, 14, 24, q * -.2, 0, 7); c.fill(); }
+  const lx = (o.look || 0) * 9; c.fillStyle = o.hair; for (const q of [-1, 1]) { c.beginPath(); c.arc(q * 16 + lx, 4, 5.5, 0, 7); c.fill(); }
+  c.fillStyle = 'rgba(255,120,110,.4)'; for (const q of [-1, 1]) { c.beginPath(); c.arc(q * 28 + lx * .6, 17, 8, 0, 7); c.fill(); }
+  c.strokeStyle = o.hair; c.lineWidth = 4.5; c.beginPath(); c.arc(lx, 13, 10, .3, PI - .3); c.stroke(); c.restore();
 }
+const PIC = {
+  // Dr. Sun Yat-sen in his jacket
+  100(c, W, H, q) {
+    const x = W * .665, y = H * .37, hair = '#5a2230'; c.lineCap = c.lineJoin = 'round';
+    c.fillStyle = q.coat; c.beginPath(); c.moveTo(x - 190, H); c.bezierCurveTo(x - 180, y + 120, x - 90, y + 98, x, y + 84); c.bezierCurveTo(x + 90, y + 98, x + 180, y + 120, x + 190, H); c.fill();
+    c.strokeStyle = '#9c2436'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y + 96); c.lineTo(x, H); c.stroke(); for (const s of [-1, 1]) { c.strokeRect(x + s * 78 - 30, y + 160, 60, 44); c.beginPath(); c.moveTo(x, y + 112); c.lineTo(x + s * 46, y + 124); c.lineTo(x + s * 40, y + 82); c.stroke(); }
+    c.fillStyle = '#ffd9b8'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x, y + 134 + i * 38, 6, 0, 7); c.fill(); }
+    c.fillStyle = '#ffe3cd'; c.beginPath(); c.ellipse(x, y + 4, 72, 82, 0, 0, 7); c.fill(); for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * 72, y + 8, 12, 19, 0, 0, 7); c.fill(); }
+    c.fillStyle = hair; c.beginPath(); c.moveTo(x - 75, y - 8); c.bezierCurveTo(x - 82, y - 100, x + 82, y - 100, x + 75, y - 8); c.bezierCurveTo(x + 62, y - 52, x + 30, y - 50, x + 4, y - 46); c.bezierCurveTo(x - 34, y - 50, x - 62, y - 50, x - 75, y - 8); c.fill();
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * 27, y + 4, 7.5, 0, 7); c.fill(); c.strokeStyle = hair; c.lineWidth = 7; c.beginPath(); c.moveTo(x + s * 15, y - 19); c.quadraticCurveTo(x + s * 29, y - 26, x + s * 42, y - 16); c.stroke(); }
+    c.beginPath(); c.moveTo(x, y + 30); c.quadraticCurveTo(x - 30, y + 28, x - 37, y + 45); c.quadraticCurveTo(x - 16, y + 46, x, y + 39); c.quadraticCurveTo(x + 16, y + 46, x + 37, y + 45); c.quadraticCurveTo(x + 30, y + 28, x, y + 30); c.fill();
+    c.strokeStyle = '#c2575c'; c.lineWidth = 5; c.beginPath(); c.arc(x, y + 44, 17, .35, PI - .35); c.stroke(); c.strokeStyle = '#e0a98c'; c.beginPath(); c.arc(x, y + 16, 8, .3, PI - .3); c.stroke();
+    c.fillStyle = 'rgba(255,110,110,.35)'; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * 48, y + 32, 14, 0, 7); c.fill(); }
+  },
+  // the little league team throwing their caps
+  500(c, W, H, q) {
+    const x = W * .57, y = H * .62; c.fillStyle = '#ffe2a6'; c.beginPath(); c.ellipse(x, y - 4, 222, 150, 0, 0, 7); c.fill(); c.save(); c.clip();
+    [[-150, 40, .84], [150, 40, .84], [-76, 14, .9], [78, 14, .9], [0, 34, 1.04]].forEach(([a, b, s], i) => person(c, x + a, y + b, s, { hair: '#4b2c20', coat: i % 2 ? '#ffffff' : '#fffaf2', line: q.coat, up: 1 })); c.restore();
+    c.fillStyle = q.coat; for (const [a, b, r] of [[-168, -92, -.5], [-84, -128, .3], [4, -116, -.2], [96, -126, .5], [178, -84, -.3]]) { c.save(); c.translate(x + a, y + b); c.rotate(r); c.beginPath(); c.arc(0, 0, 19, PI, 0); c.lineTo(34, 3); c.lineTo(34, 8); c.lineTo(-19, 8); c.fill(); c.restore(); }
+  },
+  // schoolchildren around a globe
+  1000(c, W, H, q) {
+    const x = W * .41, y = H * .6, hair = '#26335f'; c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(W * .56, H * .62, 250, 140, 0, 0, 7); c.fill();
+    person(c, x + 96, y - 34, .86, { hair, coat: '#7fa6df', look: -1, girl: 1 }); person(c, x + 250, y - 40, .95, { hair, coat: q.coat, look: -1 });
+    c.strokeStyle = q.gold; c.lineWidth = 9; c.beginPath(); c.arc(x, y, 84, -1.9, 1.5); c.stroke(); c.fillStyle = q.gold; c.beginPath(); c.roundRect ? c.roundRect(x - 46, H - 42, 92, 22, 10) : c.rect(x - 46, H - 42, 92, 22); c.fill(); c.fillRect(x - 6, y + 70, 12, 40);
+    c.save(); c.beginPath(); c.arc(x, y, 74, 0, 7); c.fillStyle = '#f2fbff'; c.fill(); c.clip(); c.fillStyle = '#62b96f'; for (const [a, b, r, s] of [[-30, -34, 40, 24], [34, -10, 26, 38], [-22, 34, 22, 30], [40, 48, 26, 16]]) { c.beginPath(); c.ellipse(x + a, y + b, r, s, .5, 0, 7); c.fill(); } c.restore(); c.strokeStyle = q.ink; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 74, 0, 7); c.stroke();
+    person(c, x + 128, y + 44, .9, { hair, coat: '#ffffff', look: -1 }); person(c, x + 218, y + 56, .86, { hair, coat: '#ff9fb0', look: -1, girl: 1 });
+  }
+};
+const memo = f => { const m = {}; return k => m[k] || (m[k] = f(k)); };
+const billMap = memo(d => tex(800, Math.round(56000 / TWD[d].w), (c, W, H) => {
+  const q = TWD[d], g = c.createLinearGradient(0, 0, W, H * .4); q.c.forEach((k, i) => g.addColorStop(i / 2, k)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.lineWidth = 2; for (let i = -2; i < 24; i++) { c.strokeStyle = i % 2 ? 'rgba(255,255,255,.4)' : q.ink + '22'; c.beginPath(); for (let x = 0; x <= W; x += 10) c.lineTo(x, i * H / 20 + sin(x / 70 + i * .35) * 14); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,.42)'; c.fillRect(0, H * .42, W * .3, H * .58);
+  PIC[d](c, W, H, q);
+  // plum blossom, seals, strip
+  c.save(); c.translate(W * .245, H * .56); c.fillStyle = q.coat; for (let i = 0; i < 5; i++) { c.rotate(PI * .4); c.beginPath(); c.arc(0, -15, 11, 0, 7); c.fill(); } c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 8, 0, 7); c.fill(); c.restore();
+  if (d > 100) { const s = c.createLinearGradient(0, 0, 0, H); ['#63d6c8', '#f7d774', '#ff9ac0', '#8fa4ff', '#63d6c8', '#f7d774'].forEach((k, i) => s.addColorStop(i / 5, k)); c.globalAlpha = .85; c.fillStyle = s; c.fillRect(W * .925, 0, W * .05, H); c.globalAlpha = 1; c.fillStyle = q.ink; for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(W * .95, (i + .5) * H / 7, 8, 0, 7); c.fill(); } }
+  else { c.fillStyle = q.ink; for (let i = 0; i < 6; i++) c.fillRect(W * .318, i * H / 5.5 + 8, 9, H / 9); }
+  const say = (s, x, y, z, col, al = 'left', f = FONT, o = 10) => { c.font = `900 ${z}px ` + f; c.textAlign = al; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (o) { c.lineWidth = o; c.strokeStyle = 'rgba(255,255,255,.92)'; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); };
+  say('中華民國', W * (d === 1000 ? .565 : d === 500 ? .57 : .5), H * .115, 40, q.ink, 'center', HAN, 8); if (d === 100) say('玩具鈔', W * .9, H * .12, 30, q.ink, 'center', HAN, 6); else say('玩具鈔', W * .835, H * .12, 30, q.coat, 'center', HAN, 6);
+  say(d, 24, H * .24, d > 999 ? 132 : 152, q.ink, 'left', FONT, 14); say(d, 28, H * .86, 66, q.gold, 'left', FONT, 8);
+  say(q.han, W * (d > 100 ? .91 : .975), H * .85, 66, q.ink, 'right', HAN, 11);
+}));
+const coinMap = memo(d => tex(320, 320, c => {
+  const q = TWD[d], g = c.createLinearGradient(40, 20, 280, 300); g.addColorStop(0, q.hi); g.addColorStop(.35, q.c); g.addColorStop(.75, q.c); g.addColorStop(1, q.mid); c.fillStyle = g; c.fillRect(0, 0, 320, 320); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round';
+  const em = f => { for (const [o, k] of [[4, q.hi], [-2, q.lo], [0, q.mid]]) { c.save(); c.translate(160 + o * .7, 160 + o); c.fillStyle = c.strokeStyle = k; f(); c.restore(); } };
+  em(() => { // the ring of each coin: lattice, scrolls, plum blossom, rice
+    if (d === 1) { c.lineWidth = 5; for (let i = 0; i < 36; i++) { c.rotate(PI / 18); for (const s of [-1, 1]) { c.beginPath(); c.moveTo(-s * 9, -145); c.lineTo(s * 9, -116); c.stroke(); } } c.beginPath(); c.arc(0, 0, 112, 0, 7); c.stroke(); }
+    if (d === 5) { c.lineWidth = 7; for (let i = 0; i < 12; i++) { c.rotate(PI / 6); c.beginPath(); c.arc(0, -130, 12, i % 2 ? 0 : PI, i % 2 ? 4.4 : PI + 4.4); c.stroke(); c.beginPath(); c.arc(33, -126, 5, 0, 7); c.fill(); } }
+    if (d === 10) for (let i = 0; i < 10; i++) { c.rotate(PI / 5); if (i === 4 || i === 8 || i === 0) continue; c.save(); c.translate(0, -130); if (i % 2) for (let k = 0; k < 5; k++) { c.rotate(PI * .4); c.beginPath(); c.arc(0, -8, 6.5, 0, 7); c.fill(); } else { c.beginPath(); c.ellipse(0, 0, 18, 7, .3, 0, 7); c.fill(); } c.restore(); }
+    if (d === 50) for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const a = PI / 2 + s * (.35 + i * .27); c.save(); c.translate(cos(a) * 130, sin(a) * 130); c.rotate(a + s * .5); c.beginPath(); c.ellipse(0, 0, 8, 15, 0, 0, 7); c.fill(); c.restore(); }
+  });
+  em(() => { c.font = `900 ${d > 9 ? 148 : 150}px ` + FONT; c.lineWidth = 8; c.strokeText(d, 0, d === 50 ? 12 : 38); c.fillText(d, 0, d === 50 ? 12 : 38); c.font = `900 ${d === 50 ? 40 : d === 10 ? 58 : 48}px ` + HAN; if (d === 50) c.fillText('五十圓', 0, -92); else { const k = d > 9 ? 44 : 34, y = d > 9 ? -74 : -66; c.fillText('圓', -k, y); c.fillText(COINS[d], k, y); } });
+}));
+const BILLH = d => 70 / TWD[d].w;
+// a note 1 wide (the 1000 is the widest); n > 1 makes a tied bundle
+function bill(d, n = 1, bend = .035) {
+  const g = new T.Group(), w = TWD[d].w / 160, h = 70 / 160, mp = billMap(d), p = new T.PlaneGeometry(w, h, 20, 1); if (n < 2) warp(p, v => { v.z = bend * sin(v.x * 4.4 + .6); });
+  const m = tint(mp, { side: T.DoubleSide, roughness: .85, rim: 0, emissive: '#ffffff', emissiveMap: mp, emissiveIntensity: .34 });
+  if (n > 1) { mk(rbox(w, h, .1, .012, 1), M('#f4efe6', { roughness: .9 }), 0, 0, 0, g); mk(p, m, 0, 0, .053, g).castShadow = false; mk(rbox(.13, h + .012, .114, .01, 1), M('#ff6a57'), 0, 0, 0, g); }
+  else mk(p, m, 0, 0, 0, g);
+  return g;
+}
+// a coin facing +z; the 50 is 1 across
+function coinBig(d) {
+  const g = new T.Group(), q = TWD[d], r = q.mm / 56, m = M(q.c, { metalness: .4, roughness: .3 });
+  mk(lathe([[0, -.05], [.46, -.05], [.5, -.025], [.5, .035], [.47, .055], [.43, .05], [.425, .032], [0, .032]], 44, 0, true).rotateX(PI / 2), m, 0, 0, 0, g);
+  const f = new T.Mesh(new T.CircleGeometry(.426, 40), tint(coinMap(d), { metalness: .25, roughness: .34, rim: .1 })); f.position.z = .036; f.receiveShadow = true; g.add(f); g.scale.setScalar(r * 2); const o = new T.Group(); o.add(g); return o;
+}
+const money = (d, n) => isBill(d) ? bill(d, n, .018) : coinBig(d);
+function note(bend = .12) { const g = bill(100, 1, bend * .6); g.scale.setScalar(1.22); const o = new T.Group(); o.add(g); return o; }
 function card() {
   const g = new T.Group(); mk(puff(rrect(.86, .54, .08), .015, .012), M('#6a6cf0', { roughness: .25 }), 0, 0, 0, g);
   mk(rbox(.17, .13, .02, .02), M('#ffd767', { metalness: .4, roughness: .3 }), -.24, .03, .025, g);
@@ -254,17 +340,42 @@ const WHO = [
   { k: 'panda', c: '#ffffff', m: '#ffffff', in: '#5a5560', cloth: () => stripes('#5b9df0', '#67a8f8', 24), sleeve: '#5b9df0' },
   { k: 'pig', c: '#ffb5bf', m: '#ff9aa9', in: '#ff8d9f', cloth: () => dots('#8bd06a', '#f4ffdf', 8, 18), sleeve: '#8bd06a' }
 ];
-const ray = new T.Raycaster();
+// cats: ginger, grey and calico. As customers they wear clothes; with kit they are the small shop cats that stand, dance and have a tail
+const CATS = [
+  { k: 'cat', id: 'cat0', c: '#f8a94f', d: '#dd7526', m: '#fffaf2', in: '#ffb9a8', cloth: () => stripes('#ffffff', '#4f93ea', 14), sleeve: '#4f93ea' },
+  { k: 'cat', id: 'cat1', c: '#aab4c4', d: '#717c91', m: '#ffffff', in: '#ffb7c0', cloth: () => dots('#ffcf4a', '#fffbe8'), sleeve: '#ffcf4a' },
+  { k: 'cat', id: 'cat2', c: '#fffaf3', d: '#f29a4c', e: '#4d4753', m: '#ffffff', in: '#ffb7c0', cloth: () => stripes('#ff8fa8', '#ffa9bc', 18), sleeve: '#ff8fa8' }
+];
+// fur markings wrapped around the head (front = middle of the picture) and the body
+const catHead = w => tex(1024, 512, (c) => {
+  c.fillStyle = w.c; c.fillRect(0, 0, 1024, 512); c.lineCap = 'round'; const blob = (x, y, a, b, col, r = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fill(); };
+  if (w.e) { blob(330, 110, 135, 125, w.d, .3); blob(735, 80, 150, 120, w.e, -.3); blob(60, 260, 130, 110, w.d); blob(960, 250, 120, 120, w.e); }
+  else {
+    c.strokeStyle = w.d; c.lineWidth = 30; for (const [x, a, b] of [[512, 60, 158], [446, 78, 140], [578, 78, 140]]) { c.beginPath(); c.moveTo(x, a); c.lineTo(512 + (x - 512) * .72, b); c.stroke(); }
+    c.lineWidth = 24; for (const q of [-1, 1]) for (const [x, y, l] of [[232, 262, 58], [222, 314, 48]]) { c.beginPath(); c.moveTo(512 + q * x, y); c.quadraticCurveTo(512 + q * (x + l / 2), y - 6, 512 + q * (x + l), y + 12); c.stroke(); }
+    for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-80, 110 + i * 60); c.lineTo(80, 110 + i * 60); c.moveTo(944, 110 + i * 60); c.lineTo(1104, 110 + i * 60); c.stroke(); }
+    blob(512, 352, 120, 84, w.m);
+  }
+});
+const catBody = w => tex(512, 256, (c) => {
+  c.fillStyle = w.c; c.fillRect(0, 0, 512, 256); c.lineCap = 'round';
+  if (w.e) { c.fillStyle = w.d; c.beginPath(); c.ellipse(120, 120, 70, 80, 0, 0, 7); c.fill(); c.fillStyle = w.e; c.beginPath(); c.ellipse(420, 170, 70, 60, 0, 0, 7); c.fill(); }
+  else { c.strokeStyle = w.d; c.lineWidth = 20; for (let i = 0; i < 3; i++) for (const q of [-1, 1]) { c.beginPath(); c.moveTo(256 + q * 112, 70 + i * 56); c.lineTo(256 + q * 260, 62 + i * 56); c.stroke(); } }
+  c.fillStyle = w.m; c.beginPath(); c.ellipse(256, 150, 62, 92, 0, 0, 7); c.fill();
+});
+const ray = new T.Raycaster(), kits = [];
+const kitty = i => kits[i] || (kits[i] = animal({ ...CATS[i], kit: true }));
 function animal(w) {
-  const root = new T.Group(), body = new T.Group(), head = new T.Group(), fur = M(w.c, { roughness: .78, rim: .42 }), dark = M('#3d3942', { roughness: .75, rim: .4 }), A = { w, root, body, head, ears: [], eyes: [] };
-  root.scale.setScalar(1.1); root.add(body); body.add(head); head.position.y = 1.4;
+  const root = new T.Group(), body = new T.Group(), head = new T.Group(), fur = M(w.c, { roughness: .78, rim: .42 }), dark = M('#3d3942', { roughness: .75, rim: .4 }), A = { w, root, body, head, ears: [], eyes: [], sway: 0 };
+  root.scale.setScalar(1.1); root.add(body); body.add(head); head.position.y = w.kit ? 1.66 : 1.4;
   // body and clothes
-  mk(lathe([[0, -1.3], [.6, -1.28], [.86, -.9], [.84, -.3], [.7, .25], [.5, .62], [.36, .8], [0, .84]], 44, 44), tint(w.cloth(), { roughness: .85, rim: .25 }), 0, 0, 0, body);
+  if (w.kit) kitBody(A, fur); else mk(lathe([[0, -1.3], [.6, -1.28], [.86, -.9], [.84, -.3], [.7, .25], [.5, .62], [.36, .8], [0, .84]], 44, 44), tint(w.cloth(), { roughness: .85, rim: .25 }), 0, 0, 0, body);
   if (w.k === 'bear') {
     const d = M('#4b86e0', { roughness: .8 }), bib = mk(warp(rbox(.86, .62, .1, .05, 8), v => { v.z -= v.x * v.x * .6; }), d, 0, .12, .8, body); bib.rotation.x = -.34;
     for (const q of [-1, 1]) { wire([[q * .34, .3, .66], [q * .4, .56, .46], [q * .36, .78, .12]], .06, d, body); egg(body, M('#ffd23f', { roughness: .3 }), q * .31, .28, .74, .06, .06, .04, true); }
     mk(warp(puff(heart(.2), .02, .02), v => v), M('#ff6b5e'), 0, .12, .87, body).rotation.x = -.34;
   }
+  if (w.k === 'cat') { const y = w.kit ? .98 : .7; mk(new T.TorusGeometry(w.kit ? .34 : .4, .07, 14, 40).rotateX(PI / 2 - .1), M(w.id === 'cat2' ? '#38b6a8' : '#ff5a4f', { roughness: .5 }), 0, y, .03, body); const z = w.kit ? .41 : .48; egg(body, M('#ffc93a', { metalness: .35, roughness: .25 }), 0, y - .12, z, .12); egg(body, M('#8a5a10'), 0, y - .17, z + .09, .03, .03, .03, true); }
   if (w.k === 'bunny') for (const q of [-1, 1]) { const c = egg(body, WHITE, q * .2, .62, .44, .24, .07, .14); c.rotation.set(.75, 0, q * -.35); }
   if (w.k === 'bunny' || w.k === 'pig') { const c = M(w.k === 'pig' ? '#ffd23f' : '#ff5f6d', { roughness: .45 }); for (const q of [-1, 1]) { const b = egg(body, c, q * .13, .5, .6, .13, .09, .06); b.rotation.z = q * .35; } egg(body, c, 0, .5, .63, .055); }
   if (w.k === 'fox') mk(new T.TorusGeometry(.42, .13, 16, 40).rotateX(PI / 2), M('#1d9a8c', { roughness: .85 }), 0, .72, .02, body);
@@ -276,6 +387,7 @@ function animal(w) {
     paint(geo, (x, y, z, c) => c.set(w.c).lerp(new T.Color(w.m), step(-.02, -.13, y - abs(x) * .34 + .05) * step(-.15, .15, z)));
     fm = M('#ffffff', { vertexColors: true, roughness: .78, rim: .42 });
   }
+  if (w.k === 'cat') fm = tint(catHead(w), { roughness: .78, rim: .42 });
   const skull = mk(geo, fm, 0, 0, 0, head); skull.updateMatrixWorld(true);
   const on = (x, y) => { ray.set(V(x, y, 3), V(0, 0, -1)); const h = ray.intersectObject(skull, false)[0]; return h ? { p: h.point, n: h.face.normal.clone() } : { p: V(x, y, R), n: V(0, 0, 1) }; };
   const stick = (o, x, y, off = 0) => { const h = on(x, y); o.position.copy(h.p).addScaledVector(h.n, off); o.quaternion.setFromUnitVectors(V(0, 0, 1), h.n); head.add(o); return o; };
@@ -297,9 +409,10 @@ function animal(w) {
     for (const q of [-1, 1]) egg(mz, M('#c65a70'), q * .085, -.15, 1.003, .036, .058, .018, true);
     mouthY = -.43; mouthZ = .81;
   } else {
-    const fx = w.k === 'fox', m = egg(mz, M(w.m, { roughness: .8, rim: .3 }), 0, -.24, fx ? .74 : .72, fx ? .27 : .33, fx ? .2 : .235, fx ? .36 : .26);
-    const nc = w.k === 'bunny' ? M('#ff8fa3', { roughness: .3 }) : BLACK; egg(mz, nc, 0, fx ? -.12 : -.11, fx ? 1.07 : .935, w.k === 'bunny' ? .07 : .095, w.k === 'bunny' ? .05 : .066, .06, true);
-    mouthY = -.27; mouthZ = fx ? 1.083 : .972;
+    const fx = w.k === 'fox', ct = w.k === 'cat'; if (ct) for (const q of [-1, 1]) { egg(mz, M(w.m, { roughness: .8, rim: .3 }), q * .125, -.245, .755, .19, .155, .19); for (let i = 0; i < 3; i++) wire([[q * .27, -.2 - i * .055, .83], [q * .5, -.17 - i * .075, .86], [q * .84, -.1 - i * .13, .74]], .0115, M(w.id === 'cat1' ? '#ffffff' : '#8a6350'), mz, 8).children.forEach(h => { h.castShadow = false; }); }
+    else egg(mz, M(w.m, { roughness: .8, rim: .3 }), 0, -.24, fx ? .74 : .72, fx ? .27 : .33, fx ? .2 : .235, fx ? .36 : .26);
+    const pk = w.k === 'bunny' || ct, nc = pk ? M(ct ? '#ff7f93' : '#ff8fa3', { roughness: .3 }) : BLACK; egg(mz, nc, 0, fx ? -.12 : ct ? -.135 : -.11, fx ? 1.07 : .935, pk ? .07 : .095, pk ? .05 : .066, .06, true);
+    mouthY = ct ? -.285 : -.27; mouthZ = fx ? 1.083 : ct ? .95 : .972;
   }
   const sm = new T.Group(), mz2 = w.k === 'pig' ? [[-.1, .03, -.005], [-.05, -.015, 0], [0, -.03, .004], [.05, -.015, 0], [.1, .03, -.005]] : null;
   if (mz2) wire(mz2, .016, MOUTH, sm); else for (const q of [-1, 1]) wire([[0, .07, -.02], [q * .008, .0, .006], [q * .05, -.032, 0], [q * .1, -.02, -.018], [q * .13, .015, -.04]], .015, MOUTH, sm, 18);
@@ -315,15 +428,23 @@ function animal(w) {
     if (w.k === 'bear' || w.k === 'panda') ear(q, .62, .58, -.02, (p) => { p.rotation.z = q * -.7; egg(p, w.k === 'panda' ? dark : fur, 0, .13, 0, .27, .26, .15); egg(p, M(w.in, { roughness: .8 }), 0, .14, .085, .165, .16, .09); });
     if (w.k === 'bunny') ear(q, .3, .66, -.05, (p) => { p.rotation.z = q * -.16; mk(lathe([[0, 0], [.13, .04], [.2, .45], [.16, .85], [0, 1.02]], 30, 30), fur, 0, 0, 0, p).scale.z = .55; mk(lathe([[0, .1], [.07, .14], [.115, .45], [.08, .76], [0, .86]], 24, 24), M(w.in, { roughness: .8 }), 0, 0, .075, p).scale.z = .45; });
     if (w.k === 'fox') ear(q, .5, .5, -.02, (p) => { p.rotation.z = q * -.42; const g2 = paint(lathe([[.3, -.06], [.29, .08], [.2, .34], [.08, .58], [0, .64]], 30, 26), (x, y, z, c) => c.set(w.c).lerp(new T.Color('#5a3427'), step(.36, .46, y))); mk(g2, M('#ffffff', { vertexColors: true, roughness: .78, rim: .42 }), 0, 0, 0, p).scale.z = .55; mk(lathe([[.16, .04], [.16, .1], [.11, .28], [0, .42]], 24, 20), M(w.in, { roughness: .85 }), 0, 0, .1, p).scale.z = .5; });
+    if (w.k === 'cat') ear(q, .53, .47, -.02, (p) => { p.rotation.z = q * -.4; mk(lathe([[.33, -.08], [.32, .06], [.22, .28], [.07, .47], [0, .5]], 30, 26), w.e ? M(q < 0 ? w.d : w.e, { roughness: .78, rim: .42 }) : fur, 0, 0, 0, p).scale.z = .52; mk(lathe([[.2, .0], [.19, .08], [.12, .24], [0, .38]], 24, 20), M(w.in, { roughness: .8 }), 0, 0, .105, p).scale.z = .45; });
     if (w.k === 'pig') ear(q, .46, .62, .06, (p) => { p.rotation.set(.35, 0, q * -.5); mk(lathe([[.19, -.06], [.19, .08], [.12, .28], [0, .4]], 28, 24), fur, 0, 0, 0, p).scale.z = .45; mk(lathe([[.11, .02], [.11, .09], [.06, .22], [0, .3]], 22, 18), M(w.in), 0, 0, .06, p).scale.z = .4; });
   }
   if (w.k === 'bunny') { const c = M('#ff5f6d', { roughness: .4 }), b = new T.Group(); b.position.set(.42, .66, .2); b.rotation.z = -.35; b.scale.setScalar(1.35); head.add(b); for (const q of [-1, 1]) { const e = egg(b, c, q * .12, 0, 0, .12, .09, .05); e.rotation.z = q * .3; } egg(b, c, 0, 0, .02, .05); }
   if (w.k === 'pig') { const f = new T.Group(); f.position.set(-.4, .64, .36); f.rotation.set(-.35, -.3, .3); head.add(f); for (let i = 0; i < 5; i++) egg(f, WHITE, cos(i * PI * .4) * .1, sin(i * PI * .4) * .1, 0, .07, .07, .035, true); egg(f, M('#ffc93a'), 0, 0, .03, .058, .058, .04, true); }
   if (w.k === 'bear') { const h = new T.Group(); h.position.set(.0, .76, .06); h.rotation.z = -.1; head.add(h); mk(lathe([[0, .26], [.2, .24], [.33, .1], [.36, 0], [.34, -.03]], 40, 30), M('#ff5f52', { roughness: .75 }), 0, 0, 0, h); const v = mk(lathe([[0, .04], [.3, .03], [.42, 0], [.3, -.015], [0, -.01]], 36, 24), M('#e84b40', { roughness: .75 }), 0, .0, .24, h); v.scale.x = .85; egg(h, M('#ffd23f'), 0, .28, 0, .06, .05, .06, true); }
   // arms: hinge at the shoulder, paw at the end
-  const arm = (q) => { const p = new T.Group(), k = new T.Group(); p.position.set(q * .56, .5, .1); body.add(p); p.add(k); mk(lathe([[0, .14], [.13, .1], [.185, -.1], [.2, -.4], [.17, -.47], [0, -.46]], 28, 28), M(w.sleeve, { roughness: .85 }), 0, 0, 0, k); mk(lathe([[0, -.38], [.13, -.4], [.155, -.6], [.17, -.74], [.1, -.87], [0, -.9]], 26, 26), w.k === 'panda' ? dark : fur, 0, 0, 0, k); return p; };
+  const arm = (q) => { const p = new T.Group(), k = new T.Group(); body.add(p); p.add(k); if (w.kit) { p.position.set(q * .32, .84, .1); mk(lathe([[0, .12], [.12, .08], [.135, -.2], [.15, -.42]], 24, 20), fur, 0, 0, 0, k); egg(k, M(w.m, { roughness: .8, rim: .3 }), 0, -.47, 0, .165, .16, .165); return p; } p.position.set(q * .56, .5, .1); mk(lathe([[0, .14], [.13, .1], [.185, -.1], [.2, -.4], [.17, -.47], [0, -.46]], 28, 28), M(w.sleeve, { roughness: .85 }), 0, 0, 0, k); mk(lathe([[0, -.38], [.13, -.4], [.155, -.6], [.17, -.74], [.1, -.87], [0, -.9]], 26, 26), w.k === 'panda' ? dark : fur, 0, 0, 0, k); return p; };
   A.aL = arm(-1); A.aR = arm(1);
   return A;
+}
+
+function kitBody(A, fur) {
+  const b = A.body, w = A.w, paw = M(w.m, { roughness: .8, rim: .3 }); A.legs = []; A.tail = [];
+  mk(lathe([[0, .16], [.28, .18], [.43, .36], [.42, .62], [.32, .9], [.2, 1.08], [0, 1.12]], 40, 36), tint(catBody(w), { roughness: .8, rim: .4 }), 0, 0, 0, b);
+  for (const q of [-1, 1]) { const l = new T.Group(); l.position.set(q * .23, .34, .06); b.add(l); mk(lathe([[0, .12], [.15, .08], [.17, -.12], [.16, -.24], [0, -.24]], 24, 20), fur, 0, 0, 0, l); egg(l, paw, 0, -.22, .07, .19, .12, .24); A.legs.push(l); }
+  let p = b; for (let i = 0; i < 7; i++) { const s = new T.Group(); s.position.set(0, i ? .19 : .34, i ? 0 : -.34); p.add(s); egg(s, i > 4 ? paw : i % 2 && !w.e ? M(w.d, { roughness: .8, rim: .4 }) : fur, 0, .09, 0, .115 - i * .004, .175, .115 - i * .004, true); A.tail.push(s); p = s; }
 }
 
 /* ---------- register, scanner, bag ---------- */
@@ -406,7 +527,7 @@ function squash(o, a = .3, d = 520, grp) { const b = o.userData.s || 1; run(d, (
 /* ---------- the shop ---------- */
 let R3, sc, cam, el, W = 1, HH = 1, reg, term, bag, beltTex, beam, line, glow, who = null, tag, slip, on = false, last = 0, acc = 0, clock = 0, pr = 1, slow = 0, halfW = 3.2, nextAt = 0, focus = null, ptr = null;
 const CX = -1.4, CZ = -1.62, SX = .18, BX = 2.42, BZ = .18, IZ = .42;
-const cb = { beep() {}, pop() {}, land() {}, coin() {}, bag() {} };
+const cb = { beep() {}, pop() {}, land() {}, coin() {}, bag() {}, cat() {} };
 const photos = new Map(), live = new Set(), cast = {};
 function photo(u) { let t = photos.get(u); if (!t) { t = new T.TextureLoader().load(u, () => { }, undefined, () => { photos.delete(u); }); t.encoding = T.sRGBEncoding; t.anisotropy = 4; photos.set(u, t); if (photos.size > 60) { const [k, v] = photos.entries().next().value; photos.delete(k); v.dispose(); } } return t; }
 const seed = s => { let h = 7; for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
@@ -458,8 +579,8 @@ function parts() {
   const add = (k, geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.count = 0; m.castShadow = k === 'coin'; sc.add(m); inst[k] = { m, n }; };
   add('coin', lathe([[0, -.026], [.15, -.026], [.17, 0], [.15, .026], [0, .026]], 26, 0, true), M('#ffc42e', { metalness: .35, roughness: .25 }), 40);
   add('conf', rbox(.13, .13, .012, .004, 1), soft(new T.MeshStandardMaterial({ color: '#ffffff', roughness: .5 }), .2), 90);
-  add('star', puff(star(.1, .52), .02, .012), flat({ color: '#ffffff' }), 50);
-  for (const k of ['conf', 'star']) for (let i = 0; i < inst[k].n; i++) inst[k].m.setColorAt(i, new T.Color('#fff'));
+  add('star', puff(star(.1, .52), .02, .012), flat({ color: '#ffffff' }), 50); add('heart', puff(heart(.2), .02, .016), flat({ color: '#ffffff' }), 40);
+  for (const k of ['conf', 'star', 'heart']) for (let i = 0; i < inst[k].n; i++) inst[k].m.setColorAt(i, new T.Color('#fff'));
 }
 const PARTY = ['#ff6a57', '#ffc93a', '#4fb8f0', '#6fcf7a', '#b08cf0', '#ff9fc0'].map(c => new T.Color(c));
 function emit(k, n, x, y, z, vx, vy, life, o = {}) {
@@ -467,13 +588,13 @@ function emit(k, n, x, y, z, vx, vy, life, o = {}) {
 }
 const dm = new T.Object3D();
 function stepParts(dt) {
-  const n = { coin: 0, conf: 0, star: 0 };
+  const n = { coin: 0, conf: 0, star: 0, heart: 0 };
   P = P.filter(p => {
     p.t += dt; if (p.t < 0) return true; const s = dt / 1000;
     p.vy -= p.g * s; if (p.drag) { const d = exp(-p.drag * s); p.vx *= d; p.vz *= d; p.vy *= d; }
     p.x += p.vx * s; p.y += p.vy * s; p.z += p.vz * s; p.r.addScaledVector(p.w, s);
     if (p.k === 'coin' && p.y < .06 && p.vy < 0 && abs(p.z) < 1.15) { p.y = .06; p.vy *= -.48; p.vx *= .7; p.vz *= .7; p.w.multiplyScalar(.5); if (!p.hit) { p.hit = 1; cb.coin(); } }
-    const q = inst[p.k]; if (n[p.k] < q.n) { const i = n[p.k]++, e = min(1, (p.life - p.t) / 260, p.t / 60 + .2); dm.position.set(p.x, p.y, p.z); dm.rotation.set(p.k === 'star' ? 0 : p.r.x, p.k === 'star' ? 0 : p.r.y, p.r.z); dm.scale.setScalar(max(.001, p.s * e)); dm.updateMatrix(); q.m.setMatrixAt(i, dm.matrix); if (q.m.instanceColor) q.m.setColorAt(i, p.c); }
+    const q = inst[p.k]; if (n[p.k] < q.n) { const i = n[p.k]++, e = min(1, (p.life - p.t) / 260, p.t / 60 + .2); dm.position.set(p.x, p.y, p.z); const fl = p.k === 'star' || p.k === 'heart'; dm.rotation.set(fl ? 0 : p.r.x, fl ? 0 : p.r.y, p.k === 'heart' ? .35 * sin(p.r.z + p.t / 220) : p.r.z); dm.scale.setScalar(max(.001, p.s * e)); dm.updateMatrix(); q.m.setMatrixAt(i, dm.matrix); if (q.m.instanceColor) q.m.setColorAt(i, p.c); }
     return p.t < p.life;
   });
   for (const k in inst) { const m = inst[k].m; m.count = n[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
@@ -497,8 +618,9 @@ const REST = [-1.12, .1], POSE = { rest: [REST, REST], give: [REST, [-1.5, -.05]
 function pose(n) { if (who) who.pose = POSE[n]; }
 function happy(b, ms) { const w = who; if (!w) return; w.happy = b; if (b && ms) { const id = w.hid = (w.hid || 0) + 1; wait(ms, () => { if (w.hid === id) w.happy = false; }); } }
 function talk(ms = 900) { if (who) who.talkT = ms; }
-function actor(dt) {
-  const w = who; if (!w) return; const s = dt / 1000, t = clock / 1000, d = (a, b, k) => lerp(a, b, 1 - exp(-k * s));
+function actor(dt) { if (who) act(who, dt); for (const k of kits) if (k && k.root.parent) act(k, dt); }
+function act(w, dt) {
+  const s = dt / 1000, t = clock / 1000, d = (a, b, k) => lerp(a, b, 1 - exp(-k * s));
   w.body.scale.set(1 + .008 * sin(t * 2.4), 1 + .014 * sin(t * 2.4 + 1.5), 1 + .008 * sin(t * 2.4));
   // where to look: a moving product, a finger, or around the shop
   let lx = .12 * sin(t * .7), ly = .05 * sin(t * .9); const f = focus || (ptr && ptr.t > clock ? ptr : null);
@@ -512,6 +634,7 @@ function actor(dt) {
   // blink, smile
   w.bl = (w.bl ?? 1500) - dt; if (w.bl < -130) w.bl = 1600 + random() * 2600; const lid = w.bl < 0 ? .08 : 1; w.eyes.forEach((e, i) => { e.visible = !w.happy; e.scale.y = lid; w.joy[i].visible = !!w.happy; });
   w.talkT = (w.talkT || 0) - dt; const mo = w.happy ? 1.15 : w.talkT > 0 ? .45 + .5 * abs(sin(t * 13)) : 0; w.mo = d(w.mo || 0, mo, 22); w.open.scale.set(max(.001, w.mo), max(.001, w.mo), max(.001, w.mo)); w.smile.visible = w.mo < .2;
+  if (w.tail) w.tail.forEach((q, i) => { q.rotation.set(i ? .2 : -1.15, 0, (i ? .13 : .75) + sin(t * (w.happy ? 7 : 2.6) - i * .55) * (w.happy ? .2 : .13)); });
   const p = w.pose || POSE.rest, W2 = p === POSE.wave ? .32 * sin(t * 14) : p === POSE.cheer ? .22 * sin(t * 16) : 0;
   [[w.aL, p[0], -1], [w.aR, p[1], 1]].forEach(([a, q, g]) => { a.rx = d(a.rx ?? REST[0], q[0], 12); a.rz = d(a.rz ?? REST[1], q[1], 12); a.rotation.set(a.rx, 0, g * (a.rz + W2 * (g > 0 || p === POSE.cheer ? 1 : 0))); });
 }
@@ -521,8 +644,8 @@ function walk(to, d, grp, end) {
 }
 function jump(n = 2, h = .28) { const w = who; if (!w) return; stop('jump'); run(n * 330, (_, k) => { w.root.position.y = abs(sin(k * n * PI)) * h * (1 - k * .35); }, { grp: 'jump', end: () => { w.root.position.y = 0; } }); }
 function enter(i) {
-  clear(); const w = WHO[((i % WHO.length) + WHO.length) % WHO.length]; if (who) sc.remove(who.root);
-  who = cast[w.k] || (cast[w.k] = animal(w)); const nx = WHO[(WHO.indexOf(w) + 1) % WHO.length]; stop('next'); if (!cast[nx.k]) wait(3000, () => { cast[nx.k] = animal(nx); }, 'next'); who.sway = 0; who.happy = false; who.pose = POSE.rest; who.root.position.set(-halfW - 1.6, 0, CZ); who.root.rotation.set(0, 0, 0); sc.add(who.root);
+  clear(); const pick = i => i % 3 ? WHO[(i - Math.ceil(i / 3)) % 5] : CATS[i / 3 % 3], get = w => cast[w.id || w.k] || (cast[w.id || w.k] = animal(w)); if (who) sc.remove(who.root);
+  who = get(pick(i)); stop('next'); wait(3000, () => get(pick(i + 1)), 'next'); wait(4200, () => kitty(i % 3), 'next'); who.sway = 0; who.happy = false; who.pose = POSE.rest; who.root.position.set(-halfW - 1.6, 0, CZ); who.root.rotation.set(0, 0, 0); sc.add(who.root);
   walk(CX, 1250, 'show', () => { pose('wave'); happy(true, 900); talk(700); wait(1000, () => pose('rest'), 'show'); });
 }
 
@@ -548,7 +671,7 @@ function scanAt(g, it, go) {
 }
 // one product. tap: it rides the belt from the customer; otherwise it was really scanned, so it beeps at once
 function item(it, tap, go) {
-  tidy();
+  tidy(); if (pet && pet.kind === 'ride') catOff();
   const at = max(clock, nextAt), d = at - clock; nextAt = at + (d > 1800 ? 260 : tap ? 620 : 320);
   wait(d, () => {
     const g = spawn(model(it)), f = g.f = { x: SX, y: .5 }; focus = f; g.b.rotation.y = -.12;
@@ -562,12 +685,6 @@ let belt0 = 0;
 function drawer(open) { stop('drawer'); const z0 = reg.drawer.position.z; run(open ? 520 : 200, k => { reg.drawer.position.z = lerp(z0, open ? .5 : 0, k); }, { ease: open ? E.spring : E.in, grp: 'drawer' }); reg.open = open; squash(reg.g, open ? .1 : .05, 450, 'drawer'); }
 function coins(n = 16) { emit('coin', n, 1.16, .5, .35, 1.5, 4.9, 1700, { gap: 22, dz: .35 }); emit('star', 8, 1.16, .7, .4, 2, 3.2, 700); }
 function lamp(ms = 900) { run(ms, (_, k) => { reg.lamp.emissiveIntensity = sin(k * PI) * 1.6 * (.6 + .4 * sin(k * 30)); }, { grp: 'lamp', end: () => { reg.lamp.emissiveIntensity = 0; } }); }
-function pay() {
-  tidy(); stop('arm'); pose('hold'); const g = spawn(note()); g.sh.visible = false; const f = g.f = { x: CX, y: 1 }; focus = f;
-  const a = V(CX + .55, 1.0, -.62), b = V(1.16, .5, .42); g.position.copy(a); g.b.position.y = 0;
-  run(240, k => g.b.scale.setScalar(max(.01, k)), { ease: E.back, grp: 'show' });
-  run(420, (e, k) => { g.position.lerpVectors(a, b, e); g.position.y += sin(k * PI) * .85; g.rotation.z = sin(k * PI) * -.3; g.rotation.x = -k * 1.2; f.x = g.position.x; f.y = g.position.y; }, { delay: 260, ease: E.io, grp: 'show', end: () => { pose('rest'); kill(g); drawer(true); coins(18); lamp(); } });
-}
 function receipt() {
   if (reg.open) drawer(false); slip.visible = true; slip.position.set(1.16, 1.8, -.2); slip.rotation.set(-.1, 0, 0); slip.scale.setScalar(1);
   run(560, (_, k) => curl(max(.02, Math.ceil(k * 9) / 9)), { grp: 'show', end: () => {
@@ -583,7 +700,7 @@ function leave() {
   });
 }
 function clear() {
-  if (C) cardClose();
+  if (C) cardClose(); catOff();
   for (const g of ['num', 'item', 'show', 'arm', 'tag', 'jump', 'beam', 'drawer']) stop(g); for (const g of [...live]) { sc.remove(g); } live.clear(); nextAt = 0; focus = null; sack = []; bag.inn.clear();
   tag.m.visible = slip.visible = false; beam.material.opacity = line.material.opacity = 0; reg.g.scale.setScalar(1);
   if (reg.open) drawer(false); else reg.drawer.position.z = 0;
@@ -671,11 +788,13 @@ function feed(k) { const P = hero.sheet.geometry.attributes.position, out = k * 
 // the close-up: where the camera ends, and where reader and card sit on the screen
 function closeUp(w, h) {
   const a = w / h, up = a < 1, t = Math.tan(cam.fov * PI / 360), vh = up ? max(6.4, 2.7 / a) : 4.5, d = vh / 2 / t, cx = up ? CX : CX + (.5 - .24) * vh * a, cy = up ? 1.5 - .22 * vh : .95;
-  const e = .24, dir = V(0, sin(e), cos(e)), D = d - 3.6; return { a, up, d, cx, cy, e, pos: V(cx, cy, 0).addScaledVector(dir, d), D, s: 2 * D * t, rk: (up ? min(.385, a * .9) : .53) / 1.72, rx: up ? 0 : .2 * a, ry: up ? -.055 : -.19, hx: up ? -.02 : -.2 * a, hy: up ? -.325 : -.2 };
+  const e = .24, dir = V(0, sin(e), cos(e)), D = d - 3.6; return { a, up, d, cx, cy, e, pos: V(cx, cy, 0).addScaledVector(dir, d), D, s: 2 * D * t, rk: (up ? min(.385, a * .9) : .53) / 1.72, rx: up ? 0 : .2 * a, ry: up ? -.055 : -.19, hx: up ? -.02 : -.2 * a, hy: up ? -.325 : -.2, kw: up ? min(.93 * a, .46) : min(.5 * a, .6), kx: up ? 0 : .22 * a };
 }
 function placeHero() {
   const w = el.clientWidth, h = el.clientHeight, f = C.f = closeUp(w, h), m = new T.Matrix4().lookAt(f.pos, V(f.cx, f.cy, 0), V(0, 1, 0)), g = hero.g;
-  g.quaternion.setFromRotationMatrix(m); g.position.copy(f.pos).add(V(0, 0, -f.D).applyQuaternion(g.quaternion)); g.scale.setScalar(f.s); g.updateMatrixWorld(true);
+  g.quaternion.setFromRotationMatrix(m); g.position.copy(f.pos).add(V(0, 0, -f.D).applyQuaternion(g.quaternion)); g.scale.setScalar(f.s);
+  if (C.kind === 'cash') { hero.cg.scale.setScalar(f.kw); hero.cg.position.set(f.kx, f.up ? .13 - .6 * f.kw : -.09 * f.kw, 0); } if (C.kind === 'party') layParty();
+  g.updateMatrixWorld(true);
 }
 const heroAt = (x, y, z) => hero.g.worldToLocal(V(x, y, z));
 const home = () => V(C.f.hx, C.f.hy, .05), spotR = () => V(C.f.rx, C.f.ry + .22 * C.f.rk, .5 * C.f.rk);
@@ -684,11 +803,14 @@ function aim() {
   const w = el.clientWidth, h = el.clientHeight, f = C.f, b = C.base, z = C.z, p = b.pos.clone().lerp(f.pos, z), q = b.q.clone().slerp(hero.g.quaternion, z), fw = lerp(b.w, w, z), fh = lerp(b.h, h, z);
   cam.position.copy(p); cam.quaternion.copy(q); cam.aspect = fw / fh; cam.setViewOffset(fw, fh, 0, 0, w, h);
 }
-function cardOpen(o) {
-  if (!hero) makeHero(); tidy(); if (C) cardClose();
+function openHero(kind, o) {
+  if (!hero) makeHero(); tidy(); catOff(); if (C) cardClose();
   // the page has just made the canvas fill the screen; W and HH still hold the size of the stage
-  C = { ...o, st: 'in', t: 0, z: 0, base: { pos: cam.position.clone(), q: cam.quaternion.clone(), w: W, h: HH }, p: V(), v: V(), pull: 0, says: 0 };
-  hero.g.visible = true; hero.pap.removeFromParent(); hero.rd.g.add(hero.pap); hero.pap.position.set(0, .885, .085); hero.pap.rotation.set(0, 0, 0); hero.pap.scale.setScalar(1); hero.pap.visible = hero.stub.visible = false; hero.point.material.opacity = 0; hero.hand.visible = true;
+  C = { ...o, kind, st: 'in', t: 0, z: 0, base: { pos: cam.position.clone(), q: cam.quaternion.clone(), w: W, h: HH }, p: V(), v: V(), pull: 0, says: 0 };
+  hero.g.visible = true; hero.rd.g.visible = hero.card.visible = kind === 'card'; hero.pap.visible = false; hero.point.material.opacity = 0; if (hero.cg) hero.cg.visible = false; if (hero.pg) hero.pg.visible = hero.ps.sun.visible = false;
+}
+function cardOpen(o) {
+  openHero('card', o); hero.pap.removeFromParent(); hero.rd.g.add(hero.pap); hero.pap.position.set(0, .885, .085); hero.pap.rotation.set(0, 0, 0); hero.pap.scale.setScalar(1); hero.pap.visible = hero.stub.visible = false; hero.point.material.opacity = 0; hero.hand.visible = true;
   hero.map.dispose(); hero.map.image = o.slip; hero.map.needsUpdate = true; placeHero(); fit(); readerScreen('wait', o.total); term.g.visible = false;
   const f = C.f, a = heroAt(0, .4, -.5), c = heroAt(CX + .5, .9, -.6), R = hero.rd.g, K = hero.card; pose('hold'); wait(500, () => pose('rest'), 'card');
   run(700, e => { if (C) { C.z = e; aim(); } }, { ease: E.io, grp: 'card' });
@@ -697,7 +819,7 @@ function cardOpen(o) {
   hero.hand.visible = false; run(340, e => { hero.hand.visible = true; hero.hand.position.y = -1.3 * (1 - e); }, { delay: 640, ease: E.out, grp: 'card' });
 }
 function cardClose() {
-  stop('card'); C = null; if (hero) { hero.g.visible = false; hero.hand.visible = true; } term.g.visible = true; focus = null; cam.clearViewOffset(); W = 0;
+  stop('card'); if (C && C.kind === 'party') shopShow(true); for (const k of kits) if (k && !(pet && pet.k === k)) k.root.removeFromParent(); C = null; if (hero) { hero.g.visible = false; hero.hand.visible = true; } term.g.visible = true; focus = null; cam.clearViewOffset(); W = 0;
 }
 function cardRead() {
   const K = hero.card, R = hero.rd.g, a = C.p.clone(), b = spotR(), s = C.f.rk; C.st = 'read'; C.t = 0; hero.point.material.opacity = 0;
@@ -729,14 +851,14 @@ function give() {
 }
 // finger: 'down', 'move' or 'up'. A tap works too: the card, or the tear, then finishes by itself
 function cardTouch(type, x, y) {
-  if (!C) return; const w = el.clientWidth, h = el.clientHeight;
+  if (!C) return; if (C.kind === 'cash') { cashTouch(type, x, y); return; } if (C.kind === 'party') { partyTouch(type, x); return; } const w = el.clientWidth, h = el.clientHeight;
   if (type === 'down') { C.from = [x, y]; C.far = 0; C.auto = false; } else if (C.from) C.far = max(C.far, Math.hypot(x - C.from[0], y - C.from[1]));
   if (type === 'up') { const tap = C.from && C.far < 16; C.fin = C.from = null; if (C.st === 'wait' && tap) C.auto = true; else if (C.st === 'tear') { if (tap) rip(); } else if (C.st === 'held') give(); C.t = 0; return; }
   if (!C.from) return; C.fin = V((x / w - .5) * w / h, .5 - y / h, 0); C.t = 0;
   if (C.st === 'tear') { C.side = x < C.from[0] ? 1 : -1; C.pull = min(1, C.far / 80); if (C.pull >= 1) rip(); }
 }
 function cardTick(dt) {
-  if (!C) return; const s = dt / 1000, k = C.f.rk, K = hero.card, d = (a, b, q) => lerp(a, b, 1 - exp(-q * s)); C.t += dt;
+  if (!C) return; if (C.kind === 'cash') { C.t += dt; cashTick(dt); return; } if (C.kind === 'party') { partyTick(dt); return; } const s = dt / 1000, k = C.f.rk, K = hero.card, d = (a, b, q) => lerp(a, b, 1 - exp(-q * s)); C.t += dt;
   if (C.st === 'wait') {
     readerScreen('wait', C.total, clock); const goal = home(), to = spotR();
     if (C.auto) goal.copy(to); else if (C.fin) goal.set(C.fin.x, C.fin.y + .22 * k, lerp(.05, to.z, .8));
@@ -758,10 +880,206 @@ function cardTick(dt) {
   }
 }
 
+/* ---------- paying cash: the child takes notes and coins out of the wallet and puts them on the tray ----------
+   Lives in hero.cg, measured in tray widths. The tray shows a pale picture of every note and coin that is needed. */
+const HEARTS = ['#ff5f7a', '#ff8fa8', '#ff3f62'].map(c => new T.Color(c));
+const hearts = (n, x, y, z, s = 1) => { for (let i = 0; i < n; i++) emit('heart', 1, x, y, z, 1.3, 2.7, 1100, { g: 2.6, s, drag: 1, c: HEARTS[i % 3] }); };
+function makeCash() {
+  const g = hero.cg = new T.Group(), o = hero.cs = { gh: new T.Group() }; hero.g.add(g);
+  const t = o.tray = new T.Group(); g.add(t);
+  const rim = rrect(1, .54, .09); rim.holes.push(rrect(.93, .47, .06)); mk(puff(rim, .06, .012), M('#2f9fd8', { roughness: .45 }), 0, 0, .03, t); mk(puff(rrect(.97, .51, .08), .01, .004), M('#2f9fd8', { roughness: .45 }), 0, 0, -.004, t);
+  const nub = tex(512, 260, (c, w, h) => { c.fillStyle = '#7cc9f2'; c.fillRect(0, 0, w, h); for (let y = 0; y < 9; y++) for (let x = 0; x < 17; x++) { const a = 16 + x * 30, b = 14 + y * 29; c.fillStyle = '#62b6e4'; c.beginPath(); c.arc(a + 1.5, b + 2, 6.5, 0, 7); c.fill(); c.fillStyle = '#98d9fa'; c.beginPath(); c.arc(a, b, 6, 0, 7); c.fill(); } });
+  mk(fitUV(new T.ShapeGeometry(rrect(.95, .49, .07), 6), .95, .49), tint(nub, { roughness: .8, rim: 0 }), 0, 0, .006, t).castShadow = false; t.add(o.gh);
+  // price sign
+  const l = new T.Group(); l.position.set(-.26, .34, .06); t.add(l); mk(rbox(.44, .18, .07, .05), M(RED, { roughness: .42 }), 0, 0, 0, l); o.cv = cnv(384, 144, () => { }); o.map = new T.CanvasTexture(o.cv); o.map.encoding = T.sRGBEncoding; const p = new T.Mesh(new T.PlaneGeometry(.38, .1425), flat({ map: o.map })); p.position.z = .037; l.add(p); o.sign = l;
+  // wallet
+  const w = o.wal = new T.Group(), lea = M('#c4713d', { roughness: .62 }), dk = M('#8a4724', { roughness: .8 }), gold = M('#ffc93a', { metalness: .35, roughness: .28 }); g.add(w);
+  mk(puff(rrect(.94, .42, .09), .015, .015), dk, 0, -.01, -.05, w);
+  const f = o.flap = new T.Group(); w.add(f); mk(puff(rrect(.92, .33, .09), .015, .014), lea, 0, .14, 0, f); mk(new T.ShapeGeometry(rrect(.86, .27, .07), 6), M('#f6ddb4', { roughness: .9, rim: 0 }), 0, .14, .0225, f).castShadow = false;
+  const pw = new T.Group(); pw.position.set(0, .15, -.024); f.add(pw); egg(pw, gold, 0, .022, 0, .062, .052, .016); for (const [x, y, r] of [[-.075, -.02, .026], [-.028, -.058, .028], [.028, -.058, .028], [.075, -.02, .026]]) egg(pw, gold, x, y, 0, r, r * 1.15, .013, true);
+  const st = tex(752, 288, (c, W, H) => { c.fillStyle = '#c4713d'; c.fillRect(0, 0, W, H); c.strokeStyle = '#f3c08a'; c.lineWidth = 7; c.setLineDash([20, 13]); c.beginPath(); c.roundRect ? c.roundRect(22, 22, W - 44, H - 44, 54) : c.rect(22, 22, W - 44, H - 44); c.stroke(); });
+  mk(puff(rrect(.94, .36, .09), .03, .018), lea, 0, -.06, .07, w); mk(fitUV(new T.ShapeGeometry(rrect(.94, .36, .09), 8), .94, .36), tint(st, { roughness: .62, rim: .1 }), 0, -.06, .1035, w).castShadow = false;
+  const ring = rrect(.84, .25, .11); ring.holes.push(rrect(.81, .22, .1)); mk(puff(ring, .012, .006), gold, 0, -.06, .112, w); mk(new T.ShapeGeometry(rrect(.82, .23, .1), 8), M('#6b3419', { roughness: .95, rim: 0 }), 0, -.06, .106, w).castShadow = false;
+  // the shop cat's paw that comes for the money
+  const q = o.paw = new T.Group(); g.add(q); q.visible = false; g.traverse(m => { m.castShadow = false; });
+}
+function catPaw(i) { const q = hero.cs.paw, w = CATS[i]; q.clear(); q.arm = mk(lathe([[0, 1], [.04, .97], [.052, .85], [.054, .2], [.06, .02], [0, 0]], 24, 24), M(w.c, { roughness: .78, rim: .42 }), 0, 0, 0, q); egg(q, M(w.m, { roughness: .8, rim: .3 }), 0, .02, .012, .082, .07, .06); for (const x of [-.045, 0, .045]) egg(q, M(w.m, { roughness: .8, rim: .3 }), x, -.034 - (x ? 0 : .01), .028, .03, .032, .03, true); return q; }
+function sign(v, ok) {
+  const c = hero.cs.cv.getContext('2d'), s = '$' + v; c.fillStyle = ok ? '#27c36a' : '#16263a'; c.fillRect(0, 0, 384, 144); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ok ? '#fff' : '#8dffb0'; c.font = `800 ${s.length > 5 ? 84 : 112}px ` + FONT; c.fillText(s, 192, 77); hero.cs.map.needsUpdate = true;
+}
+// one row of notes above one row of coins; every place is {x, y, s, d, n}
+function rows(list, w, one) {
+  const B = list.filter(p => isBill(p.d)), K = list.filter(p => !isBill(p.d)), out = [], bw = B.length ? min(one && !K.length ? .62 : .48, (w - .02 * (B.length - 1)) / B.length) : 0;
+  B.forEach((p, i) => out.push({ ...p, x: (i - (B.length - 1) / 2) * (bw + .02), y: K.length ? .1 : 0, s: bw }));
+  const z = K.map(p => TWD[p.d].mm / 28 * .2), f = min(one && !B.length ? 1.3 : 1, (w - .02 * (K.length - 1)) / z.reduce((a, b) => a + b, 1e-6)); let x = -(z.reduce((a, b) => a + b * f + .02, -.02)) / 2;
+  K.forEach((p, i) => { out.push({ ...p, x: x + z[i] * f / 2, y: B.length ? -.125 : 0, s: .2 * f }); x += z[i] * f + .02; }); return out;
+}
+const TY = .33, WY = -.33, cgAt = (x, y, z) => hero.cg.worldToLocal(V(x, y, z));
+function ghost(p) {
+  const g = new T.Group(), b = isBill(p.d), w = TWD[p.d].w / 160, geo = b ? new T.PlaneGeometry(w, .4375) : new T.CircleGeometry(TWD[p.d].mm / 56, 40);
+  const a = new T.Mesh(geo, flat({ color: '#ffffff', transparent: true, opacity: .75, depthWrite: false })), c = new T.Mesh(geo, flat({ map: b ? billMap(p.d) : coinMap(p.d), transparent: true, opacity: .4, depthWrite: false })); a.scale.setScalar(b ? 1.05 : 1.1); c.position.z = .001; a.renderOrder = 1; c.renderOrder = 2;
+  g.add(a, c); g.a = a; g.c = c; g.position.set(p.x, p.y, .012); g.scale.setScalar(p.s); return g;
+}
+function cashOpen(o) {
+  openHero('cash', o); if (!hero.cg) makeCash(); const cs = hero.cs, g = hero.cg; g.visible = true;
+  for (const p of cs.all || []) g.remove(p.m); cs.gh.clear(); cs.paw.visible = false; cs.sign.scale.setScalar(1); placeHero(); fit(); sign(o.total);
+  C.slots = rows(o.pay, .88, true).map(p => { const m = ghost(p); cs.gh.add(m); return { ...p, m, y: p.y + TY }; });
+  const B = rows(o.pay, .76).filter(p => isBill(p.d)), K = rows(o.pay.filter(p => !isBill(p.d)), .74); B.forEach((p, i) => { const q = i - (B.length - 1) / 2; p.s = .56; p.x = q * min(.2, .5 / B.length); p.y = WY + .215 - abs(q) * .012; p.z = .006 + i * .01; p.r = -q * .06; });
+  K.forEach((p, i) => { p.y = WY - .06 + (i % 2 ? .012 : -.008); p.z = .15; p.r = (i % 3 - 1) * .3; });
+  C.ps = [...B, ...K].map(h => { const m = money(h.d, h.n); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); m.visible = false; g.add(m); return { d: h.d, n: h.n, h, m, st: 'in', p: V(h.x, h.y, h.z) }; }); cs.all = [...C.ps];
+  const a = cgAt(CX + .5, .9, -.6), w = cs.wal, t = cs.tray; pose('hold'); wait(500, () => pose('rest'), 'card');
+  run(700, e => { if (C) { C.z = e; aim(); } }, { ease: E.io, grp: 'card' });
+  run(560, e => { t.position.set(0, lerp(-1.2, TY, e), 0); t.rotation.x = -.6 * (1 - e); }, { delay: 120, ease: E.back, grp: 'card' }); t.position.y = -2;
+  flap(0); w.scale.setScalar(.001); run(640, (e, k) => { w.position.lerpVectors(a, V(0, WY, 0), e); w.scale.setScalar(lerp(.1, 1, e)); w.rotation.z = .6 * (1 - k); }, { delay: 260, ease: E.out, grp: 'card', end: () => C.on('open') });
+  run(380, flap, { delay: 960, ease: E.io, grp: 'card' });
+  C.ps.forEach((p, i) => { const b = isBill(p.d), h = p.h; run(b ? 340 : 260, e => { p.m.visible = true; p.m.position.set(h.x, b ? lerp(h.y - .24, h.y, e) : h.y + .12 * (1 - e), h.z); p.m.rotation.z = h.r; p.m.scale.setScalar(b ? h.s : max(.001, h.s * e)); }, { delay: 1260 + i * 90, ease: b ? E.out : E.back, grp: 'card', end: () => { C.on(b ? 'paper' : 'tink'); } }); });
+  wait(1640 + C.ps.length * 90, () => { C.st = 'wait'; C.t = 0; }, 'card');
+}
+function flap(k) { const f = hero.cs.flap; f.rotation.x = PI * (1 - k) * .985; f.position.set(0, .175, lerp(.135, -.06, k)); }
+const slotFor = p => C.slots.filter(s => !s.by && s.d === p.d && s.n === p.n).sort((a, b) => Math.hypot(a.x - p.p.x, a.y - p.p.y) - Math.hypot(b.x - p.p.x, b.y - p.p.y))[0];
+function put(p) {
+  const s = slotFor(p), a = p.m.position.clone(), s0 = p.m.scale.x, r0 = p.m.rotation.z, b = V(s.x, s.y, .03); s.by = p; p.st = 'fly'; C.hold = null; const far = min(1, a.distanceTo(b) / .5);
+  run(130 + 240 * far, (e, k) => { p.m.position.lerpVectors(a, b, e); p.m.position.z += .16 * far * sin(k * PI); p.m.scale.setScalar(lerp(s0, s.s, e)); p.m.rotation.z = r0 * (1 - e); }, { ease: E.io, grp: 'card', end: () => {
+    p.st = 'on'; p.slot = s; s.m.visible = false; C.t = 0; C.on('drop', p.d * p.n, isBill(p.d)); const w = hero.cg.localToWorld(b.clone()); emit('star', 9, w.x, w.y, w.z + .2, 1.5, 1.9, 600, { g: 5, s: .8 });
+    run(260, (_, k) => { hero.cs.tray.position.y = TY - .012 * sin(k * PI); p.m.scale.setScalar(s.s * (1 + .12 * sin(k * PI))); }, { grp: 'card' }); happy(true, 600);
+    if (C.slots.every(q => q.by && q.by.st === 'on')) { C.st = 'full'; hero.point.material.opacity = 0; C.on('full'); wait(1050, () => C.egg == null ? sum() : steal(sum), 'card'); }
+  } });
+}
+// surprise: the cat looks over the tray, pulls the money away, and gives it back
+function steal(then) {
+  const k = kitty(C.egg), R = k.root, p = [...C.ps].reverse()[0], q = catPaw(C.egg), at = p.m.position.clone(), X = at.x > 0 ? -.24 : .26, yUp = TY + .135, top = V(X * .55 + at.x * .45, TY + .16, .2); C.pet = k; hero.cs.sign.scale.setScalar(X < 0 ? .001 : 1);
+  R.removeFromParent(); hero.cg.add(R); R.scale.setScalar(.15); R.rotation.set(0, 0, 0); k.pose = POSE.rest; k.happy = false; const dy = e => { R.position.set(X, lerp(TY - .25, yUp, e), -.16); }; dy(0);
+  const paw = (x, y) => { const dx = X * .72 - x, dy = TY + .285 - y; q.position.set(x, y + .02, .16); q.rotation.z = Math.atan2(-dx, dy); q.arm.scale.y = max(.08, Math.hypot(dx, dy)); };
+  run(420, dy, { ease: E.back, grp: 'card', end: () => { C.on('cat', C.egg); k.talkT = 500; } });
+  run(360, e => { q.visible = true; paw(lerp(X * .72, at.x, e), lerp(TY + .22, at.y, e)); }, { delay: 820, ease: E.io, grp: 'card' });
+  run(480, e => { p.m.position.lerpVectors(at, top, e); p.m.rotation.z = .25 * e; paw(p.m.position.x, p.m.position.y); }, { delay: 1300, ease: E.io, grp: 'card', end: () => { k.happy = true; C.on('cat', C.egg); const w = hero.cg.localToWorld(V(X, TY + .45, 0)); hearts(6, w.x, w.y, w.z, 1.1); } });
+  run(800, (_, t) => { p.m.rotation.z = .25 + .12 * sin(t * 22); }, { delay: 1800, grp: 'card' });
+  run(420, e => { p.m.position.lerpVectors(top, at, e); p.m.rotation.z = .25 * (1 - e); paw(p.m.position.x, p.m.position.y); }, { delay: 2650, ease: E.io, grp: 'card', end: () => C.on('tink') });
+  run(300, e => { paw(lerp(at.x, X * .72, e), lerp(at.y, TY + .22, e)); }, { delay: 3150, ease: E.in, grp: 'card', end: () => { q.visible = false; } });
+  run(320, e => dy(1 - e), { delay: 3300, ease: E.in, grp: 'card', end: () => { k.happy = false; R.removeFromParent(); C.pet = null; hero.cs.sign.scale.setScalar(1); then(); } });
+}
+// all there: the money goes into the drawer, change comes back, the wallet closes
+function sum() {
+  C.st = 'sum'; sign(C.pays, true); C.on('sum'); happy(true, 1600); run(420, (_, k) => { hero.cs.tray.position.y = TY + .05 * abs(sin(k * PI * 2)) * (1 - k); }, { grp: 'card' });
+  wait(C.change.length ? 1900 : 1700, () => { drawer(true); C.on('drawer'); const L = C.ps; L.forEach((p, i) => bank(p, i * 110)); if (!C.change.length) { out(); return; } wait(700 + L.length * 110, back, 'card'); }, 'card');
+}
+function bank(p, delay) {
+  const a = p.m.position.clone(), b = cgAt(1.16, .42, .42), s = p.m.scale.x;
+  run(520, (e, k) => { p.m.position.lerpVectors(a, b, e); p.m.position.y += .16 * sin(k * PI); p.m.position.z += .2 * sin(k * PI); p.m.rotation.x = -1.1 * e; p.m.scale.setScalar(s * lerp(1, isBill(p.d) ? .55 : .6, e)); }, { delay, ease: E.io, grp: 'card', end: () => { p.m.visible = false; C.on('tink'); } });
+}
+function back() {
+  const L = rows(C.change, .88, true), a = cgAt(1.16, .42, .42); C.on('change', C.pays - C.total); sign(C.pays - C.total);
+  L.forEach((h, i) => {
+    const m = money(h.d, h.n), b = V(h.x, h.y + TY, .03), w = isBill(h.d) ? V(0, WY - .05, .01) : V(h.x * .8, WY - .06, .15); m.visible = false; hero.cg.add(m); hero.cs.all.push({ m }); m.traverse(q => { if (q.isMesh) q.castShadow = true; });
+    run(460, (e, k) => { m.visible = true; m.position.lerpVectors(a, b, e); m.position.y += .14 * sin(k * PI); m.position.z += .12 * sin(k * PI); m.scale.setScalar(lerp(h.s * .5, h.s, e)); }, { delay: 300 + i * 260, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
+    run(420, (e, k) => { m.position.lerpVectors(b, w, e); m.position.z += .16 * sin(k * PI); m.scale.setScalar(lerp(h.s, min(h.s, isBill(h.d) ? .5 : .16), e)); }, { delay: 2300 + L.length * 260 + i * 160, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
+  });
+  wait(2800 + L.length * 420, out, 'card');
+}
+function out() {
+  C.st = 'out'; const cs = hero.cs, w = cs.wal, t = cs.tray, a = V(0, WY, 0), b = cgAt(CX + .35, .85, -.55), L = cs.all.slice(C.ps.length);
+  run(320, e => flap(1 - e), { ease: E.io, grp: 'card', end: () => { L.forEach(p => { p.m.visible = false; }); C.on('shut'); } }); pose('hug');
+  run(560, (e, k) => { w.position.lerpVectors(a, b, e); w.position.y += .12 * sin(k * PI); w.scale.setScalar(max(.001, lerp(1, .12, e))); }, { delay: 380, ease: E.io, grp: 'card', end: () => { w.scale.setScalar(.001); happy(true, 1500); } });
+  run(460, e => { t.position.y = lerp(TY, -1.5, e); }, { delay: 320, ease: E.in, grp: 'card' });
+  run(760, e => { C.z = 1 - e; aim(); }, { delay: 520, ease: E.io, grp: 'card', end: () => { const on = C.on; cardClose(); coins(14); lamp(); on('back'); } });
+}
+// which piece is under the finger: forgiving, because small fingers are not exact
+function pickCash(x, y) {
+  const L = C.ps.filter(p => p.st === 'in'); if (!L.length) return null;
+  if (y > .08) { const s = C.slots.filter(q => !q.by).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; return s && L.find(p => p.d === s.d && p.n === s.n); }
+  const far = p => { const b = isBill(p.d), m = p.m.position; return b ? Math.hypot(max(0, abs(x - m.x) - p.h.s * .16), max(0, m.y - .06 - y, y - m.y - .14)) - p.h.z * .5 : Math.hypot(x - m.x, y - m.y) - .05; };
+  return L.sort((a, b) => far(a) - far(b))[0];
+}
+function cashTouch(type, x, y) {
+  const g = hero.cg, w = el.clientWidth, h = el.clientHeight, X = ((x / w - .5) * w / h - g.position.x) / g.scale.x, Y = (.5 - y / h - g.position.y) / g.scale.x, p = C.hold;
+  if (type === 'down') {
+    if (C.pet && abs(X - C.pet.root.position.x) < .2 && Y > TY + .1) { C.on('cat', C.egg); C.pet.happy = true; return; }
+    if (C.st !== 'wait') return; if (p) { p.st = 'in'; C.hold = null; } C.far = 0; C.from = [x, y]; C.fin = V(X, Y); C.t = 0; const q = pickCash(X, Y); if (q) { q.st = 'drag'; C.hold = q; C.on('grab'); q.tap = Y > .08; } return;
+  }
+  if (!p || !C.from) { C.from = C.fin = null; return; } C.far = max(C.far, Math.hypot(x - C.from[0], y - C.from[1])); C.t = 0;
+  if (type === 'move') { C.fin = V(X, Y); return; }
+  C.from = C.fin = null; if (C.far < 16 || p.tap || Y > -.06 || p.m.position.y > p.h.y + .14) put(p); else { p.st = 'in'; C.hold = null; }
+}
+function cashTick(dt) {
+  const s = dt / 1000, d = (a, b, q) => lerp(a, b, 1 - exp(-q * s)), H = hero.point, p = C.hold; if (C.st !== 'wait') { H.material.opacity = 0; return; }
+  let show = null;
+  for (const q of C.ps) if (q.st === 'in' || q.st === 'drag') {
+    const h = q.h, m = q.m, up = q.st === 'drag' && C.fin && !q.tap, idle = q.st === 'in' && C.t > 1600, gx = up ? C.fin.x : h.x, gy = up ? C.fin.y + .07 : h.y, ox = m.position.x; if (idle && !show) show = q;
+    m.position.set(d(ox, gx, up ? 22 : 10), d(m.position.y, gy + (q === show ? .03 * max(0, sin(C.t / 180)) : 0), up ? 22 : 10), d(m.position.z, up ? .3 : h.z, up ? 26 : 9)); q.p.copy(m.position);
+    m.rotation.z = d(m.rotation.z, up ? max(-.4, min(.4, (ox - m.position.x) / max(s, .004) * .3)) : h.r, 10); m.scale.setScalar(d(m.scale.x, h.s * (up ? 1.12 : 1), 12));
+    if (up) { const z = slotFor(q); if (z && C.far > 16 && Math.hypot(m.position.x - z.x, m.position.y - z.y) < .17) put(q); }
+  }
+  const g = .5 + .5 * sin(clock / 220); for (const z of C.slots) { const on = p && !z.by && z.d === p.d && z.n === p.n; z.m.a.material.opacity = z.by ? .3 : on ? .75 + .25 * g : .6 + .12 * g; z.m.c.material.opacity = on ? .55 : .4; z.m.scale.setScalar(z.s * (on ? 1 + .05 * g : 1)); }
+  if (show && !p) {
+    const z = slotFor(show), q = ((C.t - 1600) % 2400) / 2400, e = E.io(min(1, q * 1.5)), y0 = isBill(show.d) ? show.h.y + .06 : show.h.y, b = hero.cg; H.material.opacity = sin(min(1, q * 1.08) * PI) ** .6; H.scale.setScalar(.24 * b.scale.x); H.position.set(b.position.x + lerp(show.h.x, z.x, e) * b.scale.x + .03 * b.scale.x, b.position.y + (lerp(y0, z.y, e) - .1) * b.scale.x, .25);
+    if (C.t > 8000 * (C.says + 1) && C.says < 3) { C.says++; C.on('hint'); }
+  } else H.material.opacity = 0;
+  const w = hero.cg.localToWorld((p ? p.m.position : V(0, TY, 0)).clone()); focus = { x: w.x, y: w.y };
+}
+
+/* ---------- cats: three that dance, and one that turns up in the shop ---------- */
+let pet = null;
+function catOff() { stop('pet'); if (pet) { pet.k.root.removeFromParent(); pet = null; focus = null; } }
+function catIn(kind, i, s) { const k = kitty(i), R = k.root; R.removeFromParent(); R.scale.setScalar(s); R.rotation.set(0, 0, 0); k.pose = POSE.rest; k.happy = false; k.sway = 0; k.talkT = 0; k.legs.forEach(l => l.rotation.set(0, 0, 0)); sc.add(R); pet = { k, kind, i }; return k; }
+function catJoy(k, ms = 1200) { k.happy = true; const id = k.hid = (k.hid || 0) + 1; wait(ms, () => { if (k.hid === id) k.happy = false; }); }
+// 'peek': looks out from behind the register. 'ride': hops along the belt and gets scanned
+function cat(kind, i = 0) {
+  if (C || pet || !who) return false; i = ((i % 3) + 3) % 3;
+  if (kind === 'peek') {
+    const k = catIn(kind, i, .56), R = k.root, at = e => R.position.set(1.16, lerp(.15, 1.4, e), -1.16); at(0);
+    run(520, at, { ease: E.back, grp: 'pet', end: () => { cb.cat('peek', i); k.talkT = 600; focus = { x: 1.16, y: 2 }; } });
+    run(3600, (_, t) => { R.rotation.z = .1 * sin(t * 18); }, { delay: 1100, grp: 'pet' }); run(380, e => at(1 - e), { delay: 5200, ease: E.in, grp: 'pet', end: catOff }); return true;
+  }
+  const k = catIn(kind, i, .5), R = k.root, f = focus = { x: -3, y: .6 }, hop = (a, b, z0, z1, n, d, delay, end) => run(d, (_, t) => { const p = abs(sin(t * n * PI)); R.position.set(lerp(a, b, t), .08 + p * .3, lerp(z0, z1, t)); R.rotation.set(0, .9 * (t < .9 ? 1 : (1 - t) * 10), .08 * cos(t * n * PI)); k.legs.forEach((l, q) => { l.rotation.x = (q ? 1 : -1) * p * .7; }); f.x = R.position.x; }, { delay, grp: 'pet', end });
+  const x0 = -halfW - .7; R.position.set(x0, 0, IZ);
+  hop(x0, SX, IZ, IZ, 6, 1500, 0, () => {
+    cb.cat('ride', i); burst('♥', SX - .05, 2.35, IZ + .3); hearts(7, SX, 1, IZ + .4); k.pose = POSE.cheer; catJoy(k, 2300); happy(true, 2000);
+    run(420, (_, t) => { beam.material.opacity = sin(t * PI) * .9; line.material.opacity = min(1, sin(t * PI) * 2); line.position.y = 1.05 - abs(t * 2 - 1) * .9 + .05; glow.emissiveIntensity = .55 + sin(t * PI) * 1.4; }, { grp: 'beam', end: () => { beam.material.opacity = line.material.opacity = 0; glow.emissiveIntensity = .55; } });
+    run(1500, (_, t) => { R.position.y = .08 + abs(sin(t * 3 * PI)) * .34 * (1 - t * .3); R.rotation.y = t > .34 && t < .67 ? (t - .34) / .33 * PI * 2 : 0; }, { delay: 250, grp: 'pet' });
+  });
+  wait(3700, () => { k.pose = POSE.rest; hop(SX, halfW + .9, IZ, 1.0, 5, 1300, 0, catOff); }, 'pet'); return true;
+}
+function petHit() { const { k } = pet, R = k.root, y = R.position.y; catJoy(k); hearts(8, R.position.x, y + 1.2, R.position.z + .5); k.body.position.y = 0; run(520, (_, t) => { k.body.position.y = abs(sin(t * 2 * PI)) * .5 * (1 - t * .4); }, { end: () => { k.body.position.y = 0; } }); return pet.i; }
+
+function makeParty() {
+  const g = hero.pg = new T.Group(), o = hero.ps = { lamps: [] }; hero.g.add(g);
+  const sun = tex(1024, 1024, (c) => { c.translate(512, 512); for (let i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#ff9ec4' : '#ffc1da'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 760, i * PI / 12, (i + 1.02) * PI / 12); c.fill(); } const r = c.createRadialGradient(0, 0, 0, 0, 0, 330); r.addColorStop(0, 'rgba(255,250,214,1)'); r.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = r; c.fillRect(-512, -512, 1024, 1024); });
+  o.sun = new T.Mesh(new T.CircleGeometry(2, 64), flat({ map: sun })); o.sun.position.z = -.36; hero.g.add(o.sun);
+  const f = o.floor = new T.Group(); g.add(f); mk(lathe([[0, 0], [.5, 0], [.53, -.02], [.53, -.07], [.5, -.09], [0, -.09]], 64, 0, true), M('#b78bf5', { roughness: .4 }), 0, 0, 0, f); mk(new T.CircleGeometry(.47, 64).rotateX(-PI / 2), M('#ffe27a', { roughness: .35, rim: 0 }), 0, .002, 0, f); mk(new T.CircleGeometry(.3, 64).rotateX(-PI / 2), M('#fff3c2', { roughness: .35, rim: 0 }), 0, .004, 0, f);
+  for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2, m = new T.Mesh(BALLS, flat({ color: '#ffffff' })); m.scale.setScalar(.018); m.position.set(cos(a) * .532, -.045, sin(a) * .532); f.add(m); o.lamps.push(m); }
+  o.sh = [0, 1, 2].map(() => shade(f, .3, .2, .008)); f.traverse(m => { m.castShadow = false; });
+}
+function layParty() { const a = C.f.a, up = C.f.up, k = up ? min(1.1, a / .46) : 1, o = hero.ps; hero.pg.position.set(0, up ? -.27 : -.33, 0); hero.pg.rotation.x = .24; hero.pg.scale.setScalar(1); o.floor.scale.set(up ? .46 * k : 1, up ? .6 : .8, up ? .44 : .5); C.spot = up ? [[0, 0, .13, .128 * k], [-.122 * k, .0, -.05, .098 * k], [.122 * k, .0, -.05, .098 * k]] : [[0, 0, .1, .185], [-.34, 0, -.04, .16], [.34, 0, -.04, .16]]; }
+const BEAT = 400, BEATS = 34;
+function partyOpen(o) {
+  openHero('party', o); if (!hero.pg) makeParty(); const p = hero.ps; hero.pg.visible = p.sun.visible = true; placeHero(); fit(); C.hop = [0, 0, 0]; C.cats = [0, 1, 2].map(i => kitty(i));
+  C.cats.forEach((k, i) => { const R = k.root; R.removeFromParent(); hero.pg.add(R); R.rotation.set(0, 0, 0); k.happy = i === 0; k.pose = POSE.cheer; R.position.set(0, -9, 0); });
+  p.sun.scale.setScalar(.001); hero.pg.scale.setScalar(.001); run(520, e => { p.sun.scale.setScalar(max(.001, e)); }, { ease: E.out, grp: 'card', end: () => { shopShow(false); } }); run(480, e => hero.pg.scale.setScalar(max(.001, e)), { delay: 260, ease: E.back, grp: 'card' });
+  run(500, e => { C.z = e; aim(); }, { grp: 'card' }); wait(700, () => { C.st = 'dance'; C.t = 0; C.on('music'); }, 'card');
+}
+function shopShow(b) { for (const o of [reg.g, bag.g, term.g, who && who.root]) if (o) o.visible = b; }
+function partyTick(dt) {
+  const s = dt / 1000; C.t += dt; const b = C.st === 'dance' ? C.t / BEAT : clock / BEAT, sec = Math.floor(b / 8) % 4, e = Math.floor(b) % 2, o = hero.ps, UP = [-2.75, .7], DN = [-.9, .25], MID = [-1.75, .1]; o.sun.rotation.z -= s * .22;
+  C.cats.forEach((k, i) => {
+    const [x, y, z, c] = C.spot[i], R = k.root, h = C.hop[i] = max(0, C.hop[i] - s / .55), jump = sin(h * PI) * 1.1, p = abs(sin(b * PI)), fl = i === 2 ? 1 - e : e; let ry = 0, rz = 0, dy = p * .16, dx = 0;
+    if (sec === 0) { rz = .15 * sin(b * PI + (i ? PI : 0)); k.pose = fl ? [UP, DN] : [DN, UP]; }
+    if (sec === 1) { ry = .5 * sin(b * PI / 2); dx = .3 * sin(b * PI / 2); k.pose = fl ? [MID, DN] : [DN, MID]; }
+    if (sec === 2) { const q = (b + 8 - i * .5) % 4 / 4; ry = E.io(min(1, q * 1.6)) * PI * 2; k.pose = [UP, UP]; dy = p * .22; }
+    if (sec === 3) { k.pose = POSE.cheer; dy = p * .5; rz = .1 * sin(b * PI); }
+    if (h) { k.pose = POSE.cheer; ry += (1 - h) * PI * 2; }
+    R.scale.setScalar(c * (1 + .03 * sin(b * PI * 2))); R.position.set(x + dx * c, y + (dy + jump) * c, z); R.rotation.set(0, ry, rz); k.legs.forEach((l, q) => { l.rotation.x = (sec === 1 || sec === 3 ? .55 : .25) * sin(b * PI + q * PI); }); k.happy = h > 0 || sec === 3 || (Math.floor(b / 4) + i) % 3 === 0; if (!k.happy) k.talkT = 200;
+    const m = o.sh[i], q = 1 - .35 * min(1, dy + jump); m.position.set(x / o.floor.scale.x, .008 + i * .0005, z / o.floor.scale.z); m.scale.set(2 * c / o.floor.scale.x * q, 1.5 * c / o.floor.scale.z * q, 1);
+  });
+  o.lamps.forEach((m, i) => m.material.color.copy(PARTY[(i + Math.floor(b)) % 6]));
+  if (C.st === 'dance') { const n = Math.floor(b); if (n !== C.n) { C.n = n; const v = hero.g.localToWorld(V((random() - .5) * C.f.a * .9, -.1 + random() * .3, .1)); if (n % 2) hearts(2, v.x, v.y, v.z, 1.5); else emit('star', 3, v.x, v.y, v.z, 1.2, 2.6, 900, { g: 4, s: 1.4 }); if (n % 8 === 0) for (const q of [-1, 1]) { const c = hero.g.localToWorld(V(q * C.f.a * .45, .05, 0)); emit('conf', 22, c.x, c.y, c.z, 1.6, 4.2, 2400, { g: 4, dx: -q * .8, drag: 1, s: .8 }); } } if (b > BEATS) partyOut(); }
+}
+function partyOut() { if (C.st === 'out') return; C.st = 'out'; shopShow(true); const o = hero.ps; run(420, e => { o.sun.scale.setScalar(max(.001, 1 - e)); hero.pg.scale.setScalar(max(.001, 1 - e)); }, { ease: E.in, grp: 'card' }); run(480, e => { C.z = 1 - e; aim(); }, { delay: 120, ease: E.io, grp: 'card', end: () => { const on = C.on; cardClose(); on('back'); } }); }
+function partyTouch(type, x) { if (type !== 'down' || C.st === 'out') return; const w = el.clientWidth, X = (x / w - .5) * w / el.clientHeight, L = C.spot.map((p, i) => [abs(p[0] - X) * (i ? 1 : 1.25), i]).sort((a, b) => a[0] - b[0]), i = L[0][1]; if (C.hop[i] < .4) C.hop[i] = 1; const v = C.cats[i].head.getWorldPosition(V()); hearts(6, v.x, v.y + .3, v.z + .6, 1.4); C.on('cat', i); }
+
 /* ---------- touch on the stage ---------- */
 function poke(px, py) {
   const r = el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((px - r.left) / r.width * 2 - 1, 1 - (py - r.top) / r.height * 2), cam);
-  const hit = o => ray.intersectObject(o, true)[0], L = [['bag', bag.g], ['reg', reg.g], ['cust', who && who.root]].map(([k, o]) => [k, o && hit(o)]).filter(a => a[1]).sort((a, b) => a[1].distance - b[1].distance)[0];
+  const hit = o => ray.intersectObject(o, true)[0], L = [['cat', pet && pet.k.root], ['bag', bag.g], ['reg', reg.g], ['cust', who && who.root]].map(([k, o]) => [k, o && hit(o)]).filter(a => a[1]).sort((a, b) => a[1].distance - b[1].distance)[0];
   const p = L ? L[1].point : ray.ray.at(13, V()); ptr = { x: p.x, y: p.y, t: clock + 1400 }; emit('star', 7, p.x, p.y, p.z + .3, 1.7, 1.9, 560, { g: 5 });
   if (L && L[0] === 'bag') squash(bag.b, .24);
   return L ? L[0] : '';
@@ -771,7 +1089,7 @@ function poke(px, py) {
 function size(w, h) { W = w; HH = h; R3.setPixelRatio(min(pr, sqrt(2.6e6 / (w * h)))); R3.setSize(w, h, false); }
 function fit() {
   const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
-  if (C) { size(w, h); placeHero(); aim(); if (C.st === 'wait' || C.st === 'tear') { hero.rd.g.position.set(C.f.rx, C.f.ry, 0); hero.rd.g.scale.setScalar(C.f.rk); } draw(); return; }
+  if (C) { size(w, h); placeHero(); aim(); if (C.kind === 'card') if (C.st === 'wait' || C.st === 'tear') { hero.rd.g.position.set(C.f.rx, C.f.ry, 0); hero.rd.g.scale.setScalar(C.f.rk); } draw(); return; }
   const a = w / h, t = Math.tan(cam.fov * PI / 360), vw = 6.3, vh = 4.6, d = max(vw / 2 / t / a, vh / 2 / t), hh = d * t; halfW = hh * a;
   const low = -.72, cy = low + hh, el2 = .3; cam.aspect = a; cam.position.set(0, cy + sin(el2) * d, cos(el2) * d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); size(w, h); draw();
 }
@@ -794,10 +1112,12 @@ window.Shop3D = {
       const c = R3.domElement; c.addEventListener('webglcontextrestored', () => { sc.environment = room(R3); }); box.prepend(c); return true;
     } catch (e) { console.warn('3D off', e); return false; }
   },
-  power, enter, item, pay, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cardTouch, cardClose, cardState: () => C && C.st, slipReady: () => { if (hero) hero.map.needsUpdate = true; },
+  power, enter, item, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', cardState: () => C && C.st,
+  // where the loose money and its places are on the page, for tests
+  cashAt: () => { const g = hero.cg, h = el.clientHeight, w = el.clientWidth, f = (x, y) => ({ x: w / 2 + (g.position.x + x * g.scale.x) * h, y: h / 2 - (g.position.y + y * g.scale.x) * h }); return { in: C.ps.filter(p => p.st === 'in').map(p => ({ d: p.d, ...f(p.h.x, p.h.y + (isBill(p.d) ? .08 : 0)), to: f(slotFor(p).x, slotFor(p).y) })) }; }, slipReady: () => { if (hero) hero.map.needsUpdate = true; },
   isOpen: () => !!reg.open,
   info: () => ({ ...R3.info.render, pr, slow, programs: R3.info.programs.length }),
   step(ms) { for (let i = 0; i < ms; i += 16) advance(16); draw(); },
-  kit: { T, M, mk, rbox, lathe, egg, wire, puff, star, heart, shapeFrom, rrect, tex, cnv, flat, tint, face, good, note, card, coinMesh, animal, WHO, register, room, lights, makeRenderer, GOODS, WHITE, BLACK, V, warp, paint, step, FONT, soft, eye, cheek, tote }
+  kit: { T, M, mk, rbox, lathe, egg, wire, puff, star, heart, shapeFrom, rrect, tex, cnv, flat, tint, face, good, note, card, coinMesh, animal, WHO, CATS, kitty, register, room, lights, makeRenderer, GOODS, WHITE, BLACK, V, warp, paint, step, FONT, soft, eye, cheek, tote, bill, coinBig, billMap, coinMap, money, TWD }
 };
 })();
