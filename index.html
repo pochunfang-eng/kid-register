@@ -284,9 +284,9 @@ html.lock .card{display:block;padding:6px;border-radius:20px;aspect-ratio:1}
 html.lock .ic{width:100%;height:100%;border-radius:14px}
 html.lock .ic .a3{width:100%;height:100%}
 html.lock .pad{display:none}
-/* with a scanner gun the child scans real things: no shelf, so the shop scene takes the space */
-html.lock.gun .rcpt{display:none}
-@media(orientation:portrait){html.lock.gun .main{grid-template-rows:minmax(0,1fr)}}
+/* unseen field that catches the Bluetooth scanner's keys: iOS may send a page no keys at all unless a field has the focus */
+#gunIn{position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none;caret-color:transparent}
+html.lock #gunIn{-webkit-user-select:text;user-select:text}
 html.lock .lines,html.lock .shelf,html.lock .sheet{touch-action:pan-y;overscroll-behavior:contain}
 /* aisles: tabs on top, one page per aisle swiped sideways */
 html.lock .shelf,html.lock .pages,html.lock .aisles{touch-action:pan-x pan-y}
@@ -441,7 +441,8 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
       <h3>相機和掃描槍</h3>
       <ul>
         <li>按「相機掃描」，把條碼放進框框裡就會「嗶」。同一個商品要再掃一次，先移開再對準。第一次會問能不能用相機，請按「允許」。</li>
-        <li>藍牙掃描槍選「HID／鍵盤模式」的款式，在 iPhone 的「設定 › 藍牙」配對後就能直接掃。</li>
+        <li>藍牙掃描槍要設成「HID／鍵盤模式」，在 iPhone 的「設定 › 藍牙」配對。第一次用：先按一次「掃描」，再用掃描槍掃一個條碼，收銀機就會記住這台有掃描槍，之後兒童鎖畫面按「掃描」不會開相機。要改回相機，按上方「掃描槍：有」。</li>
+        <li>掃了沒反應：先點一下畫面再掃。還是沒有，就打開「備忘錄」掃一次，有跑出數字或注音符號才是鍵盤模式；什麼都沒有的話，照掃描槍說明書切換到「HID」。</li>
         <li>連著掃描槍時 iPhone 的螢幕鍵盤可能不會出現：多數掃描槍連按兩下按鈕可以叫出鍵盤，或先關掉掃描槍再打字。</li>
       </ul>
     </article>
@@ -525,7 +526,9 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
   </form>
 </div>
 
-<div class="camov" id="camOv" hidden role="dialog" aria-modal="true" aria-label="相機掃描">
+<input id="gunIn" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-hidden="true">
+
+<div class="camov" id="camOv" hidden role="dialog" aria-label="相機掃描">
   <video id="camV" playsinline muted autoplay></video>
   <div class="win" id="win" aria-hidden="true"><i></i></div>
   <div class="camtop" id="camMsg">把條碼放進框框裡</div>
@@ -1074,19 +1077,50 @@ $('#pad').addEventListener('click',e=>{
 });
 
 /* ---------- barcode scanner gun (it types like a keyboard) ---------- */
-let buf='',bt=0;
-const busy=()=>!$('#ov').hidden||!$('#pd').hidden;
-function commitBuf(){clearTimeout(bt);const c=buf;buf='';if(c)route(c,'gun')}
+let buf='',bt=0,gunOn=LS.get('kp.gun',false);
+const gunIn=$('#gunIn'),busy=()=>!$('#ov').hidden||!$('#pd').hidden||!$('#sy').hidden;
+// with a Zhuyin keyboard the 4 key arrives as "ˋ": then go by where the key sits, not by what it typed
+function keyChar(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return '';
+  if(/^[0-9A-Za-z\-]$/.test(e.key))return e.key;
+  const c=e.code||'';let m;
+  if((m=/^Numpad(\d)$/.exec(c))||!e.shiftKey&&(m=/^Digit(\d)$/.exec(c)))return m[1];
+  if(m=/^Key([A-Z])$/.exec(c))return e.shiftKey?m[1]:m[1].toLowerCase();
+  return c==='NumpadSubtract'||c==='Minus'&&!e.shiftKey?'-':'';
+}
+// keep the unseen field focused while a scanner is in use, or while the camera is open (the first scan may come then).
+// iOS only connects the keys to a field focused during a tap, so a tap focuses it again until a key has come through
+let heard=false,keyT=0;
+function aim(tap){
+  const a=document.activeElement;
+  if(!(gunOn||cam)||document.hidden||busy())return;
+  if(a===gunIn){if(tap!==true||heard||buf)return;gunIn.blur()}else if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  gunIn.focus({preventScroll:true});focusChip();
+}
+function setGun(on){gunOn=on;LS.set('kp.gun',on);applyGun();if(on)aim();else gunIn.blur();focusChip()}
+function commitBuf(){
+  clearTimeout(bt);const c=buf;buf='';if(!c)return;
+  closeCam();route(c,'gun');
+  if(!gunOn&&c.length>5){setGun(true);toast('收到掃描槍了！以後兒童鎖畫面按「掃描」不會再開相機')}
+}
+function feed(t){buf+=t;clearTimeout(bt);bt=setTimeout(()=>{if([8,12,13].includes(buf.length)&&/^\d+$/.test(buf))commitBuf();else buf=''},300)}
 document.addEventListener('keydown',e=>{
   const t=e.target;
   if(e.key==='Escape'){if(cam){closeCam();return}if(busy()){closeAll();return}}
-  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)||busy())return;
-  if(/^[0-9A-Za-z\-]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){prime();buf+=e.key;clearTimeout(bt);bt=setTimeout(()=>{if([8,12,13].includes(buf.length)&&/^\d+$/.test(buf))commitBuf();else buf=''},300);e.preventDefault();return}
+  const k=keyChar(e);
+  if(t===$('#pdC')&&k&&k!==e.key){e.preventDefault();t.setRangeText(k,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(t&&t!==gunIn&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)||busy())return;
+  if(t===gunIn)heard=true;
+  if(k){prime();feed(k);keyT=Date.now();e.preventDefault();return}
   if((e.key==='Enter'||e.key==='Tab')&&buf){e.preventDefault();commitBuf()}
 });
-function focusChip(){const on=document.hasFocus();$('#chip').classList.toggle('on',on);$('#chipT').textContent=on?'掃描槍已就緒':'點一下畫面，掃描槍才收得到'}
-addEventListener('focus',focusChip);addEventListener('blur',focusChip);
-$('#chip').addEventListener('click',()=>{try{window.focus()}catch(e){}focusChip();prime()});
+// keyboards that only report finished text (some Android ones) land here
+for(const ev of ['input','compositionend'])gunIn.addEventListener(ev,e=>{if(e.isComposing)return;const t=gunIn.value.replace(/[^0-9A-Za-z\-]/g,'');gunIn.value='';if(t&&!busy()&&Date.now()-keyT>1000)feed(t)});
+gunIn.addEventListener('blur',()=>{heard=false;setTimeout(aim,60)});
+for(const ev of ['touchend','click'])document.addEventListener(ev,()=>aim(true),{passive:true});
+function focusChip(){const on=document.hasFocus()&&(!gunOn||document.activeElement===gunIn);$('#chip').classList.toggle('on',on);$('#chipT').textContent=on?'掃描槍已就緒':'點一下畫面，掃描槍才收得到'}
+addEventListener('focus',()=>{aim();focusChip()});addEventListener('blur',focusChip);
+$('#chip').addEventListener('click',()=>{try{window.focus()}catch(e){}aim();focusChip();prime()});
 document.addEventListener('pointerdown',()=>{setTimeout(focusChip,0)},{passive:true});
 for(const ev of ['touchend','click'])document.addEventListener(ev,prime,{capture:true,passive:true});
 
@@ -1127,7 +1161,7 @@ function camFail(m){$('#camMsg').textContent=m;$('#camMsg').classList.add('bad')
 async function openCam(){
   if(cam)return;prime();if(locked&&!paid)$('#kPay').hidden=true;
   const me=cam={stream:null,timer:0,last:'',lastT:0,busy:false,read:null,c:null};
-  place('#camOv');$('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';$('#camMsg').classList.remove('bad');if(locked)say('把條碼放進框框裡',1);
+  place('#camOv');$('#camOv').hidden=false;$('#camLast').hidden=true;$('#camPhoto').hidden=true;$('#camMsg').textContent='開啟相機中…';$('#camMsg').classList.remove('bad');if(locked)say('把條碼放進框框裡',1);aim();
   const md=navigator.mediaDevices;
   if(!md||!md.getUserMedia){camFail('這裡不能開相機，請改用拍照。');return}
   try{
@@ -1171,7 +1205,8 @@ function onCamCode(me,t){
   const L=$('#camLast');L.hidden=false;
   L.innerHTML=`<span class="th">${pic(it)}</span><span><b>${esc(it.n)}　${it.p} 元</b><small>收據共 ${count()} 件，合計 ${total()} 元</small></span>`;
 }
-$('#camBtn').addEventListener('click',openCam);
+// the child's scan button waits for the scanner when there is one; the grown-ups' button says "camera", so it always opens the camera
+$('#camBtn').addEventListener('click',()=>{if(!(locked&&gunOn)){openCam();return}prime();aim();click();say('拿掃描器，對準條碼，嗶一下',1);toast('用掃描槍掃條碼')});
 $('#camDone').addEventListener('click',closeCam);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){closeCam();stopSong();hush()}else if(syncOn()&&Date.now()-SY.at>60000)sync()});
 $('#shareB').addEventListener('click',()=>{syShow();$('#sy').hidden=false;sync()});
@@ -1450,7 +1485,7 @@ function finish(m){
   show('謝謝光臨',m==='cash'?'找零':'刷卡',m==='cash'?ch:t);
   say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝惠顧`:`收您${given}元，謝謝惠顧`):'刷卡成功，謝謝光臨');
 }
-function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(!$('#sy').hidden)hideQR();$('#sy').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null}
+function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(!$('#sy').hidden)hideQR();$('#sy').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null;setTimeout(aim,80)}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!saving&&!locked)closeAll()}));
 
 /* ---------- child lock: the picture mode ---------- */
@@ -1608,10 +1643,9 @@ $('#cust').addEventListener('click',()=>{if(paid)return;hop();chat()});
 $('#bag').addEventListener('click',()=>{if(paid)return;pop(2);say(`總共是${total()}元`,1)});
 $('#mreg').addEventListener('click',()=>{if(paid)return;const o=$('#mreg').classList.toggle('open');if(o){ching();coins()}else click()});
 const VP=$('meta[name=viewport]'),VP0=VP.content;
-let holdT=0,ty=0,kOpen=0;
-let gunOn=LS.get('kp.gun',false);
-function applyGun(){H.classList.toggle('gun',gunOn);$('#gun').textContent='掃描槍：'+(gunOn?'有':'沒有');$('#gun').setAttribute('aria-pressed',gunOn)}
-$('#gun').addEventListener('click',()=>{gunOn=!gunOn;LS.set('kp.gun',gunOn);applyGun();toast(gunOn?'這台有掃描槍：兒童鎖畫面不放商品架，讓孩子拿真的東西來掃':'這台沒有掃描槍：兒童鎖畫面有商品架，點商品就能買')});
+let holdT=0,tx=0,ty=0,kOpen=0;
+function applyGun(){$('#gun').textContent='掃描槍：'+(gunOn?'有':'沒有');$('#gun').setAttribute('aria-pressed',gunOn)}
+$('#gun').addEventListener('click',()=>{setGun(!gunOn);toast(gunOn?'這台有掃描槍：兒童鎖畫面按「掃描」會等掃描槍，不開相機':'這台沒有掃描槍：兒童鎖畫面按「掃描」會開相機')});
 applyGun();
 function setLock(on){
   closeCam();closeAll();stopShow();$('#kPay').hidden=true;
@@ -1632,10 +1666,11 @@ let justUnlocked=false;
 lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){setLock(true);say('歡迎光臨')}toast('按住右上角的鎖 3 秒可以解鎖')});
 lockB.addEventListener('pointerdown',()=>{justUnlocked=false;if(!locked)return;endHold();lockB.classList.add('hold');holdT=setTimeout(()=>{endHold();justUnlocked=true;setLock(false);toast('已解鎖')},3000)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])lockB.addEventListener(ev,endHold);
-document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!locked||!e.cancelable)return;
   const b=e.target.closest&&e.target.closest('.lines,.shelf,.sheet'),d=e.touches[0].clientY-ty;
+  if(e.touches.length===1&&Math.abs(e.touches[0].clientX-tx)>Math.abs(d)&&e.target.closest&&e.target.closest('.pages,.aisles'))return; // sideways: the next aisle
   if(e.touches.length>1||!b||b.scrollHeight<=b.clientHeight||d>0&&b.scrollTop<=0||d<0&&b.scrollTop+b.clientHeight>=b.scrollHeight-1)e.preventDefault();
 },{passive:false});
 const downs=new Map();

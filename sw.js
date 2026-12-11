@@ -3,7 +3,7 @@
 // rest comes from the cache. Bump VERSION when any file below changes, and the
 // ?v= of shop3d.js (here and in index.html) when that script changes, and the ?v= of art.webp
 // (here, three places in index.html and one in shop3d.js) when the picture sheet changes.
-const VERSION = 'kr-v10';
+const VERSION = 'kr-v11';
 const FONTS = 'kr-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './zxing.min.js',
   './three.min.js', './shop3d.js?v=10', './art.webp?v=8', './bg.webp',
