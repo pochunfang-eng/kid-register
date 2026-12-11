@@ -1092,7 +1092,6 @@ function toBag(g, it, delay) {
     run(520, (_, k) => { const y = .08 + 4 * 1.55 * k * (1 - k) + k * .55; g.position.x = lerp(x0, BX, k); g.position.z = lerp(z0, BZ, k); g.b.position.y = y; g.b.rotation.z = -k * 1.1; g.b.rotation.y = k * PI * 2; g.sh.visible = false; f.x = g.position.x; f.y = y; g.b.scale.setScalar(lerp(g.b.userData.s, .78, k)); }, { grp: 'item', end: () => { kill(g); stow(it); squash(bag.b, .26); emit('star', 5, BX, 1.1, BZ, 1.3, 2.4, 520, { s: .8 }); cb.bag(); } });
   }, 'item');
 }
-const tidy = () => { stop('num'); for (const g of [...live]) if (g.num) kill(g); };   // put the counting apples away
 let sack = [];
 function stow(it) { sack.push(it); if (sack.length > 3) sack.shift(); refill(); }
 function refill() { bag.inn.clear(); sack.forEach((it, i) => { const m = model(it), n = sack.length, q = i - (n - 1) / 2; m.position.set(q * .33, .68 + (i % 2) * .1, i % 2 ? -.09 : .03); m.rotation.z = -q * .22; m.scale.setScalar(.62); bag.inn.add(m); }); }
@@ -1104,7 +1103,7 @@ function scanAt(g, it, go) {
 }
 // one product. tap: it rides the belt from the customer; otherwise it was really scanned, so it beeps at once
 function item(it, tap, go) {
-  tidy(); if (pet && pet.kind === 'ride') catOff();
+  if (pet && pet.kind === 'ride') catOff();
   const at = max(clock, nextAt), d = at - clock; nextAt = at + (d > 1800 ? 260 : tap ? 620 : 320);
   wait(d, () => {
     const g = spawn(model(it)), f = g.f = { x: SX, y: .5 }; focus = f; g.b.rotation.y = -.12;
@@ -1134,7 +1133,7 @@ function leave() {
 }
 function clear() {
   if (C) cardClose(); catOff();
-  for (const g of ['num', 'item', 'show', 'arm', 'tag', 'jump', 'beam', 'drawer']) stop(g); for (const g of [...live]) { sc.remove(g); } live.clear(); nextAt = 0; focus = null; sack = []; bag.inn.clear();
+  for (const g of ['item', 'show', 'arm', 'tag', 'jump', 'beam', 'drawer']) stop(g); for (const g of [...live]) { sc.remove(g); } live.clear(); nextAt = 0; focus = null; sack = []; bag.inn.clear();
   tag.m.visible = slip.visible = false; beam.material.opacity = line.material.opacity = 0; reg.g.scale.setScalar(1);
   if (reg.open) drawer(false); else reg.drawer.position.z = 0;
   const far = bag.g.position.distanceTo(V(BX, 0, BZ)) > .05; bag.g.position.set(BX, 0, BZ); bag.g.rotation.set(0, 0, 0); bag.b.scale.setScalar(1); bag.sh.visible = true;
@@ -1143,17 +1142,6 @@ function clear() {
 // where on the page a tapped product should land: in front of the customer
 function spot() { const r = el.getBoundingClientRect(), p = V(CX - .05, 1.05, IZ).project(cam), s = r.height / (2 * Math.tan(cam.fov * PI / 360) * cam.position.length()) * .62; return { left: r.left + (p.x + 1) / 2 * r.width - s / 2, top: r.top + (1 - p.y) / 2 * r.height - s / 2, width: s, height: s }; }
 function setBag(list) { sack = list.slice(-3); refill(); }
-// number game: that many apples drop one by one into a single row, easy to count
-function apples(n) {
-  tidy(); tag.m.visible = false;
-  for (let i = 0; i < n; i++) wait(i * 150, () => {
-    const gap = min(.86, 5.6 / n), z = min(.72, gap * .95), g = spawn(model({ icon: 'apple' }), z); g.num = true;
-    g.position.set((i - (n - 1) / 2) * gap - (n < 6 ? .5 : 0), 0, .78); g.b.rotation.y = random() * .5 - .25; g.f = { x: g.position.x, y: .4 }; focus = g.f;
-    run(230, (_, k) => { g.b.position.y = .08 + (1 - k * k) * 1.9; g.sh.scale.set(.8 * k, .5 * k, 1); }, { grp: 'num', end: () => { squash(g.b, .34, 460, 'num'); cb.pop(i); } });
-    wait(3600 + n * 110 - i * 60, () => run(220, (_, k) => g.b.scale.setScalar(max(.01, z * (1 - k))), { grp: 'num', end: () => kill(g) }), 'num');
-  }, 'num');
-  burst(n, 1.16, 2.35, .5, 1.5); happy(true, 900);
-}
 function hello() { if (!who) return; stop('arm'); pose('wave'); happy(true, 1000); jump(2, .24); wait(1100, () => pose('rest'), 'arm'); }
 
 /* ---------- paying by card: the child moves the card to the reader, then tears off the receipt ----------
@@ -1237,7 +1225,7 @@ function aim() {
   cam.position.copy(p); cam.quaternion.copy(q); cam.aspect = fw / fh; cam.setViewOffset(fw, fh, 0, 0, w, h);
 }
 function openHero(kind, o) {
-  if (!hero) makeHero(); tidy(); catOff(); if (C) cardClose();
+  if (!hero) makeHero(); catOff(); if (C) cardClose();
   // the page has just made the canvas fill the screen; W and HH still hold the size of the stage
   C = { ...o, kind, st: 'in', t: 0, z: 0, base: { pos: cam.position.clone(), q: cam.quaternion.clone(), w: W, h: HH }, p: V(), v: V(), pull: 0, says: 0 };
   hero.g.visible = true; hero.rd.g.visible = hero.card.visible = kind === 'card'; hero.pap.visible = false; hero.point.material.opacity = 0; if (hero.cg) hero.cg.visible = false; if (hero.pg) hero.pg.visible = hero.ps.sun.visible = false;
@@ -1545,7 +1533,7 @@ window.Shop3D = {
       const c = R3.domElement; c.addEventListener('webglcontextrestored', () => { sc.environment = room(R3); }); box.prepend(c); return true;
     } catch (e) { console.warn('3D off', e); return false; }
   },
-  power, enter, item, receipt, cheer, leave, clear, setBag, apples, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', whoId: () => who ? who.w.id || who.w.k : '',
+  power, enter, item, receipt, cheer, leave, clear, setBag, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', whoId: () => who ? who.w.id || who.w.k : '',
   // for tests: where the bag, the customer's head or the register is on screen
   at: k => { const o = k === 'bag' ? bag.b : k === 'cust' ? who && who.head : reg.g; if (!o) return null; const r = el.getBoundingClientRect(), p = o.getWorldPosition(V()).add(V(0, k === 'bag' ? .55 : 0, 0)).project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; }, cardState: () => C && C.st, snap,
   // where the loose money and its places are on the page, for tests

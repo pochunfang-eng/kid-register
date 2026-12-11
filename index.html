@@ -219,7 +219,7 @@ em.auto{font-style:normal;font-size:12px;background:#e6f2ff;color:#2a6fb0;border
 .lockb span{position:relative}
 .lockb::before{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleX(0);transform-origin:left}
 .lockb.hold::before{transform:scaleX(1);transition:transform 3s linear!important}
-.ptabs,.a3.art,.a3.hand,.a3.camhint,.stage{display:none}
+.a3.art,.a3.hand,.a3.camhint,.stage{display:none}
 .kov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:16px 20px calc(env(safe-area-inset-bottom) + 16px);background:var(--bg)}
 .kov .x{position:absolute;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:52px;background:var(--card);font-size:30px}
 .kpay{display:flex;gap:20px;width:min(720px,100%);justify-content:center}
@@ -237,7 +237,7 @@ html.lock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 html.lock .wrap{position:absolute;top:0;right:0;bottom:0;left:0;max-width:none;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px)}
 html.lock .top{margin:0;flex:none;justify-content:flex-end}
 html.lock .lockb{min-height:34px;padding:2px 16px;background:var(--card);border-color:var(--line);color:var(--soft)}
-html.lock h1,html.lock #lockT,html.lock .modes,html.lock #chip,html.lock #voice,html.lock #gun,html.lock .parents,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .k.fn,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
+html.lock h1,html.lock #lockT,html.lock .modes,html.lock #chip,html.lock #voice,html.lock #gun,html.lock .parents,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
 html.lock .t{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
 html.lock .a3.art{display:block}
 html.lock .main{flex:1;min-height:0;gap:10px}
@@ -246,8 +246,6 @@ html.lock .disp{padding:5px 12px;display:flex;align-items:center;flex:none}
 html.lock .drow{flex:1;align-items:center;gap:16px}
 html.lock .dph{width:clamp(50px,8vh,92px);height:clamp(50px,8vh,92px);border-radius:12px}
 html.lock #seg{height:clamp(44px,7.4vh,84px)}
-html.lock .dots{display:grid;grid-template-columns:repeat(3,1fr);width:92%;height:92%;place-items:center}
-html.lock .dots .a3{animation:pop .35s backwards;animation-delay:calc(var(--d)*.12s)}
 html.lock .deck{display:block;min-height:0}
 html.lock .stage{display:block;position:relative;height:var(--h);flex:none;border-radius:16px;overflow:hidden;background:#ffeecb}
 .stage button{position:absolute;border:0;background:none;padding:0}
@@ -280,19 +278,15 @@ html.lock .hand{position:absolute;right:0;bottom:-18px;width:60px;height:60px;z-
 html.lock.g-scan .cam,html.lock.g-pay .pay{animation:pulse 1.2s ease-in-out infinite;z-index:3}
 html.lock.g-scan .cam .a3.hand,html.lock.g-pay .pay .a3.hand{display:block}
 html.lock .rcpt{min-height:0;gap:8px}
-html.lock .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-html.lock .ptabs button{height:clamp(44px,6.6vh,64px);border-radius:16px;border:3px solid transparent;background:var(--card);opacity:.6;display:grid;place-items:center;padding:2px}
-html.lock .ptabs button.on{border-color:var(--sun2);background:var(--sun);opacity:1}
-html.lock .ptabs .a3{height:100%;width:auto;aspect-ratio:1}
 html.lock .shelf{margin:0;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 html.lock .cards{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:10px}
 html.lock .card{display:block;padding:6px;border-radius:20px;aspect-ratio:1}
 html.lock .ic{width:100%;height:100%;border-radius:14px}
 html.lock .ic .a3{width:100%;height:100%}
-html.lock .pad{flex:1 1 0;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:6px}
-html.lock .k{order:var(--o);min-height:0;font-size:clamp(30px,6vh,56px);border-radius:18px}
-html.lock:not(.sv) .shelf,html.lock.sv .pad{display:none}
-html.lock.gun .ptabs{display:none}
+html.lock .pad{display:none}
+/* with a scanner gun the child scans real things: no shelf, so the shop scene takes the space */
+html.lock.gun .rcpt{display:none}
+@media(orientation:portrait){html.lock.gun .main{grid-template-rows:minmax(0,1fr)}}
 html.lock .lines,html.lock .shelf,html.lock .sheet{touch-action:pan-y;overscroll-behavior:contain}
 /* aisles: tabs on top, one page per aisle swiped sideways */
 html.lock .shelf,html.lock .pages,html.lock .aisles{touch-action:pan-x pan-y}
@@ -317,7 +311,6 @@ html.lock{--h:clamp(150px,25vh,320px)}
 /* 3D pictures (art.webp, 5 across, --rows set from the list). Its ?v= changes whenever the picture sheet does, so a page
    never pairs with an older sheet still kept offline; keep it the same here, below, in shop3d.js and in sw.js */
 .a3{display:block;width:100%;height:100%;background:url(art.webp?v=8) calc(var(--x)*25%) calc(var(--y)*100%/(var(--rows,4) - 1))/500% calc(var(--rows,4)*100%) no-repeat}
-.z10,html.lock .z0{display:none}html.lock .z10{display:inline}
 .boot body{visibility:hidden}
 /* the 3D shop fills the top (upright) or the left (sideways); everything else is a cream panel */
 .s3{position:absolute;left:0;top:0;right:0;bottom:0;display:none}
@@ -339,18 +332,13 @@ html.lock.g3 .pay{background:linear-gradient(#ffe07a,#ffc42e);box-shadow:inset 0
 html.lock.g3 .big:active{transform:translateY(6px) scale(.97)}
 html.lock.g3 .hand{right:-4px;bottom:-30px;width:72px;height:72px;filter:drop-shadow(0 4px 5px #6b3f1a55)}
 html.lock.g3 .rcpt{padding:14px 14px calc(env(safe-area-inset-bottom) + 6px);gap:10px;background:var(--bg)}
-html.lock.g3 .ptabs{gap:12px}
-html.lock.g3 .ptabs button{height:clamp(52px,7.4vh,76px);border:0;border-radius:22px;background:#f8e3bf;opacity:1;padding:3px;filter:saturate(.75)}
-html.lock.g3 .ptabs button.on{background:#fff;box-shadow:0 4px 0 #f0d5a6,0 8px 14px #b77a2c26;filter:none}
-html.lock.g3 .ptabs .a3{height:100%;width:auto;aspect-ratio:1}
 html.lock.g3 .shelf{padding:2px 2px 8px}
 html.lock.g3 .card{border:0;border-radius:24px;padding:7px;background:#fff;box-shadow:0 5px 0 #f0d5a6,0 9px 14px #b77a2c26}
 html.lock.g3 .card:active{transform:translateY(4px) scale(.95)}
 html.lock.g3 .ic{border-radius:18px;background:none}
-html.lock.g3 .k{border-radius:24px;background:var(--kc);color:#fff;box-shadow:inset 0 3px 0 #ffffff70,inset 0 -6px 0 #0000001f,0 8px 14px #b77a2c33;font-weight:700;text-shadow:0 2px 0 #0002}
 html.lock.g3 .page .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;margin:0}
 @media(min-width:700px) and (min-height:600px){html.lock.g3 .page .cards{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:16px}}
-@media(orientation:landscape) and (min-height:600px){html.lock.g3 .page .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html.lock.g3 .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}html.lock.g3 [data-k="0"]{grid-column:2}}
+@media(orientation:landscape) and (min-height:600px){html.lock.g3 .page .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 html.lock.g3.cp .s3{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5}
 .cx{display:none}
 html.lock.g3.cp:not(.paid) .cx{display:block;position:fixed;z-index:6;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:52px;background:#ffffffe0;font-size:30px;border:0;box-shadow:0 3px 8px #6b3f1a30}
@@ -410,7 +398,6 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
       <div class="stamp" id="stamp" hidden>已付款</div>
     </div>
     <div class="rbtns"><button class="sec" id="undo" type="button">取消上一件</button><button class="sec" id="clear" type="button">清空</button><button class="pri" id="next" type="button" hidden>下一位客人</button></div>
-    <div class="ptabs"><button id="tS" class="on" type="button" aria-label="商品"><i class="a3" data-a="basket"></i></button><button id="tN" type="button" aria-label="數字"><i class="a3" data-a="nums"></i></button></div>
   </aside>
 </main>
 
@@ -435,7 +422,6 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
       <ul>
         <li>按上方黃色的「兒童鎖」，畫面會變成全部用圖的玩法，固定成一頁，不會被滑走。</li>
         <li>玩法：掃條碼（或點商品圖片）→ 按鈔票 → 點錢或卡片 → 看到笑臉就完成，客人提著袋子回家，換下一位。小手會指出下一步；點客人、點小錢櫃也有反應。</li>
-        <li>點「1 2 3」可以玩數字：按 3 會出現三顆蘋果，並唸出「三」。</li>
         <li>每次打開都是小孩玩的畫面。解鎖：按住右上角的鎖 3 秒。</li>
         <li>交給孩子前，先按一次掃描，把相機權限按「允許」。要防止孩子回到主畫面，用「引導使用模式」：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕（有主畫面按鈕的機型按主畫面按鈕）。</li>
       </ul>
@@ -560,7 +546,7 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=8"></script>
+<script src="shop3d.js?v=9"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1079,10 +1065,9 @@ $('#mSell').addEventListener('click',()=>{if(mode!=='sell')setMode('sell')});
 $('#mReg').addEventListener('click',()=>{if(mode!=='reg')setMode('reg')});
 
 /* ---------- keypad ---------- */
-$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" style="--o:${k==='0'?10:+k||11};--kc:#${'f282b4,ff7d6b,ffa347,f2bb1d,84c751,45be86,34b6c6,4fa8f0,7d8cf5,b080ee'.split(',')[+k]||'fff'}">${k==='0'?'<span class="z0">0</span><span class="z10">10</span>':k}</button>`).join('');
+$('#pad').innerHTML=['7','8','9','4','5','6','1','2','3','清除','0','輸入'].map(k=>`<button class="k${k.length>1?' fn':''}" type="button" data-k="${k}" >${k}</button>`).join('');
 $('#pad').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  if(locked){const n=+k||10;click();show('','',n);if(G&&!paid)G.apples(n);$('#dph').innerHTML='<span class="dots">'+Array.from({length:n},(_,i)=>a3('apple',`;--d:${i}`)).join('')+'</span>';say(' 一兩三四五六七八九十'[n]+'個蘋果',1);return}
   if(k==='清除'){entry='';click();if(mode==='reg')showReg();else show('歡迎光臨，請掃描商品','',paid?0:total());return}
   if(k==='輸入'){if(!entry){err();return}const v=entry;entry='';if(mode==='reg')route(v,'pad');else scan(v,v.length<=5?'pad':'gun');return}
   if(entry.length<13)entry+=k;click();if(mode==='reg')$('#cur').textContent='';show((mode==='reg'?'條碼 ':'輸入 ')+entry,'',entry);
@@ -1625,16 +1610,15 @@ $('#mreg').addEventListener('click',()=>{if(paid)return;const o=$('#mreg').class
 const VP=$('meta[name=viewport]'),VP0=VP.content;
 let holdT=0,ty=0,kOpen=0;
 let gunOn=LS.get('kp.gun',false);
-function applyGun(){H.classList.toggle('gun',gunOn);$('#gun').textContent='掃描槍：'+(gunOn?'有':'沒有');$('#gun').setAttribute('aria-pressed',gunOn);if(gunOn)shelfTab(false)}
+function applyGun(){H.classList.toggle('gun',gunOn);$('#gun').textContent='掃描槍：'+(gunOn?'有':'沒有');$('#gun').setAttribute('aria-pressed',gunOn)}
 $('#gun').addEventListener('click',()=>{gunOn=!gunOn;LS.set('kp.gun',gunOn);applyGun();toast(gunOn?'這台有掃描槍：兒童鎖畫面不放商品架，讓孩子拿真的東西來掃':'這台沒有掃描槍：兒童鎖畫面有商品架，點商品就能買')});
 applyGun();
-function shelfTab(on){if(on&&gunOn)on=false;H.classList.toggle('sv',on);$('#tS').classList.toggle('on',on);$('#tN').classList.toggle('on',!on)}
 function setLock(on){
   closeCam();closeAll();stopShow();$('#kPay').hidden=true;
   if(paid)newReceipt();
-  if(on){if(mode!=='sell')setMode('sell');scrollTo(0,0);$('.rcpt').append($('#shelf'),$('#pad'))}
-  else{$('.wrap').insertBefore($('#shelf'),$('#parents'));$('.deck').prepend($('#pad'))}
-  entry='';locked=on;H.classList.toggle('lock',on);shelfTab(on);
+  if(on){if(mode!=='sell')setMode('sell');scrollTo(0,0);$('.rcpt').append($('#shelf'))}
+  else $('.wrap').insertBefore($('#shelf'),$('#parents'));
+  entry='';locked=on;H.classList.toggle('lock',on);
   VP.content=VP0+(on?',maximum-scale=1,user-scalable=no':'');
   lastCode='';render();renderShelf();if(on)fillBag();show('歡迎光臨，請掃描商品','',total());if(on)welcome();power();
 }
@@ -1648,8 +1632,6 @@ let justUnlocked=false;
 lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){setLock(true);say('歡迎光臨')}toast('按住右上角的鎖 3 秒可以解鎖')});
 lockB.addEventListener('pointerdown',()=>{justUnlocked=false;if(!locked)return;endHold();lockB.classList.add('hold');holdT=setTimeout(()=>{endHold();justUnlocked=true;setLock(false);toast('已解鎖')},3000)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])lockB.addEventListener(ev,endHold);
-$('#tN').addEventListener('click',()=>{shelfTab(false);click()});
-$('#tS').addEventListener('click',()=>{shelfTab(true);click()});
 document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!locked||!e.cancelable)return;
