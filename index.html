@@ -441,7 +441,7 @@ html.lock.g3 #camDone{background:linear-gradient(#ffe07a,#ffc42e);border-radius:
       <h3>相機和掃描槍</h3>
       <ul>
         <li>按「相機掃描」，把條碼放進框框裡就會「嗶」。同一個商品要再掃一次，先移開再對準。第一次會問能不能用相機，請按「允許」。</li>
-        <li>藍牙掃描槍要設成「HID／鍵盤模式」，在 iPhone 的「設定 › 藍牙」配對。第一次用：先按一次「掃描」，再用掃描槍掃一個條碼，收銀機就會記住這台有掃描槍，之後兒童鎖畫面按「掃描」不會開相機。要改回相機，按上方「掃描槍：有」。</li>
+        <li>藍牙掃描槍要設成「HID／鍵盤模式」，在 iPhone 的「設定 › 藍牙」配對。收銀機預設用掃描槍：兒童鎖畫面按「掃描」不會開相機，而是重新接上掃描槍，接著掃就好。沒有掃描槍的那台，按上方「掃描槍：有」改成「沒有」，「掃描」就會改開相機。</li>
         <li>掃了沒反應：先點一下畫面再掃。還是沒有，就打開「備忘錄」掃一次，有跑出數字或注音符號才是鍵盤模式；什麼都沒有的話，照掃描槍說明書切換到「HID」。</li>
         <li>連著掃描槍時 iPhone 的螢幕鍵盤可能不會出現：多數掃描槍連按兩下按鈕可以叫出鍵盤，或先關掉掃描槍再打字。</li>
       </ul>
@@ -673,7 +673,9 @@ function sing(){
 const zip=()=>{for(let i=0;i<9;i++)tone(900+i%2*260,i*.062,.035,'square',.035)};
 const err=()=>{tone(330,0,.14);tone(250,.15,.2)};
 let voiceOn=LS.get('kp.voice',true),zhV=null,primed=false;
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+// "playback" lets the beeps sound even when the iPhone is on silent. But in a Safari tab, the moment that kind of sound starts,
+// iOS stops handing a Bluetooth scanner's keys to the page until the next tap, so with a scanner the page leaves it on "auto"
+function audioMode(){try{if(navigator.audioSession)navigator.audioSession.type=gunOn?'auto':'playback'}catch(e){}}
 function pickV(){try{const vs=speechSynthesis.getVoices();zhV=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
 try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
 // speech waits its turn instead of cutting the last sentence off. Lines that come quickly one after another
@@ -1077,7 +1079,8 @@ $('#pad').addEventListener('click',e=>{
 });
 
 /* ---------- barcode scanner gun (it types like a keyboard) ---------- */
-let buf='',bt=0,gunOn=LS.get('kp.gun',false);
+// scanner mode is the default (this family has a scanner); grown-ups switch it off per device. A new key, so older "no" choices start over
+let buf='',bt=0,gunOn=LS.get('kp.gun2',true);audioMode();
 const gunIn=$('#gunIn'),busy=()=>!$('#ov').hidden||!$('#pd').hidden||!$('#sy').hidden;
 // with a Zhuyin keyboard the 4 key arrives as "ˋ": then go by where the key sits, not by what it typed
 function keyChar(e){
@@ -1089,15 +1092,16 @@ function keyChar(e){
   return c==='NumpadSubtract'||c==='Minus'&&!e.shiftKey?'-':'';
 }
 // keep the unseen field focused while a scanner is in use, or while the camera is open (the first scan may come then).
-// iOS only connects the keys to a field focused during a tap, so a tap focuses it again until a key has come through
+// iOS only connects the keys to a field focused during a tap, so a tap focuses it again unless a key came in the last 20 s.
+// A tap on the child's scan button (tap 2) always reconnects
 let heard=false,keyT=0;
 function aim(tap){
   const a=document.activeElement;
   if(!(gunOn||cam)||document.hidden||busy())return;
-  if(a===gunIn){if(tap!==true||heard||buf)return;gunIn.blur()}else if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  if(a===gunIn){if(!tap||buf||tap!==2&&heard&&Date.now()-keyT<20000)return;gunIn.blur()}else if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   gunIn.focus({preventScroll:true});focusChip();
 }
-function setGun(on){gunOn=on;LS.set('kp.gun',on);applyGun();if(on)aim();else gunIn.blur();focusChip()}
+function setGun(on){gunOn=on;LS.set('kp.gun2',on);audioMode();applyGun();if(on)aim();else gunIn.blur();focusChip()}
 function commitBuf(){
   clearTimeout(bt);const c=buf;buf='';if(!c)return;
   closeCam();route(c,'gun');
@@ -1117,7 +1121,7 @@ document.addEventListener('keydown',e=>{
 // keyboards that only report finished text (some Android ones) land here
 for(const ev of ['input','compositionend'])gunIn.addEventListener(ev,e=>{if(e.isComposing)return;const t=gunIn.value.replace(/[^0-9A-Za-z\-]/g,'');gunIn.value='';if(t&&!busy()&&Date.now()-keyT>1000)feed(t)});
 gunIn.addEventListener('blur',()=>{heard=false;setTimeout(aim,60)});
-for(const ev of ['touchend','click'])document.addEventListener(ev,()=>aim(true),{passive:true});
+for(const ev of ['touchend','click'])document.addEventListener(ev,e=>aim(e.target.closest&&e.target.closest('#camBtn')?2:true),{passive:true});
 function focusChip(){const on=document.hasFocus()&&(!gunOn||document.activeElement===gunIn);$('#chip').classList.toggle('on',on);$('#chipT').textContent=on?'掃描槍已就緒':'點一下畫面，掃描槍才收得到'}
 addEventListener('focus',()=>{aim();focusChip()});addEventListener('blur',focusChip);
 $('#chip').addEventListener('click',()=>{try{window.focus()}catch(e){}aim();focusChip();prime()});
