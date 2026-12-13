@@ -1064,16 +1064,20 @@ function act(w, dt) {
   if (f) { lx = max(-.75, min(.75, (f.x - w.root.position.x) * .3)); ly = max(-.2, min(.42, (1.25 - f.y) * .3)); }
   w.ry = d(w.ry || 0, lx, 7); w.rx = d(w.rx || 0, ly, 7);
   const vr = (w.ry - (w.py || 0)) / max(s, .001), vy = (w.root.position.y - (w.ph || 0)) / max(s, .001); w.py = w.ry; w.ph = w.root.position.y;
-  w.head.rotation.set(w.rx, w.ry, .04 * sin(t * 1.1) + (w.happy ? .09 * sin(t * 11) : 0));
+  // the happy head-shake fades in and out instead of switching on, so the head never jumps
+  w.hs = d(w.hs || 0, w.happy ? .09 : 0, 9); w.head.rotation.set(w.rx, w.ry, .04 * sin(t * 1.1) + w.hs * sin(t * 11));
   // floppy ears
   const K = w.w.k === 'bunny' ? 1 : .35; w.ev = (w.ev || 0) + (-(w.ea || 0) * 160 - (w.ev || 0) * 9 - vr * 9 - w.sway * 260) * s; w.ea = (w.ea || 0) + w.ev * s; w.eb = d(w.eb || 0, max(-.5, min(.5, vy * -.13)), 14);
   for (const e of w.ears) { const r = e.userData.r; e.rotation.set(r.x + w.eb * K + .03 * sin(t * 2 + e.userData.q), r.y, r.z + max(-.5, min(.5, w.ea)) * K + e.userData.q * w.eb * -.3 * K); }
   // blink, smile
   w.bl = (w.bl ?? 1500) - dt; if (w.bl < -130) w.bl = 1600 + random() * 2600; const lid = w.bl < 0 ? .08 : 1; w.eyes.forEach((e, i) => { e.visible = !w.happy; e.scale.y = lid; w.joy[i].visible = !!w.happy; });
-  w.talkT = (w.talkT || 0) - dt; const mo = w.happy ? 1.15 : w.talkT > 0 ? .45 + .5 * abs(sin(t * 13)) : 0; w.mo = d(w.mo || 0, mo, 22); w.open.scale.set(max(.001, w.mo), max(.001, w.mo), max(.001, w.mo)); w.smile.visible = w.mo < .2;
-  if (w.tail) w.tail.forEach((q, i) => { q.rotation.set(i ? .2 : -1.15, 0, (i ? .13 : .75) + sin(t * (w.happy ? 7 : 2.6) - i * .55) * (w.happy ? .2 : .13)); });
+  w.talkT = (w.talkT || 0) - dt; const mo = w.sing ?? (w.happy ? 1.15 : w.talkT > 0 ? .45 + .5 * abs(sin(t * 13)) : 0); w.mo = d(w.mo || 0, mo, 22); w.open.scale.set(max(.001, w.mo), max(.001, w.mo), max(.001, w.mo)); w.smile.visible = w.mo < .2;
+  // the tail's swing keeps its own phase, so it speeds up when the cat is happy without snapping to a new place
+  if (w.tail) { w.tp = (w.tp || 0) + s * (w.happy ? 7 : 2.6); w.ta = d(w.ta || .13, w.happy ? .2 : .13, 6); w.tail.forEach((q, i) => { q.rotation.set(i ? .2 : -1.15, 0, (i ? .13 : .75) + sin(w.tp - i * .55) * w.ta); }); }
   const p = w.pose || POSE.rest, W2 = p === POSE.wave ? .32 * sin(t * 14) : p === POSE.cheer ? .22 * sin(t * 16) : 0;
   [[w.aL, p[0], -1], [w.aR, p[1], 1]].forEach(([a, q, g]) => { a.rx = d(a.rx ?? REST[0], q[0], 12); a.rz = d(a.rz ?? REST[1], q[1], 12); a.rotation.set(a.rx, 0, g * (a.rz + W2 * (g > 0 || p === POSE.cheer ? 1 : 0))); });
+  // a dancing cat: the party sets body, head, arms and tail
+  const z = w.pz; if (z) { const q = 1 + z.sq, r = 1 / Math.sqrt(q); w.body.scale.set(r, q, r); w.head.rotation.set(z.hx, z.hy, z.hz); [[w.aL, z.aL, -1], [w.aR, z.aR, 1]].forEach(([a, v, g]) => { a.rx = v[0]; a.rz = v[1]; a.rotation.set(v[0], 0, g * v[1]); }); w.tail.forEach((e, i) => e.rotation.set(i ? .2 : -1.15, 0, (i ? .13 : .75) + sin(z.tw - i * .6) * z.ta)); }
 }
 function walk(to, d, grp, end) {
   const w = who, x0 = w.root.position.x, n = max(2, Math.round(abs(to - x0) / .62)), dir = Math.sign(to - x0);
@@ -1244,7 +1248,7 @@ function cardOpen(o) {
   hero.hand.visible = false; run(340, e => { hero.hand.visible = true; hero.hand.position.y = -1.3 * (1 - e); }, { delay: 640, ease: E.out, grp: 'card' });
 }
 function cardClose() {
-  stop('card'); if (C && C.kind === 'party') shopShow(true); for (const k of kits) if (k && !(pet && pet.k === k)) k.root.removeFromParent(); C = null; if (hero) { hero.g.visible = false; hero.hand.visible = true; } term.g.visible = true; focus = null; cam.clearViewOffset(); W = 0;
+  stop('card'); if (C && C.kind === 'party') { shopShow(true); for (const k of C.cats) { k.pz = k.sing = null; k.sway = 0; k.legs.forEach(l => l.rotation.set(0, 0, 0)); } } for (const k of kits) if (k && !(pet && pet.k === k)) k.root.removeFromParent(); C = null; if (hero) { hero.g.visible = false; hero.hand.visible = true; } term.g.visible = true; focus = null; cam.clearViewOffset(); W = 0;
 }
 function cardRead() {
   const K = hero.card, R = hero.rd.g, a = C.p.clone(), b = spotR(), s = C.f.rk; C.st = 'read'; C.t = 0; hero.point.material.opacity = 0;
@@ -1474,32 +1478,111 @@ function makeParty() {
   for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2, m = new T.Mesh(BALLS, flat({ color: '#ffffff' })); m.scale.setScalar(.018); m.position.set(cos(a) * .532, -.045, sin(a) * .532); f.add(m); o.lamps.push(m); }
   o.sh = [0, 1, 2].map(() => shade(f, .3, .2, .008)); f.traverse(m => { m.castShadow = false; });
 }
-function layParty() { const a = C.f.a, up = C.f.up, k = up ? min(1.1, a / .46) : 1, o = hero.ps; hero.pg.position.set(0, up ? -.27 : -.33, 0); hero.pg.rotation.x = .24; hero.pg.scale.setScalar(1); o.floor.scale.set(up ? .46 * k : 1, up ? .6 : .8, up ? .44 : .5); C.spot = up ? [[0, 0, .13, .128 * k], [-.122 * k, .0, -.05, .098 * k], [.122 * k, .0, -.05, .098 * k]] : [[0, 0, .1, .185], [-.34, 0, -.04, .16], [.34, 0, -.04, .16]]; }
+// where the three cats stand: [x, y, z, size]. On a phone the side cats stand well apart, so the front cat never hides their faces
+function layParty() { const a = C.f.a, up = C.f.up, k = up ? min(1.45, a / .46) : 1, o = hero.ps; hero.pg.position.set(0, up ? -.22 : -.33, 0); hero.pg.rotation.x = up ? .3 : .24; hero.pg.scale.setScalar(1); o.floor.scale.set(up ? .46 * k : 1, up ? .6 : .8, up ? .44 : .5); C.spot = up ? [[0, 0, .1, .086 * k], [-.14 * k, 0, -.05, .08 * k], [.14 * k, 0, -.05, .08 * k]] : [[0, 0, .1, .175], [-.36, 0, -.04, .158], [.36, 0, -.04, .158]]; }
+/* the dance. Every part of it is a smooth function of the beat, so nothing jumps, and one move fades into the next over a beat.
+   The song is 32 beats of 400 ms: 0–8 step side to side, 8–16 lucky-cat paws, 16–24 twirls in turn, 24–32 jumps and a ta-da, then they wave bye-bye */
 const BEAT = 400, BEATS = 34;
+// the notes of 兩隻老虎 as sing() in index.html plays them: [first beat, beats, bar]. The ginger and the grey cat take turns bar by bar; the calico joins for the last two
+const NOTES = (() => { const L = [1, 1, 1, 1], S = [1, 1, 2], N = [.5, .5, .5, .5, 1, 1], o = []; let b = 0; [L, L, S, S, N, N, S, S].forEach((bar, i) => bar.forEach(q => { o.push([b, q, i]); b += q; })); return o; })();
+const singers = bar => bar < 0 || bar > 7 ? [] : bar > 5 ? [bar % 2, 2] : [bar % 2];
+const fr = x => x - Math.floor(x), sstep = x => { x = min(1, max(0, x)); return x * x * (3 - 2 * x); };
+const swing = b => { const f = fr(b); return -cos(PI * (Math.floor(b) + lerp(f, f * f * (3 - 2 * f), .7))); };   // -1 on even beats, 1 on odd ones: lingers a little at each end so a move lands on the beat
+const thud = b => exp(-(((fr(b + .5) - .5) / .09) ** 2));             // 1 right on a beat, 0 in between
+const hopY = (b, h) => { const f = fr(b); return 4 * f * (1 - f) * h; }; // up in the air between beats, feet down on each beat
+const mixA = (a, b, w) => [lerp(a[0], b[0], w), lerp(a[1], b[1], w)];
+const A_UP = [-2.75, .7], A_DN = [-.9, .25], A_OUT = [-1.3, 1.35], A_YAY = [-2.85, 1.1], A_TUM = [-1.35, -.25], LAMP_W = new T.Color(1, 1, 1);
+// a pose, in the cat's own size: x, y = step and hop; yaw, roll, lean = body turn and tilt; sq = squash (-) or stretch (+); hx, hy, hz = head nod, turn, tilt; lL, lR = legs; aL, aR = arms (left and right on the screen); ta = tail swing; joy = happy eyes
+const P0 = () => ({ x: 0, y: 0, yaw: 0, roll: 0, lean: 0, sq: 0, hx: 0, hy: 0, hz: 0, lL: 0, lR: 0, ta: .22, joy: 0, aL: REST, aR: REST });
+const flip = o => { o.x = -o.x; o.yaw = -o.yaw; o.roll = -o.roll; o.hy = -o.hy; o.hz = -o.hz; [o.aL, o.aR] = [o.aR, o.aL]; [o.lL, o.lR] = [o.lR, o.lL]; return o; };
+const inward = i => i === 1 ? .22 : i === 2 ? -.22 : 0;              // the side cats turn a little toward the middle
+function blendP(a, b, w) { if (w <= 0) return a; if (w >= 1) return b; const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? mixA(a[k], b[k], w) : lerp(a[k], b[k], w); return o; }
+// before the music: a little bob on the count-in
+function mvReady(b, i) { const o = P0(), sw = .1 * sin(2 * PI * b); o.sq = -.07 * thud(b); o.hx = .08 * thud(b - .1); o.aL = o.aR = [-1.3 + sw, .2]; o.yaw = inward(i); return o; }
+// all three step side to side together, hopping across on each beat; the paw on the side they step to goes up
+function mvStep(b, i) {
+  const o = P0(), s = swing(b), u = (s + 1) / 2, f = fr(b), r = sin(PI * b);
+  o.x = .25 * s; o.roll = -.13 * s; o.y = hopY(b, .2); o.sq = .05 * sin(PI * f) ** 2 - .11 * thud(b); o.yaw = inward(i) + .12 * s;
+  o.aR = mixA(A_DN, A_UP, u); o.aL = mixA(A_DN, A_UP, 1 - u); o.hz = -.1 * swing(b - .18); o.hx = .07 * thud(b - .1);
+  o.lL = -.55 * max(0, r); o.lR = -.55 * max(0, -r); o.ta = .3; return o;
+}
+// lucky cats: one paw up by the face, curling down on every beat, the other on the tummy. The side cats use the outer paw; the front cat swaps paws halfway
+function mvLucky(b, i) {
+  const L = () => { const o = P0(), dn = ((1 + cos(2 * PI * (b - .05))) / 2) ** 2; o.aL = [-2.7 + .75 * dn, .3 + .1 * dn]; o.aR = A_TUM; o.roll = .09; o.hz = .2 + .04 * sin(PI * b); o.hx = .06 * thud(b - .1); o.sq = -.08 * thud(b); o.lL = -.3 * (1 - cos(2 * PI * b)) / 2; o.yaw = .12; o.ta = .32; return o; };
+  const o = i === 1 ? L() : i === 2 ? flip(L()) : blendP(flip(L()), L(), sstep(b - 11.5)); o.yaw += inward(i); return o;
+}
+// twirls in turn (front, left, right, and again). Between twirls they run on the spot, two little steps a beat
+function mvTwirl(b, i) {
+  const o = P0(), r = sin(2 * PI * b), st = 16 + i + (b >= 20 + i ? 4 : 0), t = (b - st) / 1.5;
+  o.y = hopY(2 * b, .09); o.sq = -.06 * thud(2 * b); o.lL = -.5 * max(0, r); o.lR = -.5 * max(0, -r); o.roll = .05 * r;
+  o.aL = [-1.55 + .5 * r, .12]; o.aR = [-1.55 - .5 * r, .12]; o.hx = .05 * thud(2 * b - .2); o.yaw = inward(i); o.ta = .3;
+  if (t > 0 && t < 1) {
+    const e = sstep(t / .3) * sstep((1 - t) / .25), a = (t - .15) / .75, air = a > 0 && a < 1 ? 4 * a * (1 - a) : 0, sp = sstep((t - .1) / .85);
+    o.yaw += 2 * PI * sp - (t < .25 ? .4 * sin(PI * t / .25) : 0);   // a little wind-up the other way first
+    o.y = lerp(o.y, .45 * air, e); o.sq = lerp(o.sq, .07 * air - (t < .15 ? .13 * sin(PI * t / .15) : 0) - .1 * exp(-(((t - .9) / .05) ** 2)), e);
+    o.aL = mixA(o.aL, A_OUT, e); o.aR = mixA(o.aR, A_OUT, e); o.lL = lerp(o.lL, -.35, e); o.lR = lerp(o.lR, -.35, e); o.roll *= 1 - e;
+    o.hy = -.6 * sin(PI * sp); o.joy = 1;                              // the head turns late, like a dancer's
+  }
+  return o;
+}
+// a wave of big jumps (front, left, right…), two jumps all together, then ta-da on the last long note
+function mvYay(b, i) {
+  const o = P0(), n = Math.floor(b), f = fr(b), H = m => m < 24 ? 0 : m < 28 ? ((m - 24) % 3 === i ? .8 : .14) : m < 30 ? .6 : 0, h = H(n), wig = .2 * sin(4 * PI * b), td = sstep((b - 29.5) / .5);
+  o.y = hopY(b, h); o.sq = (h > .3 ? .08 * sin(PI * f) ** 2 : 0) - .15 * thud(b) * min(1, H(Math.round(b) - 1) / .6 + .25);
+  o.lL = o.lR = h > .3 ? -.5 * sin(PI * f) : 0; o.aL = mixA([-2.6, .85 + wig], A_YAY, td); o.aR = mixA([-2.6, .85 + wig], A_YAY, td);
+  o.hx = .08 * thud(b - .1) - .14 * o.y / .8 - .12 * td; o.roll = .06 * sin(PI * b) * (1 - td) + td * (i === 1 ? .1 : i === 2 ? -.1 : 0);
+  o.hz = td * (i === 2 ? -.15 : .15); o.lean = -.1 * td; o.yaw = inward(i) * (1 + .4 * td); o.joy = 1; o.ta = .38; return o;
+}
+// after the song: wave bye-bye with the outer paw
+function mvBye(b, i) { const o = P0(), w = sin(2 * PI * b); o.aR = [-2.65, .8 + .4 * w]; o.aL = [-1.25, .12]; o.roll = -.05 * w; o.hz = -.14; o.hx = .05 * thud(b); o.sq = -.05 * thud(b); o.joy = 1; o.ta = .3; if (i === 1) flip(o); o.yaw = inward(i); return o; }
+const MOVES = [[-99, mvReady], [0, mvStep], [8, mvLucky], [16, mvTwirl], [24, mvYay], [32, mvBye]];
+function dancePose(b, i) { let k = 0; while (k + 1 < MOVES.length && b >= MOVES[k + 1][0] - .5) k++; const cur = MOVES[k][1](b, i); return k ? blendP(MOVES[k - 1][1](b, i), cur, sstep(b - MOVES[k][0] + .5)) : cur; }
+// a tapped cat jumps and spins once (u: 0 → 1): crouch, up, spin, land
+function hopOn(o, u) {
+  const e = sstep(u / .25) * sstep((1 - u) / .3), a = (u - .14) / .74, air = a > 0 && a < 1 ? 4 * a * (1 - a) : 0;
+  o.y += 1.05 * air; o.sq += .09 * air - (u < .14 ? .14 * sin(PI * u / .14) : 0) - .12 * exp(-(((u - .88) / .05) ** 2));
+  o.yaw += 2 * PI * sstep(a); o.aL = mixA(o.aL, A_YAY, e); o.aR = mixA(o.aR, A_YAY, e); o.lL = lerp(o.lL, -.45, e * air); o.lR = lerp(o.lR, -.45, e * air); o.hx = lerp(o.hx, -.15, e); o.joy = 1;
+}
 function partyOpen(o) {
-  openHero('party', o); if (!hero.pg) makeParty(); const p = hero.ps; hero.pg.visible = p.sun.visible = true; placeHero(); fit(); C.hop = [0, 0, 0]; C.cats = [0, 1, 2].map(i => kitty(i));
-  C.cats.forEach((k, i) => { const R = k.root; R.removeFromParent(); hero.pg.add(R); R.rotation.set(0, 0, 0); k.happy = i === 0; k.pose = POSE.cheer; R.position.set(0, -9, 0); });
+  openHero('party', o); if (!hero.pg) makeParty(); const p = hero.ps; hero.pg.visible = p.sun.visible = true; placeHero(); fit(); C.hop = [0, 0, 0]; C.more = [0, 0, 0]; C.cats = [0, 1, 2].map(i => kitty(i));
+  // the dance clock: beat 0 is when the song starts (plus a little for the sound to come out). If the song starts late, the clock eases over to it
+  const t = performance.now(); C.open = t; C.t0 = C.tq = t + 760; C.hb = -1;
+  C.cats.forEach(k => { const R = k.root; R.removeFromParent(); hero.pg.add(R); R.rotation.set(0, 0, 0); R.scale.setScalar(.001); R.position.set(0, -9, 0); k.happy = false; k.pz = null; k.lk = 0; });
   p.sun.scale.setScalar(.001); hero.pg.scale.setScalar(.001); run(520, e => { p.sun.scale.setScalar(max(.001, e)); }, { ease: E.out, grp: 'card', end: () => { shopShow(false); } }); run(480, e => hero.pg.scale.setScalar(max(.001, e)), { delay: 260, ease: E.back, grp: 'card' });
-  run(500, e => { C.z = e; aim(); }, { grp: 'card' }); wait(700, () => { C.st = 'dance'; C.t = 0; C.on('music'); }, 'card');
+  run(500, e => { C.z = e; aim(); }, { grp: 'card' }); wait(700, () => { C.st = 'dance'; C.tq = performance.now() + 60; C.on('music'); }, 'card');
 }
 function shopShow(b) { for (const o of [reg.g, bag.g, term.g, who && who.root]) if (o) o.visible = b; }
 function partyTick(dt) {
-  const s = dt / 1000; C.t += dt; const b = C.st === 'dance' ? C.t / BEAT : clock / BEAT, sec = Math.floor(b / 8) % 4, e = Math.floor(b) % 2, o = hero.ps, UP = [-2.75, .7], DN = [-.9, .25], MID = [-1.75, .1]; o.sun.rotation.z -= s * .22;
+  const s = dt / 1000, o = hero.ps, t = performance.now(); C.t += dt; C.t0 = lerp(C.t0, C.tq, 1 - exp(-6 * s));
+  const b = (t - C.t0) / BEAT, sing = b < 32 ? singers(Math.floor(b / 4)) : [], nt = NOTES.find(q => b >= q[0] && b < q[0] + q[1]), xs = sing.length ? sing.reduce((a, j) => a + C.spot[j][0], 0) / sing.length : 0;
+  o.sun.rotation.z -= s * .22;
   C.cats.forEach((k, i) => {
-    const [x, y, z, c] = C.spot[i], R = k.root, h = C.hop[i] = max(0, C.hop[i] - s / .55), jump = sin(h * PI) * 1.1, p = abs(sin(b * PI)), fl = i === 2 ? 1 - e : e; let ry = 0, rz = 0, dy = p * .16, dx = 0;
-    if (sec === 0) { rz = .15 * sin(b * PI + (i ? PI : 0)); k.pose = fl ? [UP, DN] : [DN, UP]; }
-    if (sec === 1) { ry = .5 * sin(b * PI / 2); dx = .3 * sin(b * PI / 2); k.pose = fl ? [MID, DN] : [DN, MID]; }
-    if (sec === 2) { const q = (b + 8 - i * .5) % 4 / 4; ry = E.io(min(1, q * 1.6)) * PI * 2; k.pose = [UP, UP]; dy = p * .22; }
-    if (sec === 3) { k.pose = POSE.cheer; dy = p * .5; rz = .1 * sin(b * PI); }
-    if (h) { k.pose = POSE.cheer; ry += (1 - h) * PI * 2; }
-    R.scale.setScalar(c * (1 + .03 * sin(b * PI * 2))); R.position.set(x + dx * c, y + (dy + jump) * c, z); R.rotation.set(0, ry, rz); k.legs.forEach((l, q) => { l.rotation.x = (sec === 1 || sec === 3 ? .55 : .25) * sin(b * PI + q * PI); }); k.happy = h > 0 || sec === 3 || (Math.floor(b / 4) + i) % 3 === 0; if (!k.happy) k.talkT = 200;
-    const m = o.sh[i], q = 1 - .35 * min(1, dy + jump); m.position.set(x / o.floor.scale.x, .008 + i * .0005, z / o.floor.scale.z); m.scale.set(2 * c / o.floor.scale.x * q, 1.5 * c / o.floor.scale.z * q, 1);
+    const [x, y, z, c] = C.spot[i], R = k.root, p = dancePose(b, i), me = sing.includes(i);
+    let h = C.hop[i]; if (h > 0) { h = C.hop[i] = max(0, h - s / .62); if (!h && C.more[i]) { C.more[i] = 0; h = C.hop[i] = 1; } hopOn(p, 1 - h); }
+    // the others look at whoever is singing
+    k.lk = lerp(k.lk, me || !sing.length ? 0 : max(-.45, min(.45, (xs - x) * 3)), 1 - exp(-5 * s)); p.hy += k.lk * (1 - .5 * p.joy); if (me) p.hx -= .05; p.tw = PI * b - i * .8;
+    const ap = E.back(min(1, max(0, (t - C.open - 300 - i * 110) / 380)));   // they pop onto the stage one after another
+    R.scale.setScalar(c * max(.001, ap)); R.position.set(x + p.x * c, y + p.y * c, z); R.rotation.set(p.lean, p.yaw, p.roll);
+    k.legs[0].rotation.x = p.lL; k.legs[1].rotation.x = p.lR; k.pz = p; k.sway = .6 * p.roll; k.happy = p.joy > .5 || me;
+    // singing: the mouth opens on each note and closes just before the next; the others smile with the mouth shut
+    if (nt && me) { const q = (b - nt[0]) / nt[1]; k.sing = .15 + .95 * (q < .8 ? 1 - .5 * q : 3 * (1 - q)); } else k.sing = b < 32 ? .05 : null;
+    const m = o.sh[i], q = (1 - .35 * min(1, p.y)) * max(.001, ap); m.position.set((x + p.x * c) / o.floor.scale.x, .008 + i * .0005, z / o.floor.scale.z); m.scale.set(2 * c / o.floor.scale.x * q, 1.5 * c / o.floor.scale.z * q, 1);
   });
-  o.lamps.forEach((m, i) => m.material.color.copy(PARTY[(i + Math.floor(b)) % 6]));
-  if (C.st === 'dance') { const n = Math.floor(b); if (n !== C.n) { C.n = n; const v = hero.g.localToWorld(V((random() - .5) * C.f.a * .9, -.1 + random() * .3, .1)); if (n % 2) hearts(2, v.x, v.y, v.z, 1.5); else emit('star', 3, v.x, v.y, v.z, 1.2, 2.6, 900, { g: 4, s: 1.4 }); if (n % 8 === 0) for (const q of [-1, 1]) { const c = hero.g.localToWorld(V(q * C.f.a * .45, .05, 0)); emit('conf', 22, c.x, c.y, c.z, 1.6, 4.2, 2400, { g: 4, dx: -q * .8, drag: 1, s: .8 }); } } if (b > BEATS) partyOut(); }
+  // a light runs round the stage once every bar, and they all flash on the beat
+  o.lamps.forEach((m, i) => { const ch = max(0, cos(2 * PI * (i / 20 - b / 4))) ** 6; m.material.color.copy(PARTY[i % 6]).multiplyScalar(.55 + .35 * ch + .25 * thud(b)).lerp(LAMP_W, .45 * ch); });
+  if (C.st === 'dance') { const hb = Math.floor(b * 2); if (hb > C.hb) { C.hb = hb; partyFx(hb / 2); } if (b > BEATS) partyOut(); }
+}
+// sparkles that go with the dance: confetti at the start of each part, a heart from whoever sings, stars where a twirl lands, everything at the ta-da
+function partyFx(nb) {
+  const side = n => { for (const q of [-1, 1]) { const c = hero.g.localToWorld(V(q * C.f.a * .45, .05, 0)); emit('conf', n, c.x, c.y, c.z, 1.6, 4.2, 2400, { g: 4, dx: -q * .8, drag: 1, s: .8 }); } }, head = i => C.cats[i].head.getWorldPosition(V());
+  if (nb % 8 === 0 && nb < 30) side(22);
+  if (nb === 30) { side(34); for (let i = 0; i < 3; i++) { const v = head(i); emit('star', 5, v.x, v.y, v.z + .2, 1.4, 2.4, 900, { g: 4, s: 1.2 }); } }
+  if (nb < 30 && nb % 2 === 0 && nb % 8) for (const i of singers(Math.floor(nb / 4))) { const v = head(i); hearts(1, v.x, v.y + .35, v.z + .3, 1.2); }
+  for (let i = 0; i < 3; i++) if (nb === 17.5 + i || nb === 21.5 + i) { const v = C.cats[i].root.getWorldPosition(V()); emit('star', 6, v.x, v.y + .05, v.z + .2, 1.6, 2.2, 800, { g: 4, s: 1.1 }); }
 }
 function partyOut() { if (C.st === 'out') return; C.st = 'out'; shopShow(true); const o = hero.ps; run(420, e => { o.sun.scale.setScalar(max(.001, 1 - e)); hero.pg.scale.setScalar(max(.001, 1 - e)); }, { ease: E.in, grp: 'card' }); run(480, e => { C.z = 1 - e; aim(); }, { delay: 120, ease: E.io, grp: 'card', end: () => { const on = C.on; cardClose(); on('back'); } }); }
-function partyTouch(type, x) { if (type !== 'down' || C.st === 'out') return; const w = el.clientWidth, X = (x / w - .5) * w / el.clientHeight, L = C.spot.map((p, i) => [abs(p[0] - X) * (i ? 1 : 1.25), i]).sort((a, b) => a[0] - b[0]), i = L[0][1]; if (C.hop[i] < .4) C.hop[i] = 1; const v = C.cats[i].head.getWorldPosition(V()); hearts(6, v.x, v.y + .3, v.z + .6, 1.4); C.on('cat', i); }
+// a tap makes the nearest cat jump; taps while it is in the air give it one more jump straight after
+function partyTouch(type, x) { if (type !== 'down' || C.st === 'out') return; const w = el.clientWidth, X = (x / w - .5) * w / el.clientHeight, L = C.spot.map((p, i) => [abs(p[0] - X) * (i ? 1 : 1.25), i]).sort((a, b) => a[0] - b[0]), i = L[0][1]; if (C.hop[i] > 0) C.more[i] = 1; else C.hop[i] = 1; const v = C.cats[i].head.getWorldPosition(V()); hearts(6, v.x, v.y + .3, v.z + .6, 1.4); C.on('cat', i); }
 
 /* ---------- touch on the stage ---------- */
 function poke(px, py) {
