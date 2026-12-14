@@ -684,10 +684,43 @@ const talkQ=[];let talking=null,talkT=0;
 function say(t,skip){if(!voiceOn)return;if(skip)for(let i=talkQ.length-1;i>=0;i--)if(talkQ[i].skip)talkQ.splice(i,1);talkQ.push({t,skip,at:Date.now()});if(talkQ.length>4)talkQ.splice(0,talkQ.length-4);talkNext()}
 function talkNext(){
   if(talking)return;let it;while((it=talkQ.shift())&&Date.now()-it.at>6000);if(!it)return;
-  try{const u=new SpeechSynthesisUtterance(it.t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=.95;u.pitch=1.15;const done=()=>{if(talking!==u)return;talking=null;clearTimeout(talkT);setTimeout(talkNext,30)};u.onend=u.onerror=done;talking=u;talkT=setTimeout(done,1500+it.t.length*300);speechSynthesis.speak(u)}catch(e){talking=null}
+  const me={},p=voPlan(it.t),done=()=>{if(talking!==me)return;talking=null;clearTimeout(talkT);setTimeout(talkNext,30)};
+  talking=me;talkT=setTimeout(done,1500+it.t.length*300);
+  if(p)voPlay(p).then(d=>{if(talking!==me)return;clearTimeout(talkT);talkT=setTimeout(done,d*1000+60)},()=>{if(talking===me)speak(it.t,done)});
+  else speak(it.t,done);
 }
-function hush(){talkQ.length=0;talking=null;clearTimeout(talkT);try{speechSynthesis.cancel()}catch(e){}}
-function prime(e){actx();if(primed)return;const ua=navigator.userActivation;if(ua?!ua.isActive:e&&e.type==='touchend')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function speak(t,done){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=1;u.pitch=1;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
+function hush(){talkQ.length=0;talking=null;clearTimeout(talkT);voStop();try{speechSynthesis.cancel()}catch(e){}}
+// the recorded voice. voice/*.bin holds every fixed sentence, product, aisle, place and price (1 to 9999 元), made
+// ahead of time; it starts with 4 bytes of length and a JSON index {sentence: [offset, bytes]} of the mp3 clips after it.
+// A sentence is looked up whole, or split at "，" with each part whole or as a word + a price ("總共" + "135元").
+// What is not in it (a parent's own product names) is read by the phone's voice instead, the whole sentence.
+// It plays through Web Audio like the beeps: when that is not running yet, the phone's voice reads the sentence.
+const VPACK='voice/v1.bin',VO={keys:null,pack:null,base:0,load:null,buf:new Map(),src:[]};
+function voLoad(){if(VO.load||VO.keys)return VO.load;VO.load=fetch(VPACK).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);VO.keys=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));VO.pack=b;VO.base=4+n;VO.load=null}).catch(()=>{VO.load=null});return VO.load}
+// 135 -> ['135元'], 1230 -> ['1千','230元'], 1015 -> ['1千','零','一15元'], 2000 -> ['2000元']
+function numKeys(n){if(n>=1&&n<=999)return[n+'元'];if(!(n>=1000&&n<=9999)||n%1)return null;const k=n/1000|0,r=n%1000;return!r?[k+'000元']:r>=100?[k+'千',r+'元']:r>=10&&r<20?[k+'千','零','一'+r+'元']:[k+'千','零',r+'元']}
+function voPlan(t){
+  const K=VO.keys;if(!K)return null;if(K[t])return[[K[t]]];
+  const out=[];
+  for(const part of t.split('，')){
+    if(K[part]){out.push([K[part]]);continue}
+    const m=/^(.*?)(\d+)元$/.exec(part),ns=m&&numKeys(+m[2]);if(!ns)return null;
+    const g=m[1]?[K[m[1]]]:[];ns.forEach(k=>g.push(K[k]));if(g.some(x=>!x))return null;out.push(g);
+  }
+  return out;
+}
+function voBuf(c,x){const k=x[0];let b=VO.buf.get(k);if(b){VO.buf.delete(k);VO.buf.set(k,b);return Promise.resolve(b)}
+  return c.decodeAudioData(VO.pack.slice(VO.base+x[0],VO.base+x[0]+x[1])).then(b=>{VO.buf.set(k,b);if(VO.buf.size>80)VO.buf.delete(VO.buf.keys().next().value);return b})}
+// parts of a sentence ("這是蘋果" / "30元") get a short pause between them, a word and its price almost none
+function voPlay(plan){const c=actx();if(!c||c.state!=='running')return Promise.reject();
+  return Promise.all(plan.map(g=>Promise.all(g.map(x=>voBuf(c,x))))).then(bs=>{
+    if(c.state!=='running')throw 0;voStop();let t=c.currentTime+.03;const t0=t;
+    bs.forEach((g,i)=>{if(i)t+=.2;g.forEach((b,j)=>{if(j)t+=.02;const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(t);VO.src.push(s);t+=b.duration})});
+    return t-t0+.03})}
+function voStop(){VO.src.forEach(s=>{try{s.stop()}catch(e){}});VO.src.length=0}
+addEventListener('load',()=>setTimeout(voLoad,800));
+function prime(e){actx();if(!VO.keys)voLoad();if(primed)return;const ua=navigator.userActivation;if(ua?!ua.isActive:e&&e.type==='touchend')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speakItem(it){
   if(it.code&&it.code[0]==='K')return `${it.p}元`;
   if(it.reg||it.demo)return `這是${it.n}，${it.p}元`;
