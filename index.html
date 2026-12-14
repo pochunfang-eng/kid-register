@@ -72,13 +72,15 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .cam{background:var(--key);color:var(--keyink);box-shadow:0 6px 0 var(--keysh)}
 .cam svg{width:28px;height:28px;flex:none}
 .pay{background:var(--sun);color:#3a2600;box-shadow:0 6px 0 var(--sun2);flex:1.4}
-.drawer{display:grid;grid-template-rows:0fr 44px;border:0;padding:0;margin:0 -10px;border-radius:12px 12px 16px 16px;background:linear-gradient(var(--dr1),var(--dr2));box-shadow:inset 0 3px 0 #ffffff40,0 8px 0 #0003;transition:grid-template-rows .35s cubic-bezier(.3,1.5,.5,1),transform .35s}
-.drawer.open{grid-template-rows:1fr 44px;transform:translateY(10px)}
-.slots{min-height:0;overflow:hidden}
+/* the till drawer: shut, its money row has no height at all (a 0fr grid row still showed the money on the iPad) */
+.drawer{display:block;width:calc(100% + 20px);border:0;padding:0;margin:0 -10px;border-radius:12px 12px 16px 16px;background:linear-gradient(var(--dr1),var(--dr2));box-shadow:inset 0 3px 0 #ffffff40,0 8px 0 #0003;transition:transform .35s;overflow:hidden}
+.drawer.open{transform:translateY(10px)}
+.slots{display:block;max-height:0;overflow:hidden;visibility:hidden;transition:max-height .35s cubic-bezier(.3,1.5,.5,1),visibility 0s .35s}
+.drawer.open .slots{max-height:60px;visibility:visible;transition:max-height .35s cubic-bezier(.3,1.5,.5,1)}
 .sl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px 4px}
 .sl i{height:42px;border-radius:5px;background:var(--m);box-shadow:inset 0 -6px 0 #0002}
 .sl i.co{background:radial-gradient(circle at 30% 35%,#fff9 0 3px,transparent 4px),radial-gradient(circle,var(--m) 0 9px,transparent 10px) 0 0/22px 22px,#5a1612}
-.front{display:flex;align-items:center;justify-content:center}
+.front{display:flex;align-items:center;justify-content:center;height:44px}
 .front::after{content:"";width:84px;height:12px;border-radius:6px;background:#0004;box-shadow:inset 0 2px 0 #0003}
 .rcpt{display:flex;flex-direction:column;gap:12px}
 .paper{flex:1;position:relative;background:var(--paper);color:#222;border-radius:6px 6px 0 0;padding:18px 18px 16px;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:16px;display:flex;flex-direction:column;min-height:340px;margin-bottom:10px;box-shadow:0 8px 16px -10px #0005}
@@ -141,7 +143,7 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .help p,.help ul,.help ol,.set p,.set ul{margin:0 0 8px;font-size:15px;font-family:'Noto Sans TC','PingFang TC',sans-serif;font-weight:500;color:var(--soft)}
 .help ul,.help ol,.set ul{padding-left:1.3em}
 .shelfhelp{margin-top:28px}
-.reghelp{display:none}
+
 .setp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .set{display:flex;flex-direction:column;gap:12px}
 .set p,.set ul{margin:0}
@@ -156,9 +158,22 @@ h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .go{min-height:48px;border-radius:14px;padding:6px 22px;font-size:18px}
 html:not(.lock) #lock,html:not(.lock) .sh h2{display:none}
 html:not(.lock)[data-tab=shelf] .shelf{margin-top:0}
-html:not(.lock)[data-tab=shelf] :is(.main,.setp),html:not(.lock)[data-tab=reg] :is(.rcpt,.shelf,.shelfhelp,.setp),html:not(.lock)[data-tab=sell] :is(.shelf,.shelfhelp,.setp),html:not(.lock)[data-tab=set] :is(.main,.shelf,.shelfhelp){display:none}
-html:not(.lock)[data-tab=reg] .reghelp{display:block}
-html.lock :is(.setp,.shelfhelp,.reghelp){display:none}
+html:not(.lock)[data-tab=shelf] :is(.main,.setp),html:not(.lock)[data-tab=sell] :is(.shelf,.shelfhelp,.setp),html:not(.lock)[data-tab=set] :is(.main,.shelf,.shelfhelp){display:none}
+html.lock :is(.setp,.shelfhelp,#homeB){display:none}
+/* the grown-ups' bar (tabs and the way back to the child's screen) stays at the top while the page scrolls;
+   its background reaches up under the status bar and out to exactly the screen's edges (any wider and a phone zooms the page out) */
+html:not(.lock) .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;padding:8px 0}
+html:not(.lock) .top::before{content:"";position:absolute;z-index:-1;top:-400px;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--bg);box-shadow:0 6px 10px -8px #3c556e55}
+.homeb{background:var(--sun);border-color:var(--sun2);color:#3a2600;font-size:16px;white-space:nowrap}
+.homeb svg{width:20px;height:20px;flex:none}
+/* adding or changing a product is a page of its own, with a back button at the top */
+#pd{display:block;padding:0;background:var(--card);z-index:10}
+#pd .sheet{width:100%;height:100%;max-height:none;border-radius:0;padding:0 max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overscroll-behavior:contain}
+#pd .sheet,#pd .sheet>*{box-sizing:border-box}
+#pd .sheet>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+#pd .ph{position:sticky;top:0;z-index:3;width:auto;max-width:none;margin:0 calc(-1*max(18px,env(safe-area-inset-left))) 0 calc(-1*max(18px,env(safe-area-inset-left)));padding:calc(env(safe-area-inset-top) + 10px) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--card);border-bottom:2px solid var(--line);justify-content:flex-start;gap:14px}
+#pdX{width:auto;min-height:44px;padding:0 18px 0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:2px;font-size:17px;background:var(--bg);flex:none}
+#pdX svg{width:22px;height:22px}
 .ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));z-index:9}
 .sheet{width:min(520px,100%);max-height:calc(100% - 8px);overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .sheet.wide{width:min(600px,100%)}
@@ -230,7 +245,7 @@ em.auto{font-style:normal;font-size:12px;background:#e6f2ff;color:#2a6fb0;border
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 @media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.setp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.main{grid-template-columns:minmax(0,1fr)}.paper{min-height:260px}.lines{flex:none;overflow:visible}}
-@media(max-width:520px){.ptabs{width:100%}.ptabs button{flex:1 1 0;padding:4px 6px}.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
+@media(max-width:520px){html:not(.lock) h1{display:none}.ptabs{flex:1 1 auto}.homeb{padding:6px 12px;gap:4px}.ptabs button{flex:1 1 0;padding:4px 6px}.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
 @media(max-width:420px){.deck{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}.big{min-height:58px;font-size:20px}.pay{flex:1}.cam svg{width:24px;height:24px}.k{min-height:52px}.money{gap:8px}.mo{font-size:17px}.card{grid-template-columns:44px minmax(0,1fr);padding:10px}.ic{width:44px;height:44px}.cn{font-size:17px}.ln{grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:6px}.th{width:34px;height:34px}}
 /* child lock = picture mode for a toddler who cannot read: one fixed screen, pictures only, a hand points at the next step */
 .lockb{position:relative;overflow:hidden;background:var(--sun);border-color:var(--sun2);color:#3a2600}
@@ -378,7 +393,8 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
 <div class="wrap">
 <header class="top">
   <h1>小小收銀機</h1>
-  <nav class="modes ptabs" id="tabs" aria-label="家長畫面"><button type="button" data-tab="shelf">貨架</button><button type="button" data-tab="reg">登錄商品</button><button type="button" data-tab="sell">收銀</button><button type="button" data-tab="set">設定</button></nav>
+  <nav class="modes ptabs" id="tabs" aria-label="家長畫面"><button type="button" data-tab="shelf">貨架</button><button type="button" data-tab="sell">收銀</button><button type="button" data-tab="set">設定</button></nav>
+  <button class="chip homeb" id="homeB" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 9.6 10 3l7.5 6.6-1.2 1.3-.8-.7V17a1 1 0 0 1-1 1h-3v-4.5h-3V18h-3a1 1 0 0 1-1-1v-6.8l-.8.7z" fill="currentColor"/></svg>返回主畫面</button>
   <button class="chip lockb" id="lock" type="button"><svg viewBox="0 0 20 20" aria-hidden="true" style="position:relative"><rect x="3" y="9" width="14" height="9" rx="2.5" fill="currentColor"/><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span id="lockT">兒童鎖</span></button>
 </header>
 
@@ -418,24 +434,13 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
     </div>
     <div class="rbtns"><button class="sec" id="undo" type="button">取消上一件</button><button class="sec" id="clear" type="button">清空</button><button class="pri" id="next" type="button" hidden>下一位客人</button></div>
   </aside>
-  <aside class="help reghelp">
-    <article>
-      <h3>登錄家裡的商品</h3>
-      <ol>
-        <li>用相機或掃描槍掃商品條碼，或按「新增商品」自己輸入號碼。</li>
-        <li>有網路時會自動上網查商品名稱，也先幫你挑好卡通圖案和顏色；可以改，也可以改用「拍照」。打上價錢，按「儲存」。</li>
-        <li>之後孩子一掃就會出現照片、名字和價錢，還會唸出來。</li>
-      </ol>
-      <p>到「貨架」點商品，可以修改或刪除。孩子玩的時候掃到沒登錄、但查得到的條碼，會自動登錄，貨架上標「自動」。</p>
-      <p>沒登錄的條碼會依號碼給固定價格。條碼開頭看登記地：471 台灣、45／49 日本、690–699 中國、978 書。</p>
-    </article>
-  </aside>
 </main>
 
 <section class="shelf" id="shelf">
   <div class="sh"><h2>貨架</h2><p id="shHint">沒有掃描槍也能玩：點一下商品就會「嗶」一聲加進收據。</p></div>
   <div class="tools" id="tools" hidden>
     <button class="pri" id="addP" type="button">＋ 新增商品</button>
+    <button class="sec tb" id="camP" type="button">用相機掃</button>
     <button class="sec tb" id="expP" type="button">備份商品</button>
     <label class="sec tb" for="impF">匯入商品</label>
     <button class="sec tb" id="shareB" type="button">多台共享</button><input class="vh" type="file" id="impF" accept="application/json,.json">
@@ -447,12 +452,22 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
 
 <section class="help shelfhelp">
   <article>
+    <h3>登錄家裡的商品</h3>
+    <ol>
+      <li>用掃描槍掃商品條碼，或按「用相機掃」對準條碼；也可以按「新增商品」自己輸入號碼。</li>
+      <li>有網路時會自動上網查商品名稱，也先幫你挑好卡通圖案和顏色；可以改，也可以改用「拍照」。打上價錢，按「儲存」就回到貨架。</li>
+      <li>之後孩子一掃就會出現照片、名字和價錢，還會唸出來。</li>
+    </ol>
+    <p>點貨架上的商品，可以修改或刪除。孩子玩的時候掃到沒登錄、但查得到的條碼，會自動登錄，貨架上標「自動」。</p>
+    <p>沒登錄的條碼會依號碼給固定價格。條碼開頭看登記地：471 台灣、45／49 日本、690–699 中國、978 書。</p>
+  </article>
+  <article>
     <h3>備份和換裝置</h3>
     <ul>
       <li>商品和照片存在這台裝置的這個 App 裡，不用網路也能玩。</li>
       <li>從主畫面打開的 App 和 Safari 裡的網頁是分開存的，請在主畫面的 App 裡登錄商品。</li>
       <li>按「備份商品」，可以用 AirDrop 傳到 iPad 或存到「檔案」；另一台按「匯入商品」選那個檔案就好。換手機前記得先備份。</li>
-      <li>家裡有好幾台手機或平板：按「多台共享」，商品清單就會存到 GitHub，每一台都讀得到。金鑰只要在一台貼上，其他台用「登錄商品」的相機掃那台顯示的 QR 碼就設定好了。查不到的條碼也會列在那裡。</li>
+      <li>家裡有好幾台手機或平板：按「多台共享」，商品清單就會存到 GitHub，每一台都讀得到。金鑰只要在一台貼上，其他台在「貨架」按「用相機掃」，掃那台顯示的 QR 碼就設定好了。查不到的條碼也會列在那裡。</li>
     </ul>
   </article>
 </section>
@@ -460,7 +475,7 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
 <section class="setp" id="setp" aria-label="設定">
   <article class="set">
     <div class="srow"><h3>語音</h3><div class="seg" id="sVoice" role="group" aria-label="語音"><button type="button" data-v="1">開</button><button type="button" data-v="0">關</button></div></div>
-    <p>掃到商品會念出「這是蘋果，30 元」。沒有聲音：檢查 iPhone 側邊的靜音開關和音量。</p>
+    <p>掃到商品會念出「蘋果，30 元」。沒有聲音：檢查 iPhone 側邊的靜音開關和音量。</p>
   </article>
   <article class="set">
     <div class="srow"><h3>掃描槍偵測</h3><div class="seg" id="sGun" role="group" aria-label="這台有沒有掃描槍"><button type="button" data-v="1">有掃描槍</button><button type="button" data-v="0">沒有</button></div></div>
@@ -482,7 +497,7 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
     <div class="srow"><h3>兒童鎖</h3><button class="pri go" id="lockGo" type="button">開啟兒童鎖</button></div>
     <ul>
       <li>開啟後畫面全部用圖玩，固定成一頁，不會被滑走。每次打開 App 也都是兒童畫面。</li>
-      <li>回到家長畫面：按住右上角的鎖 3 秒。</li>
+      <li>上方的「返回主畫面」也是開啟兒童鎖。回到家長畫面：按住右上角的鎖 3 秒。</li>
       <li>玩法：掃條碼（或點商品圖片）→ 按鈔票 → 點錢或卡片 → 看到笑臉就完成，客人提著袋子回家，換下一位。點客人、點小錢櫃也有反應。</li>
       <li>交給孩子前，先按一次掃描，把相機權限按「允許」。要防止孩子回到主畫面，用「引導使用模式」：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕（有主畫面按鈕的機型按主畫面按鈕）。</li>
     </ul>
@@ -529,7 +544,7 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
 </div>
 <div class="ov" id="pd" hidden role="dialog" aria-modal="true" aria-labelledby="pdT">
   <form class="sheet wide" id="pdF" novalidate>
-    <div class="ph"><h2 id="pdT">登錄商品</h2><button class="x" id="pdX" type="button" aria-label="關閉">×</button></div>
+    <div class="ph"><button class="x" id="pdX" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pdXT">返回貨架</span></button><h2 id="pdT">登錄商品</h2></div>
     <div class="pdg" id="phRow">
       <div class="phbox"><img id="phImg" alt="商品圖" hidden><span id="phIc" hidden></span><span id="phNone">還沒有圖</span></div>
       <div class="phbtns">
@@ -596,7 +611,7 @@ const PRODUCTS=[
  {k:23,n:'雞肉',e:'Chicken',p:120,c:'#f7bc98',i:'chicken',a:'meat'},{k:24,n:'牛肉',e:'Beef',p:250,c:'#cf3b3f',i:'beef',a:'meat'},{k:25,n:'豬肉',e:'Pork',p:150,c:'#f59aa3',i:'pork',a:'meat'},{k:26,n:'蝦子',e:'Shrimp',p:180,c:'#ff7a45',i:'shrimp',a:'meat'},{k:27,n:'魚',e:'Fish',p:130,c:'#4f9ee6',i:'fish',a:'meat'},{k:28,n:'螃蟹',e:'Crab',p:300,c:'#f2553a',i:'crab',a:'meat'},{k:29,n:'蛤蜊',e:'Clams',p:80,c:'#e9c59a',i:'clam',a:'meat'},
  {k:3,n:'吐司',e:'Toast',p:55,c:'#d98e3a',i:'bread',a:'bakery'},{k:30,n:'歐式麵包',e:'Bread',p:70,c:'#b8692e',i:'boule',a:'bakery'},{k:31,n:'漢堡',e:'Burger',p:65,c:'#eaa14a',i:'burger',a:'bakery'},{k:32,n:'三明治',e:'Sandwich',p:35,c:'#e8c48a',i:'sandwich',a:'bakery'},{k:33,n:'包子',e:'Steamed bun',p:25,c:'#e9dcc6',i:'bao',a:'bakery'},{k:34,n:'烤雞',e:'Roast chicken',p:199,c:'#d9842e',i:'roast',a:'bakery'},{k:60,n:'草莓蛋糕',e:'Strawberry cake',p:280,c:'#ffb3c6',i:'cake',a:'bakery'},
  {k:35,n:'白飯',e:'Rice',p:15,c:'#4f8fd6',i:'rice',a:'grain'},{k:36,n:'麵條',e:'Noodles',p:60,c:'#e8553f',i:'noodles',a:'grain'},{k:37,n:'義大利麵',e:'Spaghetti',p:120,c:'#f5c86a',i:'pasta',a:'grain'},{k:38,n:'麥片',e:'Cereal',p:110,c:'#ff8a2a',i:'cereal',a:'grain'},{k:39,n:'麵粉',e:'Flour',p:50,c:'#d8c49c',i:'flour',a:'grain'},{k:61,n:'紅豆',e:'Red beans',p:60,c:'#9b2335',i:'redbean',a:'grain'},{k:62,n:'綠豆',e:'Mung beans',p:55,c:'#5f9e3a',i:'mungbean',a:'grain'},{k:63,n:'泡麵',e:'Cup noodles',p:25,c:'#e8453c',i:'cupnoodle',a:'grain'},
- {k:1,n:'鮮奶',e:'Milk',p:45,c:'#3a7bd5',i:'milk',a:'drink'},{k:6,n:'柳橙汁',e:'Orange juice',p:40,c:'#ff9f1c',i:'juice',a:'drink'},{k:40,n:'保久乳',e:'Milk box',p:20,c:'#f2c84a',i:'uht',a:'drink'},{k:41,n:'豆漿',e:'Soy milk',p:25,c:'#d9c79a',i:'soymilk',a:'drink'},{k:42,n:'咖啡',e:'Coffee',p:55,c:'#b5773e',i:'coffee',a:'drink'},{k:43,n:'綠茶',e:'Green tea',p:25,c:'#3f9a4a',i:'greentea',a:'drink'},{k:44,n:'健康果汁',e:'Green juice',p:65,c:'#7cc943',i:'greenjuice',a:'drink'},{k:45,n:'寶特瓶',e:'Water',p:20,c:'#2f7de1',i:'water',a:'drink'},{k:64,n:'麥茶',e:'Barley tea',p:25,c:'#c47a2c',i:'barleytea',a:'drink'},
+ {k:1,n:'牛奶',e:'Milk',p:45,c:'#3a7bd5',i:'milk',a:'drink'},{k:6,n:'柳橙汁',e:'Orange juice',p:40,c:'#ff9f1c',i:'juice',a:'drink'},{k:40,n:'保久乳',e:'Milk box',p:20,c:'#f2c84a',i:'uht',a:'drink'},{k:41,n:'豆漿',e:'Soy milk',p:25,c:'#d9c79a',i:'soymilk',a:'drink'},{k:42,n:'咖啡',e:'Coffee',p:55,c:'#b5773e',i:'coffee',a:'drink'},{k:43,n:'綠茶',e:'Green tea',p:25,c:'#3f9a4a',i:'greentea',a:'drink'},{k:44,n:'健康果汁',e:'Green juice',p:65,c:'#7cc943',i:'greenjuice',a:'drink'},{k:45,n:'寶特瓶',e:'Water',p:20,c:'#2f7de1',i:'water',a:'drink'},{k:64,n:'麥茶',e:'Barley tea',p:25,c:'#c47a2c',i:'barleytea',a:'drink'},
  {k:7,n:'雞蛋',e:'Eggs',p:75,c:'#c9a46a',i:'egg',a:'snack'},{k:8,n:'布丁',e:'Pudding',p:20,c:'#8a4b1f',i:'pudding',a:'snack'},{k:46,n:'優格',e:'Yogurt',p:35,c:'#ff9fbf',i:'yogurt',a:'snack'},{k:47,n:'餅乾',e:'Cookies',p:150,c:'#e8553f',i:'cookiebox',a:'snack'},{k:65,n:'蘋果乾',e:'Apple chips',p:80,c:'#d9a95f',i:'applechips',a:'snack'},{k:66,n:'米餅',e:'Rice crackers',p:35,c:'#f0c27a',i:'ricecracker',a:'snack'},{k:67,n:'冰淇淋',e:'Ice cream',p:45,c:'#ffb3c6',i:'icecream',a:'snack'},
  {k:48,n:'醬油',e:'Soy sauce',p:60,c:'#5a2e1a',i:'soysauce',a:'sauce'},{k:49,n:'番茄醬',e:'Ketchup',p:45,c:'#e8302a',i:'ketchup',a:'sauce'},{k:50,n:'鹽巴',e:'Salt',p:25,c:'#3a8de0',i:'salt',a:'sauce'},{k:51,n:'胡椒',e:'Pepper',p:40,c:'#3d3a3a',i:'pepper',a:'sauce'},{k:52,n:'罐頭',e:'Can',p:35,c:'#e8453c',i:'can',a:'sauce'},{k:68,n:'鮪魚罐頭',e:'Tuna',p:40,c:'#2f7de1',i:'tuna',a:'sauce'},
  {k:53,n:'書',e:'Book',p:200,c:'#5b8def',i:'book',a:'home'},{k:55,n:'藥罐',e:'Medicine',p:100,c:'#ff9a3c',i:'medicine',a:'home'},{k:69,n:'衛生紙',e:'Tissues',p:99,c:'#bfe3f2',i:'tissue',a:'home'},{k:70,n:'尿布',e:'Diapers',p:399,c:'#8fd0f2',i:'diaper',a:'home'},{k:71,n:'水壺',e:'Water bottle',p:250,c:'#7cc8f2',i:'kettle',a:'home'},{k:72,n:'奶瓶',e:'Baby bottle',p:180,c:'#ff9fbf',i:'babybottle',a:'home'},{k:73,n:'襪子',e:'Socks',p:60,c:'#ff8fa8',i:'socks',a:'home'},{k:74,n:'拖鞋',e:'Slippers',p:120,c:'#2f6fd6',i:'slippers',a:'home'},
@@ -749,17 +764,18 @@ function hush(){talkQ.length=0;talking=null;clearTimeout(talkT);voStop();try{spe
 // It plays through Web Audio like the beeps: when that is not running yet, the phone's voice reads the sentence.
 // The English pack (en1.bin) answers to the same Chinese sentences, so the page always says Chinese and English is only
 // another pack; its index also keeps the English words, [offset, bytes, words], for the phone to read when it must.
-const VPACKS={zh:'voice/v2.bin',en:'voice/en1.bin'},VO={keys:null,pack:null,base:0,load:null,buf:new Map(),src:[]};
+const VPACKS={zh:'voice/v3.bin',en:'voice/en2.bin'},VO={keys:null,pack:null,base:0,load:null,buf:new Map(),src:[]};
 let lang=LS.get('kp.lang','zh')==='en'?'en':'zh';
 function voLoad(){if(VO.load||VO.keys)return VO.load;const l=lang;VO.load=fetch(VPACKS[l]).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{if(l!==lang)return;const n=new DataView(b).getUint32(0,true);VO.keys=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));VO.pack=b;VO.base=4+n;VO.load=null}).catch(()=>{if(l===lang)VO.load=null});return VO.load}
 // for the tests, which cannot see inside this block
 function voInfo(){return{lang,keys:VO.keys,goods:PRODUCTS}}
+function uiInfo(){return{tab,mode,locked,items:S.items}}
 function setLang(l){lang=l==='en'?'en':'zh';LS.set('kp.lang',lang);hush();VO.keys=VO.pack=VO.load=null;VO.buf.clear();return voLoad()}
 // 135 -> ['135元'], 1230 -> ['1千','230元'], 1015 -> ['1千','零','一15元'], 2000 -> ['2000元']
 // English: 135 -> ['1百','35元'] (one hundred / thirty five dollars), 1230 -> ['1千','2百','30元'], 300 -> ['300元']
 function numEN(n){if(!(n>=1&&n<=9999)||n%1)return null;const k=n/1000|0,r=n%1000,h=r/100|0,u=r%100;if(!r)return[k+'000元'];const o=k?[k+'千']:[];if(!u)return[...o,h+'00元'];if(h)o.push(h+'百');o.push(u+'元');return o}
 function numKeys(n){if(n>=1&&n<=999)return[n+'元'];if(!(n>=1000&&n<=9999)||n%1)return null;const k=n/1000|0,r=n%1000;return!r?[k+'000元']:r>=100?[k+'千',r+'元']:r>=10&&r<20?[k+'千','零','一'+r+'元']:[k+'千','零',r+'元']}
-// In English a part it has no English for (a name a parent typed) is left out, so "這是乖乖，25元" says only the price
+// In English a part it has no English for (a name a parent typed) is left out, so "乖乖，25元" says only the price
 function voPlan(t){
   const K=VO.keys;if(!K)return null;if(K[t])return[[K[t]]];
   const out=[],en=lang==='en';
@@ -772,7 +788,7 @@ function voPlan(t){
 }
 function voBuf(c,x){const k=x[0];let b=VO.buf.get(k);if(b){VO.buf.delete(k);VO.buf.set(k,b);return Promise.resolve(b)}
   return c.decodeAudioData(VO.pack.slice(VO.base+x[0],VO.base+x[0]+x[1])).then(b=>{VO.buf.set(k,b);if(VO.buf.size>80)VO.buf.delete(VO.buf.keys().next().value);return b})}
-// parts of a sentence ("這是蘋果" / "30元") get a short pause between them, a word and its price almost none
+// parts of a sentence ("蘋果" / "30元") get a short pause between them, a word and its price almost none
 function voPlay(plan){const c=actx();if(!c||c.state!=='running')return Promise.reject();
   return Promise.all(plan.map(g=>Promise.all(g.map(x=>voBuf(c,x))))).then(bs=>{
     if(c.state!=='running')throw 0;voStop();let t=c.currentTime+.03;const t0=t;
@@ -783,10 +799,10 @@ addEventListener('load',()=>setTimeout(voLoad,800));
 function prime(e){actx();if(!VO.keys)voLoad();if(primed)return;const ua=navigator.userActivation;if(ua?!ua.isActive:e&&e.type==='touchend')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speakItem(it){
   if(it.code&&it.code[0]==='K')return `${it.p}元`;
-  if(it.reg||it.demo)return `這是${it.n}，${it.p}元`;
-  if(it.o==='書')return `這是一本書，${it.p}元`;
-  if(it.o==='雜誌')return `這是一本雜誌，${it.p}元`;
-  if(it.o&&it.o!=='店內碼')return `這是${it.o.replace('、','或')}的商品，${it.p}元`;
+  if(it.reg||it.demo)return `${it.n}，${it.p}元`;
+  if(it.o==='書')return `一本書，${it.p}元`;
+  if(it.o==='雜誌')return `一本雜誌，${it.p}元`;
+  if(it.o&&it.o!=='店內碼')return `${it.o.replace('、','或')}的商品，${it.p}元`;
   return `${it.p}元`;
 }
 
@@ -1059,7 +1075,7 @@ function autoReg(c){
     if(!r||!r.found||S.items[c])return;
     const n=r.n||'商品 '+c.slice(-4),rec={code:c,n,p,t:Date.now(),icon:r.icon,auto:1};if(r.colr)rec.colr=r.colr;
     try{await put(rec)}catch(e){return}
-    setTimeout(()=>{onItems();if(lastCode===c&&!paid&&mode!=='reg'&&Date.now()-t0<9000){const it=lookup(c);show(it.n,it.o,it.p,it);if(r.n)say('這是'+r.n,1)}},Math.max(0,1700-(Date.now()-t0)));
+    setTimeout(()=>{onItems();if(lastCode===c&&!paid&&mode!=='reg'&&Date.now()-t0<9000){const it=lookup(c);show(it.n,it.o,it.p,it);if(r.n)say(r.n,1)}},Math.max(0,1700-(Date.now()-t0)));
   });
 }
 function lookup(c){
@@ -1083,7 +1099,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 const H=document.documentElement;
 let locked=false,flyFrom=null,seqT=[],coinT=0;
 // the 3D shop, or false when this device cannot show it
-const G=window.Shop3D&&Shop3D.init($('#s3'),{pop,land:()=>tone(240,0,.1,'sine',.3),bag:()=>pop(4),cat(k,i){if(k==='ride'){beep();meow(PUR[i],.18);later(850,()=>say('這是貓咪'))}else meow(PUR[i])},coin(){const t=Date.now();if(t-coinT>70){coinT=t;coin()}}})&&Shop3D;
+const G=window.Shop3D&&Shop3D.init($('#s3'),{pop,land:()=>tone(240,0,.1,'sine',.3),bag:()=>pop(4),cat(k,i){if(k==='ride'){beep();meow(PUR[i],.18);later(850,()=>say('貓咪'))}else meow(PUR[i])},coin(){const t=Date.now();if(t-coinT>70){coinT=t;coin()}}})&&Shop3D;
 H.classList.toggle('g3',!!G);
 const power=()=>{if(!G)return;if(locked)G.fit();G.power(locked&&!document.hidden)};
 document.addEventListener('visibilitychange',power);
@@ -1166,15 +1182,15 @@ function setMode(m,quiet){
   if(r){showReg();if(!quiet)say('登錄模式');if(syncOn()&&Date.now()-SY.at>15000)sync()}else{$('#q').value='';const l=cart.find(x=>x.code===lastCode);if(l&&!paid){const it=l.code[0]==='K'?null:lookup(l.code);show(l.n,l.o,l.p,it)}else show('歡迎光臨，請掃描商品','',paid?0:total())}
   renderShelf();
 }
-// the grown-ups' tabs. The shelf works like adding products (a tap or a scan opens the product), settings
-// shows what the scanner sends; the register tabs are the two old modes
+// the grown-ups' tabs. The shelf is where products are added (a tap or a scan opens the product), settings
+// shows what the scanner sends. Before v17 there was a fourth tab for adding products: 'reg' now means the shelf
 let tab=LS.get('kp.tab','shelf');
 function setTab(t,quiet){
-  if(!['shelf','reg','sell','set'].includes(t))t='shelf';
+  if(!['shelf','sell','set'].includes(t))t='shelf';
   const was=tab;tab=t;LS.set('kp.tab',t);H.dataset.tab=t;
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  const m=t==='shelf'||t==='reg'?'reg':'sell';
-  if(m!==mode||t!==was)setMode(m,quiet||t!=='reg');
+  const m=t==='shelf'?'reg':'sell';
+  if(m!==mode||t!==was)setMode(m,true);
   if(t==='set')gunShow();
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===tab)return;click();setTab(b.dataset.tab);scrollTo(0,0)});
@@ -1402,6 +1418,7 @@ $('#shelfBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(mode==='reg')openProduct(c);else{if(locked){flyFrom=b.querySelector('.ic').getBoundingClientRect();click()}scan(c,'tap')}});
 $('#q').addEventListener('input',renderShelf);
 $('#addP').addEventListener('click',()=>openProduct(''));
+$('#camP').addEventListener('click',()=>{click();openCam()});
 const NOTES={loading:'正在讀取商品…',idb:'商品存在這台裝置裡，不用網路也能玩。',mem:'這裡不能儲存資料（可能是私密瀏覽），關掉後登錄的商品會消失。'};
 function onItems(){
   if(!paid)cart.forEach(x=>{if(x.code[0]!=='K'){const it=lookup(x.code);x.n=it.n;x.p=it.p}});
@@ -1473,7 +1490,8 @@ function openProduct(code,line){
   $('#pdDel').hidden=!r;$('#pdDel').textContent='刪除';clearTimeout(delArm);delArm=0;
   $('#pdE').textContent='';$('#pdS').disabled=false;$('#pdS').textContent='儲存';
   codeHint();
-  $('#pd').hidden=false;
+  $('#pdXT').textContent=tab==='shelf'?'返回貨架':tab==='sell'?'返回收銀':'返回';
+  $('#pd').hidden=false;$('#pdF').scrollTop=0;
   if(!k&&code&&!r)autoFill(code);
   setTimeout(()=>(k||code?$('#pdN'):$('#pdC')).focus(),60);
 }
@@ -1813,7 +1831,9 @@ const lockB=$('#lock');
 const endHold=()=>{clearTimeout(holdT);holdT=0;lockB.classList.remove('hold')};
 let justUnlocked=false;
 lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){reopen();setLock(true);say('歡迎光臨')}toast('按住右上角的鎖 3 秒可以解鎖')});
-$('#lockGo').addEventListener('click',()=>{reopen();setLock(true);say('歡迎光臨');toast('按住右上角的鎖 3 秒可以回到家長畫面')});
+// back to the child's screen: the button in settings and the one in the grown-ups' top bar
+function goKid(){click();reopen();setLock(true);say('歡迎光臨');toast('按住右上角的鎖 3 秒可以回到家長畫面')}
+$('#lockGo').addEventListener('click',goKid);$('#homeB').addEventListener('click',goKid);
 lockB.addEventListener('pointerdown',()=>{justUnlocked=false;if(!locked)return;endHold();lockB.classList.add('hold');holdT=setTimeout(()=>{endHold();justUnlocked=true;setLock(false);toast('已解鎖')},3000)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])lockB.addEventListener(ev,endHold);
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});

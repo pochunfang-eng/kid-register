@@ -6,9 +6,9 @@
 // The recorded voice (voice/v2.bin in Chinese, voice/en1.bin in English, a few MB each) is kept in its own cache from the
 // first time the page asks for it, so a new version of the page does not download it again.
 // Give a pack a new name (here and VPACKS in index.html) when it changes.
-const VERSION = 'kr-v16';
+const VERSION = 'kr-v17';
 const FONTS = 'kr-fonts';
-const VOICE = 'kr-voice', VPACKS = ['voice/v2.bin', 'voice/en1.bin'];
+const VOICE = 'kr-voice', VPACKS = ['voice/v3.bin', 'voice/en2.bin'];
 const isPack = u => VPACKS.some(p => u.endsWith(p));
 const CORE = ['./', './index.html', './manifest.webmanifest', './zxing.min.js',
   './three.min.js', './shop3d.js?v=12', './art.webp?v=9', './bg.webp?v=2',
