@@ -16,11 +16,14 @@ const FONT = "ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Huninn,system-
 
 /* ---------- materials: soft vinyl with a light edge ---------- */
 const mats = new Map();
+// LOOK.value is the contrast of every soft material: 1 = as drawn, .9 = 10% softer (pulled toward middle grey, on screen colours)
+const LOOK = { value: .9 };
 function soft(m, rim) {
   m.onBeforeCompile = s => {
-    s.uniforms.uRim = { value: rim };
+    s.uniforms.uRim = { value: rim }; s.uniforms.uCon = LOOK;
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uRim;')
+      .replace('#include <common>', '#include <common>\nuniform float uRim;\nuniform float uCon;')
+      .replace('#include <dithering_fragment>', 'gl_FragColor.rgb=mix(vec3(.5),gl_FragColor.rgb,uCon);\n#include <dithering_fragment>')
       .replace('#include <output_fragment>', 'float rimF=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);outgoingLight+=(diffuseColor.rgb*.75+.25)*uRim*rimF*rimF*(.65+.35*normal.y);\n#include <output_fragment>');
   };
   return m;
@@ -615,6 +618,218 @@ const GOODS = {
     band(g, .222, .22, .27, wrapTex(.222, .22, (c, W, H) => { c.fillStyle = '#eaf6ff'; c.fillRect(0, 0, W, H); c.fillStyle = '#3cb371'; const x = W / 2, y = H / 2, s = 15; c.fillRect(x - s, y - s * 2.6, s * 2, s * 5.2); c.fillRect(x - s * 2.6, y - s, s * 5.2, s * 2); }));
     face(g, 0, .38, .233, .65, .22);
   },
+  /* ---------- added in v15: more fruit, vegetables, pantry, sweets ---------- */
+  // a slice of watermelon: rind at the bottom, seeds on the red
+  watermelon(g, o) {
+    const half = (r) => shapeFrom(p => { p.moveTo(-r, 0); p.absarc(0, 0, r, PI, 2 * PI, false); p.lineTo(-r, 0); });
+    const b = new T.Group(); g.add(b); b.position.y = .5; b.rotation.z = -.12;
+    mk(puff(half(.56), .18, .04), M('#3f8f3a', { roughness: .45 }), 0, 0, -.006, b);
+    mk(puff(half(.5), .19, .04), M('#f6f7e3', { roughness: .5 }), 0, 0, 0, b);
+    mk(puff(half(.45), .2, .04), col(o, '#f2505a', { roughness: .35 }), 0, .004, .006, b);
+    const sd = M('#2a1a16', GLOSS);
+    for (const [x, y] of [[-.3, -.12], [-.16, -.26], [.02, -.32], [.2, -.24], [.32, -.1], [-.06, -.18], [.12, -.12]]) { const s = egg(b, sd, x, y, .145, .022, .034, .012, true); s.rotation.z = x * 1.2; }
+    face(b, 0, -.06, .148, 1.05);
+  },
+  onion(g, o) {
+    const geo = warp(lathe([[0, 0], [.08, .02], [.3, .12], [.42, .32], [.36, .55], [.16, .74], [.06, .84], [0, .86]], 44, 44), v => { const a = Math.atan2(v.z, v.x), k = 1 + .02 * sin(a * 9); v.x *= k; v.z *= k; });
+    skin(g, o, geo, (x, y, z, c) => { const a = Math.atan2(z, x); c.set('#d89a52').lerp(new T.Color('#f3cf8f'), .5 + .5 * sin(a * 9)).lerp(new T.Color('#a86a32'), step(.7, .86, y) * .6); }, { roughness: .4 });
+    const st = M('#d2a35e', { roughness: .6 });
+    wire([[0, .84, 0], [.02, .95, 0], [.07, 1.02, .01]], .03, st, g, 8);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; wire([[0, .02, 0], [cos(a) * .07, -.02, sin(a) * .07]], .008, M('#efe0c0'), g, 4); }
+    face(g, 0, .34, .4, 1.05, .42);
+  },
+  cucumber(g, o) {
+    const b = new T.Group(); g.add(b); b.position.set(-.05, .2, 0); b.rotation.z = -.5;
+    const P = []; for (let i = 0; i <= 40; i++) { const t = i / 40; P.push([.15 * Math.pow(sin(PI * t), .35), -.48 + t * .96]); }
+    const geo = warp(lathe(P, 36, 0, true), v => { v.x += .06 * (1 - (v.y / .48) ** 2); });
+    const m = skin(b, o, geo, (x, y, z, c) => c.set('#3f8f3a').lerp(new T.Color('#9ccf5a'), step(.25, .5, y) * .5 + .15 * sin(Math.atan2(z, x) * 10)), { roughness: .4 });
+    studs(b, m.geometry, M('#e6f2b0', { roughness: .5 }), .013, (i, p) => i % 23 === 0 && abs(p.y) < .42, [1, 1, .6]);
+    egg(b, M('#ffd84a', { roughness: .5 }), .02, .5, 0, .05, .03, .05);
+    face(b, .07, .02, .165, .75, .16);
+  },
+  radish(g, o) {
+    const b = new T.Group(); g.add(b); b.position.set(-.02, .02, 0); b.rotation.z = -.35;
+    const geo = lathe([[0, 0], [.04, .06], [.12, .3], [.17, .56], [.18, .66], [.12, .7], [0, .7]], 36, 40);
+    skin(b, o, geo, (x, y, z, c) => c.set('#fbfaf2').lerp(new T.Color('#cfe8a6'), step(.5, .68, y)), { roughness: .4 });
+    const lf = M('#4fae46', { roughness: .5 });
+    for (const [a, l] of [[-.4, .3], [0, .36], [.4, .3]]) { const t = new T.Group(); t.position.set(0, .68, 0); t.rotation.z = a; b.add(t); wire([[0, 0, 0], [0, l * .5, 0]], .022, M('#7cc04a'), t, 6); leaf(t, 0, l * .45, 0, l * .75, PI / 2, 0, '#4fae46'); }
+    face(b, 0, .42, .175, .8, .18);
+  },
+  // dried beans in an open sack; red beans and mung beans share it
+  redbean(g, o) { GOODS.beans(g, o, '#9b2335', '#c94a5a'); },
+  mungbean(g, o) { GOODS.beans(g, o, '#5f9e3a', '#8cc65a'); },
+  beans(g, o, c1, c2) {
+    const sk = warp(lathe([[0, 0], [.3, 0], [.38, .06], [.42, .3], [.38, .52], [.32, .6], [.36, .66], [.33, .7]], 44, 40), v => { const a = Math.atan2(v.z, v.x), k = 1 + .03 * sin(a * 7) * step(.5, .7, v.y); v.x *= k; v.z *= k; });
+    mk(sk, col(o, '#e3c48f', { roughness: .9, side: T.DoubleSide }), 0, 0, 0, g);
+    const top = mk(new T.CircleGeometry(.32, 40).rotateX(-PI / 2), M(c1, { roughness: .4 }), 0, .66, 0, g);
+    const bean = M(c1, { roughness: .25 }), hi = M(c2, { roughness: .25 });
+    for (let i = 0; i < 40; i++) { const r = .3 * sqrt(i / 40), a = i * 2.4; const e = egg(g, i % 3 ? bean : hi, cos(a) * r, .68 + .04 * (1 - r / .3), sin(a) * r, .05, .035, .035, true); e.rotation.y = a; }
+    for (const [x, z] of [[.42, .22], [.5, .1], [-.44, .2]]) egg(g, bean, x, .035, z, .05, .035, .035, true).rotation.y = x * 4;
+    mk(new T.TorusGeometry(.33, .025, 8, 40).rotateX(PI / 2), M('#c0392b', { roughness: .6 }), 0, .6, 0, g);
+    face(g, 0, .5, .41, .9, .42);
+  },
+  cupnoodle(g, o) {
+    mk(lathe([[0, 0], [.24, 0], [.26, .02], [.33, .66], [.35, .68], [0, .68]], 44, 20, true), col(o, '#ffffff', { roughness: .4 }), 0, 0, 0, g);
+    mk(new T.CylinderGeometry(.33, .275, .24, 44, 1, true, PI), tint(wrapTex(.3, .24, (c, W, H) => { c.fillStyle = '#e8453c'; c.fillRect(0, 0, W, H); c.fillStyle = '#ffd23f'; c.fillRect(0, H - 16, W, 8); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(W / 2, H / 2 - 4, 58, 34, 0, 0, 7); c.fill(); c.strokeStyle = '#f5b84a'; c.lineWidth = 6; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(W / 2 - 40, H / 2 - 14 + i * 7); for (let x = -40; x <= 40; x += 8) c.lineTo(W / 2 + x, H / 2 - 14 + i * 7 + (x / 8 % 2 ? 4 : -4)); c.stroke(); } }), { roughness: .45 }), 0, .45, 0, g);
+    mk(new T.CircleGeometry(.31, 40).rotateX(-PI / 2), M('#f1c46a', { roughness: .5 }), 0, .67, 0, g);
+    const nd = M('#ffd77a', { roughness: .45 });
+    for (let i = 0; i < 5; i++) wire([[-.2, .68, .12 - i * .06], [-.05, .7, .15 - i * .07], [.1, .68, .1 - i * .05], [.22, .69, .14 - i * .06]], .018, nd, g, 12);
+    egg(g, M('#f06b5a'), .12, .7, .12, .05, .015, .05, true); egg(g, M('#6cc24a'), -.1, .7, .16, .035, .012, .035, true);
+    face(g, 0, .26, .3, .85, .3);
+  },
+  barleytea(g, o) {
+    const geo = lathe([[0, 0], [.18, 0], [.2, .03], [.2, .52], [.17, .6], [.09, .72], [.09, .8], [0, .8]], 40, 40);
+    mk(geo, col(o, '#c47a2c', { roughness: .1 }), 0, 0, 0, g);
+    mk(new T.CylinderGeometry(.1, .1, .09, 28), M('#7a4a25', { roughness: .4 }), 0, .84, 0, g);
+    band(g, .203, .28, .33, wrapTex(.203, .28, (c, W, H) => { c.fillStyle = '#fff3d6'; c.fillRect(0, 0, W, H); c.fillStyle = '#c47a2c'; c.fillRect(0, 0, W, 10); c.fillRect(0, H - 10, W, 10); c.strokeStyle = '#d99a3c'; c.lineWidth = 5; c.beginPath(); c.moveTo(W / 2, H - 18); c.lineTo(W / 2, 22); c.stroke(); c.fillStyle = '#e0a640'; for (let i = 0; i < 5; i++) for (const q of [-1, 1]) { c.beginPath(); c.ellipse(W / 2 + q * 11, 32 + i * 15, 9, 6, q * .6, 0, 7); c.fill(); } }));
+    face(g, 0, .36, .214, .7, .2);
+  },
+  // a round strawberry shortcake
+  cake(g, o) {
+    mk(lathe([[0, 0], [.4, 0], [.44, .02], [.44, .38], [.42, .42], [0, .42]], 48, 24, true), M('#f3f4f8', { roughness: .4 }), 0, 0, 0, g);
+    mk(lathe([[0, .0], [.47, .0], [.5, .02], [.5, .05], [0, .05]], 48, 10, true), M('#bfe3f2', { roughness: .35 }), 0, -.02, 0, g);
+    mk(new T.CylinderGeometry(.442, .442, .1, 48, 1, true), col(o, '#ffb3c6', { roughness: .45 }), 0, .14, 0, g);
+    const cr = M('#fffdf7', { roughness: .35 }), sb = M('#f2304a', { roughness: .2 });
+    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2 + .2, x = cos(a) * .34, z = sin(a) * .34; egg(g, cr, x, .45, z, .07, .05, .07); const s = new T.Group(); s.position.set(x, .5, z); g.add(s); mk(lathe([[0, 0], [.04, .01], [.06, .06], [.04, .11], [0, .12]], 18, 12), sb, 0, 0, 0, s); }
+    const top = new T.Group(); top.position.set(0, .42, 0); g.add(top); mk(lathe([[0, 0], [.08, .01], [.13, .1], [.1, .2], [0, .23]], 24, 16), sb, 0, 0, 0, top);
+    leaf(top, 0, .22, 0, .1, .3, 0); leaf(top, 0, .22, 0, .1, 2.8, 0);
+    face(g, 0, .24, .442, .9, .44);
+  },
+  tuna(g, o) {
+    const sv = M('#c9d1da', { metalness: .6, roughness: .28 });
+    mk(new T.CylinderGeometry(.4, .4, .3, 48), sv, 0, .15, 0, g);
+    mk(new T.CylinderGeometry(.405, .405, .2, 48, 1, true, PI), tint(wrapTex(.405, .2, (c, W, H) => { c.fillStyle = '#2f7de1'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.fillRect(0, H - 8, W, 4); c.fillStyle = '#9fc6ea'; c.beginPath(); c.ellipse(W / 2 - 6, H / 2, 54, 22, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(W / 2 + 40, H / 2); c.lineTo(W / 2 + 70, H / 2 - 18); c.lineTo(W / 2 + 70, H / 2 + 18); c.fill(); }), { roughness: .45 }), 0, .15, 0, g);
+    for (const y of [.01, .29]) mk(new T.TorusGeometry(.395, .02, 8, 48).rotateX(PI / 2), sv, 0, y, 0, g);
+    mk(new T.TorusGeometry(.09, .018, 8, 24).rotateX(PI / 2), sv, .12, .31, .1, g); mk(rbox(.08, .01, .12, .004), sv, .12, .31, .02, g);
+    face(g, 0, .14, .405, .75, .4);
+  },
+  icecream(g, o) {
+    const wf = tex(128, 128, c => { c.fillStyle = '#e8a95a'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#c98a3e'; c.lineWidth = 6; for (let i = -128; i < 256; i += 32) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 128, 128); c.stroke(); c.beginPath(); c.moveTo(i + 128, 0); c.lineTo(i, 128); c.stroke(); } });
+    wf.wrapS = wf.wrapT = T.RepeatWrapping; wf.repeat.set(4, 2);
+    mk(lathe([[0, 0], [.03, .02], [.2, .5], [.22, .54], [0, .54]], 36, 12, true), tint(wf, { roughness: .6 }), 0, 0, 0, g);
+    const sc = (c, y, r, x = 0) => { const geo = warp(ball(1, 40, 28), v => { const k = 1 + .05 * sin(Math.atan2(v.z, v.x) * 7) * step(.1, -.4, v.y); v.x *= r * k; v.z *= r * k; v.y *= r * .86; }); return mk(geo, M(c, { roughness: .45 }), x, y, 0, g); };
+    sc(o.col || '#ffb3c6', .62, .24); sc('#fff4dc', .88, .2, .02);
+    egg(g, M('#e23b4a', GLOSS), .03, 1.08, 0, .06);
+    face(g, 0, .6, .24, .7, .24);
+  },
+  // dried apple rings in front of their bag
+  applechips(g, o) {
+    const geo = s => warp(new T.PlaneGeometry(.66, .86, 18, 24), v => { const x = abs(v.x / .33), y = abs(v.y / .43); v.z = s * (.16 * sqrt(max(0, (1 - x ** 3) * (1 - min(1, y / .88) ** 4))) + .01); });
+    const t = tex(256, 320, c => { c.fillStyle = o.col || '#d9a95f'; c.fillRect(0, 0, 256, 320); c.fillStyle = '#fff6e2'; c.beginPath(); c.roundRect(40, 70, 176, 176, 40); c.fill(); c.fillStyle = '#e5342f'; c.beginPath(); c.arc(128, 164, 54, 0, 7); c.fill(); c.fillStyle = '#ffe29a'; c.beginPath(); c.arc(128, 164, 42, 0, 7); c.fill(); c.fillStyle = '#fff6e2'; c.beginPath(); c.arc(128, 164, 12, 0, 7); c.fill(); });
+    const mt = tint(t, { roughness: .35, side: T.DoubleSide }); mk(geo(1), mt, 0, .43, -.1, g); mk(geo(-1), mt, 0, .43, -.1, g);
+    const ring = warp(new T.TorusGeometry(.12, .06, 12, 30), v => { v.z *= .35; const a = Math.atan2(v.y, v.x); v.x *= 1 + .06 * sin(a * 5); v.y *= 1 + .06 * sin(a * 5); });
+    for (const [x, y, rz] of [[-.18, .14, .3], [.16, .12, -.2]]) { const r = new T.Group(); r.position.set(x, y, .16); r.rotation.set(-.2, 0, rz); g.add(r); mk(ring, M('#f6d68a', { roughness: .6 }), 0, 0, 0, r); mk(new T.TorusGeometry(.18, .012, 8, 30), M('#d9473a', { roughness: .5 }), 0, 0, 0, r).scale.z = .5; }
+    face(g, 0, .56, .07, .85);
+  },
+  // two glazed rice crackers
+  ricecracker(g, o) {
+    const ck = (par, x, y, z, rz) => { const b = new T.Group(); b.position.set(x, y, z); b.rotation.set(-.15, 0, rz); par.add(b); const m = mk(warp(rbox(.5, .62, .12, .06, 6), v => { v.z += .015 * sin(v.x * 30) * cos(v.y * 24); }), col(o, '#f0c27a', { roughness: .55 }), 0, 0, 0, b); studs(b, m.geometry, M('#fff3d0', { roughness: .2 }), .016, (i, p, n) => n.z > .8 && i % 7 === 0, [1, 1, .4]); return b; };
+    ck(g, .14, .36, -.1, -.18); const f = ck(g, -.1, .34, .04, .14);
+    face(f, 0, .02, .07, .9);
+  },
+  /* ---------- home ---------- */
+  tissue(g, o) {
+    const w = col(o, '#ffffff', { roughness: .75 });
+    const r = new T.Group(); g.add(r); r.position.y = .3;
+    mk(lathe([[.34, -.3], [.36, -.28], [.36, .28], [.34, .3], [.12, .3], [.11, .29], [.11, -.29], [.12, -.3], [.34, -.3]], 48, 20, true), w, 0, 0, 0, r);
+    mk(new T.CylinderGeometry(.115, .115, .58, 32, 1, true), M('#c9a578', { roughness: .8, side: T.DoubleSide }), 0, 0, 0, r);
+    const sh = mk(warp(new T.CylinderGeometry(.368, .368, .4, 40, 6, true, -.55, 1.1), v => { if (v.y < -.05) v.z += (-.05 - v.y) * .5; }), M('#fbfbf7', { roughness: .75, side: T.DoubleSide }), 0, -.12, 0, r);
+    for (const a of [-.3, 0, .3]) egg(r, M('#bfe3f2', { roughness: .5 }), sin(a) * .375, -.26, cos(a) * .375 + .07, .022, .022, .006, true);
+    face(g, 0, .44, .36, .95, .36);
+  },
+  diaper(g, o) {
+    const s = shapeFrom(p => { p.moveTo(-.42, .42); p.lineTo(.42, .42); p.quadraticCurveTo(.46, .42, .45, .36); p.lineTo(.4, .08); p.quadraticCurveTo(.2, -.02, .14, -.36); p.quadraticCurveTo(0, -.42, -.14, -.36); p.quadraticCurveTo(-.2, -.02, -.4, .08); p.lineTo(-.45, .36); p.quadraticCurveTo(-.46, .42, -.42, .42); });
+    const b = new T.Group(); g.add(b); b.position.y = .45;
+    mk(warp(puff(s, .14, .07), v => { v.z += .06 * (1 - (v.x / .45) ** 2); }), col(o, '#ffffff', { roughness: .7 }), 0, 0, 0, b);
+    mk(warp(rbox(.84, .09, .2, .04), v => { v.z += .06 * (1 - (v.x / .45) ** 2); }), M('#8fd0f2', { roughness: .6 }), 0, .4, .02, b);
+    for (const q of [-1, 1]) mk(rbox(.14, .12, .05, .03), M('#ffd23f', { roughness: .5 }), q * .38, .28, .14, b);
+    for (const [x, y] of [[-.2, .1], [.22, .16], [.05, -.2]]) { const m = mk(puff(star(.05, .5), .008, .008), M('#ffb3c6', { roughness: .5 }), x, y, .18, b); m.rotation.z = x * 2; }
+    face(b, 0, .08, .2, .95);
+  },
+  rag(g, o) {
+    const t = tex(128, 128, c => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 128, 128); c.fillStyle = (o.col || '#5aa6e8') + 'aa'; for (let i = 0; i < 8; i += 2) { c.fillRect(i * 16, 0, 16, 128); c.fillRect(0, i * 16, 128, 16); } });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2);
+    const m = tint(t, { roughness: .9 });
+    for (let i = 0; i < 3; i++) { const p = mk(warp(rbox(.84, .1, .6, .04, 6), v => { v.y += .02 * sin(v.x * 9 + i) * cos(v.z * 8); }), m, 0, .05 + i * .1, 0, g); p.rotation.y = (i - 1) * .08; }
+    const top = mk(warp(new T.PlaneGeometry(.5, .3, 10, 10), v => { v.z = .05 * sin(v.x * 8); }), m, .1, .33, .05, g); top.rotation.x = -PI / 2 + .5;
+    face(g, 0, .2, .31, .9);
+  },
+  // a child's water bottle: flip straw lid and a carry loop
+  kettle(g, o) {
+    mk(lathe([[0, 0], [.2, 0], [.23, .04], [.24, .5], [.22, .6], [0, .6]], 40, 30), col(o, '#7cc8f2', { roughness: .2 }), 0, 0, 0, g);
+    mk(lathe([[0, .58], [.22, .58], [.22, .74], [.18, .8], [0, .8]], 40, 16, true), M('#ffffff', { roughness: .35 }), 0, 0, 0, g);
+    wire([[0, .8, .06], [0, .9, .08], [.02, .96, .04]], .03, M('#ffd23f', { roughness: .4 }), g, 8);
+    wire([[-.2, .7, 0], [-.3, .86, 0], [-.18, .98, 0], [0, 1.0, 0], [.18, .98, 0], [.3, .86, 0], [.2, .7, 0]], .025, M('#ff8a5c', { roughness: .5 }), g, 30);
+    band(g, .24, .18, .3, wrapTex(.24, .18, (c, W, H) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.fillStyle = '#ffb3c6'; for (const x of [-60, 0, 60]) { c.beginPath(); c.arc(W / 2 + x, H / 2, 16, 0, 7); c.fill(); } }));
+    face(g, 0, .3, .245, .75, .24);
+  },
+  babybottle(g, o) {
+    mk(lathe([[0, 0], [.18, 0], [.2, .03], [.21, .5], [.19, .58], [0, .58]], 40, 30), M('#eef6ff', { roughness: .05, transparent: true, opacity: .55 }), 0, 0, 0, g).material.depthWrite = false;
+    mk(lathe([[0, .02], [.17, .02], [.185, .05], [.19, .38], [0, .38]], 40, 16, true), M('#fffdf6', { roughness: .4 }), 0, 0, 0, g);
+    mk(lathe([[0, .56], [.2, .56], [.205, .66], [.18, .68], [0, .68]], 40, 12, true), col(o, '#ff9fbf', { roughness: .35 }), 0, 0, 0, g);
+    mk(lathe([[0, .68], [.12, .68], [.07, .74], [.05, .82], [.055, .88], [0, .92]], 30, 20), M('#ffd9a8', { roughness: .3 }), 0, 0, 0, g);
+    for (let i = 1; i < 5; i++) mk(rbox(.05, .012, .01, .004), M('#7ab0e0'), -.1, i * .09, .2, g);
+    face(g, .04, .26, .205, .62, .2);
+  },
+  // a kitchen sponge: soft yellow under a green scrub layer
+  sponge(g, o) {
+    const s = mk(warp(rbox(.84, .3, .52, .1, 6), v => { v.y += .01 * sin(v.x * 40) * sin(v.z * 40); }), col(o, '#ffd84a', { roughness: .95 }), 0, .15, 0, g);
+    mk(rbox(.86, .12, .54, .05, 4), M('#3f9a4a', { roughness: 1 }), 0, .34, 0, g);
+    studs(g, s.geometry, M('#e9b92a', { roughness: 1 }), .02, (i, p, n) => i % 11 === 0 && n.z > .7, [1, 1, .4], [0, .15, 0]);
+    face(g, 0, .17, .265, .9);
+  },
+  dishsoap(g, o) {
+    const geo = warp(lathe([[0, 0], [.2, 0], [.24, .04], [.24, .56], [.2, .66], [.1, .72], [0, .72]], 40, 30), v => { v.z *= .62; });
+    mk(geo, col(o, '#8fd14f', { roughness: .15 }), 0, 0, 0, g);
+    mk(lathe([[0, .7], [.1, .7], [.1, .8], [.05, .88], [0, .9]], 28, 12, true), M('#ffffff', { roughness: .35 }), 0, 0, 0, g);
+    sticker(g, .3, .26, 0, .32, .15, (c, w, h) => { c.fillStyle = '#fffbe8'; c.beginPath(); c.ellipse(w / 2, h / 2, w / 2 - 4, h / 2 - 4, 0, 0, 7); c.fill(); c.fillStyle = '#ffd23f'; c.beginPath(); c.ellipse(w / 2, h / 2, 60, 44, 0, 0, 7); c.fill(); c.fillStyle = '#6cc24a'; c.beginPath(); c.ellipse(w / 2 + 50, h / 2 - 40, 26, 12, -.6, 0, 7); c.fill(); });
+    const bub = M('#e8f6ff', { roughness: .05, transparent: true, opacity: .55 });
+    for (const [x, y, z, r] of [[.33, .66, .05, .07], [.4, .82, 0, .05], [-.32, .5, .06, .06]]) egg(g, bub, x, y, z, r).material.depthWrite = false;
+    face(g, 0, .55, .14, .7);
+  },
+  handsoap(g, o) {
+    bottle(g, o, '#8fd6c0', { roughness: .2 }, [[0, 0], [.22, 0], [.28, .05], [.3, .32], [.26, .46], [.12, .52], [0, .52]]);
+    const w = M('#ffffff', { roughness: .35 });
+    mk(new T.CylinderGeometry(.09, .1, .1, 20), w, 0, .55, 0, g); mk(new T.CylinderGeometry(.03, .03, .14, 12), w, 0, .66, 0, g);
+    mk(rbox(.16, .08, .16, .03), w, 0, .75, 0, g); mk(new T.CylinderGeometry(.022, .022, .2, 10).rotateX(PI / 2), w, 0, .76, .12, g);
+    // no label: it covered the eyes
+    face(g, 0, .21, .3, .8, .3);
+  },
+  toothpaste(g, o) {
+    const b = new T.Group(); g.add(b); b.position.set(0, .16, 0); b.rotation.z = .35;
+    const geo = warp(new T.CylinderGeometry(.17, .17, .9, 32, 20).rotateZ(PI / 2), v => { const t = (v.x + .45) / .9; const f = step(.2, 0, t); v.z *= 1 - .85 * f; v.y *= 1 + .25 * f; });
+    mk(geo, col(o, '#ffffff', { roughness: .35 }), 0, 0, 0, b);
+    mk(new T.CylinderGeometry(.165, .165, .2, 32, 1, true).rotateZ(PI / 2), M('#2f7de1', { roughness: .4 }), .05, 0, 0, b);
+    mk(new T.CylinderGeometry(.08, .1, .1, 24).rotateZ(-PI / 2), M('#2f7de1', { roughness: .35 }), .5, 0, 0, b);
+    mk(new T.CylinderGeometry(.11, .11, .14, 24).rotateZ(-PI / 2), M('#e8453c', { roughness: .35 }), .6, 0, 0, b);
+    face(b, -.1, .01, .172, .9);
+  },
+  // a toothbrush in its cup
+  toothbrush(g, o) {
+    mk(lathe([[0, 0], [.2, 0], [.22, .02], [.25, .46], [.23, .48], [.21, .46], [.19, .04], [0, .04]], 40, 24, true), M('#bfe3f2', { roughness: .3 }), 0, 0, 0, g);
+    const b = new T.Group(); g.add(b); b.position.set(.04, .1, -.04); b.rotation.z = -.22;
+    mk(rbox(.07, .8, .05, .025), col(o, '#ff8a5c', { roughness: .35 }), 0, .4, 0, b);
+    mk(rbox(.08, .2, .06, .03), col(o, '#ff8a5c', { roughness: .35 }), 0, .86, 0, b);
+    for (let i = 0; i < 4; i++) for (const x of [-.022, .022]) mk(rbox(.028, .04, .1, .012), i % 2 ? M('#5aa6e8', { roughness: .6 }) : M('#ffffff', { roughness: .6 }), x, .8 + i * .045, .06, b);
+    face(g, 0, .24, .24, .8, .24);
+  },
+  socks(g, o) {
+    const s = shapeFrom(p => { p.moveTo(-.12, .5); p.lineTo(.12, .5); p.lineTo(.12, .02); p.quadraticCurveTo(.14, -.08, .26, -.08); p.lineTo(.36, -.08); p.quadraticCurveTo(.46, -.08, .46, -.18); p.quadraticCurveTo(.46, -.28, .36, -.28); p.lineTo(.0, -.28); p.quadraticCurveTo(-.12, -.28, -.12, -.12); p.lineTo(-.12, .5); });
+    const one = (c1, c2, x, z, rz) => { const t = tex(64, 256, c => { c.fillStyle = c1; c.fillRect(0, 0, 64, 256); c.fillStyle = c2; for (let i = 0; i < 6; i++) c.fillRect(0, 8 + i * 28, 64, 12); }); const geo = fitUV(puff(s, .08, .05), .6, .8); const m = mk(geo, tint(t, { roughness: .9 }), x, .3, z, g); m.rotation.z = rz; mk(rbox(.3, .08, .16, .04), M('#ffffff', { roughness: .9 }), 0, .5, 0, m); return m; };
+    one(o.col || '#ff8fa8', '#ffe2ea', -.14, -.06, .12); const f = one('#7cc8f2', '#e4f4ff', .1, .06, -.12);
+    face(f, 0, .3, .1, .7);
+  },
+  // a pair of blue-and-white slippers
+  slippers(g, o) {
+    const sole = shapeFrom(p => { p.moveTo(0, -.42); p.bezierCurveTo(.16, -.42, .17, -.2, .15, 0); p.bezierCurveTo(.14, .2, .2, .42, 0, .44); p.bezierCurveTo(-.2, .42, -.14, .2, -.15, 0); p.bezierCurveTo(-.17, -.2, -.16, -.42, 0, -.42); });
+    const one = (x, ry) => { const b = new T.Group(); b.position.set(x, .36, 0); b.rotation.set(.8, ry, 0); g.add(b);
+      mk(puff(sole, .04, .02).rotateX(PI / 2), col(o, '#2f6fd6', { roughness: .6 }), 0, .03, 0, b);
+      mk(puff(sole, .04, .02).rotateX(PI / 2), M('#fbfaf5', { roughness: .7 }), 0, .09, 0, b);
+      const st = mk(warp(new T.CylinderGeometry(.19, .19, .2, 28, 4, true, -PI / 2 - 1.1, 2.2), v => { v.z *= .9; }), M('#2f6fd6', { roughness: .5, side: T.DoubleSide }), 0, .14, .16, b); st.scale.set(1, 1, 1);
+      return b; };
+    one(-.2, .25); const f = one(.2, -.2);
+    face(f, 0, .12, -.08, .7).rotation.x = -PI / 2;
+  },
   // any barcode that is not registered: a snack bag whose colour follows the number
   box(g, o) {
     const h = ((o.seed || 7) * 47) % 360, c1 = o.col || `hsl(${h},85%,62%)`, c2 = o.col ? 'rgba(255,255,255,.28)' : `hsl(${(h + 40) % 360},95%,70%)`;
@@ -757,8 +972,20 @@ const WHO = [
   { k: 'bunny', c: '#fff6ee', m: '#ffffff', in: '#ffb3c1', cloth: () => dots('#ff8fa8', '#ffffff'), sleeve: '#ff8fa8' },
   { k: 'fox', c: '#f7883a', m: '#fffaf2', in: '#fff0dd', cloth: () => stripes('#22a99a', '#27b8a8', 30), sleeve: '#22a99a' },
   { k: 'panda', c: '#ffffff', m: '#ffffff', in: '#5a5560', cloth: () => stripes('#5b9df0', '#67a8f8', 24), sleeve: '#5b9df0' },
-  { k: 'pig', c: '#ffb5bf', m: '#ff9aa9', in: '#ff8d9f', cloth: () => dots('#8bd06a', '#f4ffdf', 8, 18), sleeve: '#8bd06a' }
+  { k: 'pig', c: '#ffb5bf', m: '#ff9aa9', in: '#ff8d9f', cloth: () => dots('#8bd06a', '#f4ffdf', 8, 18), sleeve: '#8bd06a' },
+  // added in v15. d = markings (stripes, spots, mane), b = belly when it differs from the muzzle
+  { k: 'giraffe', c: '#f5c451', d: '#c9822f', m: '#fbe6b0', in: '#f3a77f', cloth: () => dots('#7cc8f2', '#ffffff'), sleeve: '#7cc8f2' },
+  { k: 'monkey', c: '#a8693a', m: '#f6cfa4', in: '#f2b48e', cloth: () => stripes('#ffd04f', '#ff9f43', 16), sleeve: '#ff9f43' },
+  { k: 'lion', c: '#f2b04f', d: '#c46a2a', m: '#fbe2b8', in: '#f3a77f', cloth: () => stripes('#5cc97a', '#7ad694', 20), sleeve: '#5cc97a' },
+  { k: 'tiger', c: '#f5933a', d: '#3d2b26', m: '#ffffff', in: '#ffb9a8', cloth: () => dots('#ff8fa8', '#ffffff'), sleeve: '#ff8fa8' },
+  { k: 'zebra', c: '#faf8f3', d: '#35313b', m: '#8a8592', b: '#ffffff', in: '#c9c4cc', cloth: () => stripes('#ff6a57', '#ff8a7a', 16), sleeve: '#ff6a57' },
+  { k: 'sheep', c: '#f7e9d4', d: '#ffffff', m: '#fff7ec', in: '#ffc2c8', cloth: () => dots('#9b6be0', '#f3eaff'), sleeve: '#9b6be0' },
+  { k: 'dolphin', c: '#86b8e8', m: '#e8f3fb', in: '#86b8e8', cloth: () => stripes('#ffffff', '#2f7de1', 14), sleeve: '#2f7de1' },
+  { k: 'seal', c: '#b9c3ce', m: '#e6ebf0', in: '#b9c3ce', cloth: () => dots('#ffd23f', '#ffffff'), sleeve: '#ffd23f' },
+  { k: 'penguin', c: '#3f4656', m: '#ffffff', p: '#ffae3a', in: '#3f4656', cloth: () => stripes('#e8453c', '#ff6a5c', 22), sleeve: '#e8453c' }
 ];
+// the dog only dances
+const DOG = { k: 'dog', c: '#fdf6ec', d: '#c98a55', m: '#ffffff', in: '#c98a55' };
 // cats: ginger, grey and calico. As customers they wear clothes; with kit they are the small shop cats that stand, dance and have a tail
 const CATS = [
   { k: 'cat', id: 'cat0', c: '#f8a94f', d: '#dd7526', m: '#fffaf2', in: '#ffb9a8', cloth: () => stripes('#ffffff', '#4f93ea', 14), sleeve: '#4f93ea' },
@@ -782,8 +1009,59 @@ const catBody = w => tex(512, 256, (c) => {
   else { c.strokeStyle = w.d; c.lineWidth = 20; for (let i = 0; i < 3; i++) for (const q of [-1, 1]) { c.beginPath(); c.moveTo(256 + q * 112, 70 + i * 56); c.lineTo(256 + q * 260, 62 + i * 56); c.stroke(); } }
   c.fillStyle = w.m; c.beginPath(); c.ellipse(256, 150, 62, 92, 0, 0, 7); c.fill();
 });
+// heads with markings: a picture wrapped round the head, front in the middle (x = 512), top of the head at y = 0
+const spotsAt = (c, col, list) => { c.fillStyle = col; for (const [x, y, r, k] of list) { c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2 + k, q = r * (.82 + .18 * sin(a * 3 + k)); c[i ? 'lineTo' : 'moveTo'](x + cos(a) * q, y + sin(a) * q * .85); } c.closePath(); c.fill(); } };
+const HEADS = {
+  tiger: w => tex(1024, 512, c => {
+    c.fillStyle = w.c; c.fillRect(0, 0, 1024, 512); c.fillStyle = w.d;
+    const wedge = (x, y, l, t, dir) => { c.beginPath(); c.moveTo(x, y - t); c.quadraticCurveTo(x + dir * l * .6, y - t * .4, x + dir * l, y); c.quadraticCurveTo(x + dir * l * .6, y + t * .4, x, y + t); c.fill(); };
+    for (const [x, l] of [[512, 110], [452, 80], [572, 80]]) { c.beginPath(); c.moveTo(x - 16, 40); c.lineTo(x + 16, 40); c.lineTo(x, 40 + l); c.fill(); }
+    for (const q of [-1, 1]) for (const [y, l] of [[170, 90], [225, 110], [300, 90]]) wedge(512 + q * 330, y, l, 16, -q);
+    for (const x of [0, 1024]) for (const y of [120, 200, 280]) wedge(x, y, 110, 18, x ? -1 : 1);
+    c.fillStyle = w.m; c.beginPath(); c.ellipse(512, 372, 190, 96, 0, 0, 7); c.fill();
+    for (const q of [-1, 1]) { c.beginPath(); c.ellipse(512 + q * 66, 210, 30, 22, 0, 0, 7); c.fill(); }
+  }),
+  zebra: w => tex(1024, 512, c => {
+    c.fillStyle = w.c; c.fillRect(0, 0, 1024, 512); c.fillStyle = w.d;
+    for (let x = -40; x < 1080; x += 74) { if (abs(x - 512) < 30) continue; c.beginPath(); c.moveTo(x - 18, 0); c.quadraticCurveTo(x + 30, 160, x - 10, 340); c.lineTo(x + 14, 340); c.quadraticCurveTo(x + 54, 160, x + 18, 0); c.fill(); }
+    c.beginPath(); c.moveTo(496, 0); c.lineTo(528, 0); c.lineTo(520, 150); c.lineTo(504, 150); c.fill();
+    c.fillStyle = w.c; for (const q of [-1, 1]) { c.beginPath(); c.ellipse(512 + q * 66, 248, 48, 44, 0, 0, 7); c.fill(); }
+  }),
+  giraffe: w => tex(1024, 512, c => {
+    c.fillStyle = w.c; c.fillRect(0, 0, 1024, 512);
+    spotsAt(c, w.d, [[512, 70, 40, 1], [420, 120, 34, 2], [604, 118, 34, 3], [330, 230, 40, 4], [694, 228, 40, 5], [250, 120, 44, 6], [774, 122, 44, 7], [140, 220, 50, 8], [884, 220, 50, 9], [40, 120, 46, 1], [984, 120, 46, 2], [200, 330, 40, 3], [824, 330, 40, 4], [80, 340, 40, 5], [944, 340, 40, 6]]);
+  })
+};
+// faces coloured straight onto the head: where the lighter skin, mask or patch is
+const PAINT = {
+  monkey: (w, x, y, z) => step(.3, .18, min(Math.hypot(abs(x) - .3, y - .04), Math.hypot(x * .8, y + .32))) * step(-.1, .25, z),
+  penguin: (w, x, y, z) => step(.36, .26, min(Math.hypot(abs(x) - .3, y - .02), Math.hypot(x * .9, y + .3) + .02)) * step(-.05, .3, z),
+  dolphin: (w, x, y, z) => step(-.28, -.42, y) * step(-.2, .2, z),
+  dog: (w, x, y, z) => step(.3, .22, Math.hypot(x + .33, y - .06)) * step(0, .3, z)
+};
+// bodies of the dancers that are not cats: stripes, spots or a plain coat, and the belly
+const BODIES = {
+  zebra: w => tex(512, 256, c => { c.fillStyle = w.c; c.fillRect(0, 0, 512, 256); c.fillStyle = w.d; for (let x = 0; x < 512; x += 46) { c.beginPath(); c.moveTo(x - 10, 0); c.quadraticCurveTo(x + 22, 128, x - 6, 256); c.lineTo(x + 10, 256); c.quadraticCurveTo(x + 38, 128, x + 10, 0); c.fill(); } c.fillStyle = w.b; c.beginPath(); c.ellipse(256, 150, 62, 92, 0, 0, 7); c.fill(); }),
+  giraffe: w => tex(512, 256, c => { c.fillStyle = w.c; c.fillRect(0, 0, 512, 256); spotsAt(c, w.d, [[60, 60, 30, 1], [160, 120, 34, 2], [90, 190, 30, 3], [420, 70, 32, 4], [350, 140, 30, 5], [440, 200, 30, 6], [256, 30, 26, 7], [10, 130, 28, 8], [502, 130, 28, 9]]); c.fillStyle = w.m; c.beginPath(); c.ellipse(256, 150, 58, 88, 0, 0, 7); c.fill(); }),
+  penguin: w => tex(512, 256, c => { c.fillStyle = w.c; c.fillRect(0, 0, 512, 256); c.fillStyle = w.m; c.beginPath(); c.ellipse(256, 150, 120, 120, 0, 0, 7); c.fill(); }),
+  plain: w => tex(512, 256, c => { c.fillStyle = w.c; c.fillRect(0, 0, 512, 256); if (w.k === 'dog') { c.fillStyle = w.d; c.beginPath(); c.ellipse(430, 90, 70, 56, 0, 0, 7); c.fill(); } c.fillStyle = w.b || w.m; c.beginPath(); c.ellipse(256, 150, 62, 92, 0, 0, 7); c.fill(); })
+};
+// who dances: the three cats first (they also play in the shop), then the rest
+const DANCERS = [...CATS, ...['giraffe', 'lion', 'tiger', 'zebra', 'penguin', 'sheep'].map(k => WHO.find(w => w.k === k)), DOG];
+// the order customers come in (a cat comes every third time): old friends and new ones take turns
+const LINE = ['bear', 'giraffe', 'bunny', 'lion', 'fox', 'penguin', 'panda', 'monkey', 'pig', 'tiger', 'zebra', 'dolphin', 'sheep', 'seal'].map(k => WHO.find(w => w.k === k));
+// each dance takes the next three from a shuffled deck, so every dancer gets a turn
+let deck = [];
+function nextDancers() {
+  const out = [];
+  while (out.length < 3) {
+    if (!deck.length) { deck = [...DANCERS.keys()]; for (let i = deck.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [deck[i], deck[j]] = [deck[j], deck[i]]; } }
+    const j = deck.shift(); if (!out.includes(j)) out.push(j);
+  }
+  return out;
+}
 const ray = new T.Raycaster(), kits = [];
-const kitty = i => kits[i] || (kits[i] = animal({ ...CATS[i], kit: true }));
+const kitty = i => kits[i] || (kits[i] = animal({ ...DANCERS[i], kit: true }));
 function animal(w) {
   const root = new T.Group(), body = new T.Group(), head = new T.Group(), fur = M(w.c, { roughness: .78, rim: .42 }), dark = M('#3d3942', { roughness: .75, rim: .4 }), A = { w, root, body, head, ears: [], eyes: [], sway: 0 };
   root.scale.setScalar(1.1); root.add(body); body.add(head); head.position.y = w.kit ? 1.66 : 1.4;
@@ -807,6 +1085,10 @@ function animal(w) {
     fm = M('#ffffff', { vertexColors: true, roughness: .78, rim: .42 });
   }
   if (w.k === 'cat') fm = tint(catHead(w), { roughness: .78, rim: .42 });
+  if (HEADS[w.k]) fm = tint(HEADS[w.k](w), { roughness: .78, rim: .42 });
+  if (PAINT[w.k]) { const lt = new T.Color(w.k === 'dog' ? w.d : w.m); paint(geo, (x, y, z, c) => c.set(w.c).lerp(lt, PAINT[w.k](w, x, y, z))); fm = M('#ffffff', { vertexColors: true, roughness: .78, rim: .42 }); }
+  // the giraffe's long neck lifts its head
+  if (w.k === 'giraffe') { const up = w.kit ? .3 : .38; head.position.y += up; mk(new T.CylinderGeometry(.26, .34, up + .5, 28), tint(BODIES.giraffe(w), { roughness: .8, rim: .4 }), 0, head.position.y - .55 - up / 2 + .15, -.05, body); }
   const skull = mk(geo, fm, 0, 0, 0, head); skull.updateMatrixWorld(true);
   const on = (x, y) => { ray.set(V(x, y, 3), V(0, 0, -1)); const h = ray.intersectObject(skull, false)[0]; return h ? { p: h.point, n: h.face.normal.clone() } : { p: V(x, y, R), n: V(0, 0, 1) }; };
   const stick = (o, x, y, off = 0) => { const h = on(x, y); o.position.copy(h.p).addScaledVector(h.n, off); o.quaternion.setFromUnitVectors(V(0, 0, 1), h.n); head.add(o); return o; };
@@ -822,7 +1104,29 @@ function animal(w) {
   // muzzle, nose, mouth
   const mz = new T.Group(); head.add(mz); A.mz = mz;
   let mouthY = -.36, mouthZ = .995;
-  if (w.k === 'pig') {
+  const MZ = M(w.m, { roughness: .8, rim: .3 });
+  if (w.k === 'giraffe' || w.k === 'zebra') {      // a long horse-like nose
+    egg(mz, MZ, 0, -.28, .66, .4, .3, .44);
+    for (const q of [-1, 1]) egg(mz, M(w.k === 'zebra' ? '#2a2630' : '#8a5a2a', { roughness: .5 }), q * .13, -.2, 1.07, .045, .06, .03, true);
+    mouthY = -.44; mouthZ = 1.0;
+  } else if (w.k === 'dolphin') {                  // a snout, no nose
+    egg(mz, M(w.c, { roughness: .4, rim: .3 }), 0, -.26, .78, .24, .19, .4); egg(mz, MZ, 0, -.31, .8, .21, .13, .37);
+    mouthY = -.32; mouthZ = 1.15;
+  } else if (w.k === 'penguin') {                  // a beak
+    const bk = new T.Group(); bk.position.set(0, -.12, .8); mz.add(bk); mk(lathe([[0, 0], [.13, .02], [.12, .1], [.05, .26], [0, .3]], 24, 16).rotateX(PI / 2), M(w.p, { roughness: .35 }), 0, 0, 0, bk).scale.y = .7;
+    mouthY = -.32; mouthZ = .86;
+  } else if (w.k === 'monkey') {
+    egg(mz, MZ, 0, -.26, .66, .42, .28, .32); for (const q of [-1, 1]) egg(mz, M('#6b3a24'), q * .05, -.14, .96, .026, .02, .02, true);
+    mouthY = -.32; mouthZ = .975;
+  } else if (w.k === 'sheep') {
+    egg(mz, MZ, 0, -.24, .7, .3, .22, .26); egg(mz, M('#ff9fb0', { roughness: .3 }), 0, -.13, .93, .075, .05, .05, true);
+    mouthY = -.27; mouthZ = .955;
+  } else if (w.k === 'seal' || w.k === 'tiger') {  // round whisker pads
+    for (const q of [-1, 1]) { egg(mz, MZ, q * .125, -.245, .755, .19, .155, .19); studs(mz, BALLS, M(w.k === 'seal' ? '#6f7883' : '#8a6350'), .02, (i, p) => i % 5 === 0 && p.z > .5 && p.y > -.3, [1, 1, 1], [q * .17, -.25, .86]).scale.setScalar(.14); }
+    for (const q of [-1, 1]) for (let i = 0; i < (w.k === 'seal' ? 3 : 2); i++) wire([[q * .27, -.2 - i * .06, .83], [q * .5, -.17 - i * .08, .86], [q * .8, -.12 - i * .13, .74]], .0115, M(w.k === 'seal' ? '#ffffff' : '#5a4038'), mz, 8).children.forEach(h => { h.castShadow = false; });
+    egg(mz, w.k === 'seal' ? BLACK : M('#ff7f93', { roughness: .3 }), 0, -.135, .95, .085, .06, .06, true);
+    mouthY = -.285; mouthZ = .95;
+  } else if (w.k === 'pig') {
     const s = mk(new T.CylinderGeometry(.2, .22, .22, 36).rotateX(PI / 2), M(w.m, { roughness: .6 }), 0, -.15, .86, mz); s.scale.x = 1.2;
     const f = egg(mz, M(w.m, { roughness: .6 }), 0, -.15, .965, .24, .2, .045); f.castShadow = false;
     for (const q of [-1, 1]) egg(mz, M('#c65a70'), q * .085, -.15, 1.003, .036, .058, .018, true);
@@ -830,7 +1134,7 @@ function animal(w) {
   } else {
     const fx = w.k === 'fox', ct = w.k === 'cat'; if (ct) for (const q of [-1, 1]) { egg(mz, M(w.m, { roughness: .8, rim: .3 }), q * .125, -.245, .755, .19, .155, .19); for (let i = 0; i < 3; i++) wire([[q * .27, -.2 - i * .055, .83], [q * .5, -.17 - i * .075, .86], [q * .84, -.1 - i * .13, .74]], .0115, M(w.id === 'cat1' ? '#ffffff' : '#8a6350'), mz, 8).children.forEach(h => { h.castShadow = false; }); }
     else egg(mz, M(w.m, { roughness: .8, rim: .3 }), 0, -.24, fx ? .74 : .72, fx ? .27 : .33, fx ? .2 : .235, fx ? .36 : .26);
-    const pk = w.k === 'bunny' || ct, nc = pk ? M(ct ? '#ff7f93' : '#ff8fa3', { roughness: .3 }) : BLACK; egg(mz, nc, 0, fx ? -.12 : ct ? -.135 : -.11, fx ? 1.07 : .935, pk ? .07 : .095, pk ? .05 : .066, .06, true);
+    const pk = w.k === 'bunny' || ct, nc = pk ? M(ct ? '#ff7f93' : '#ff8fa3', { roughness: .3 }) : w.k === 'lion' ? M('#7a3f2a', GLOSS) : BLACK; egg(mz, nc, 0, fx ? -.12 : ct ? -.135 : -.11, fx ? 1.07 : .935, pk ? .07 : .095, pk ? .05 : .066, .06, true);
     mouthY = ct ? -.285 : -.27; mouthZ = fx ? 1.083 : ct ? .95 : .972;
   }
   const sm = new T.Group(), mz2 = w.k === 'pig' ? [[-.1, .03, -.005], [-.05, -.015, 0], [0, -.03, .004], [.05, -.015, 0], [.1, .03, -.005]] : null;
@@ -848,8 +1152,23 @@ function animal(w) {
     if (w.k === 'bunny') ear(q, .3, .66, -.05, (p) => { p.rotation.z = q * -.16; mk(lathe([[0, 0], [.13, .04], [.2, .45], [.16, .85], [0, 1.02]], 30, 30), fur, 0, 0, 0, p).scale.z = .55; mk(lathe([[0, .1], [.07, .14], [.115, .45], [.08, .76], [0, .86]], 24, 24), M(w.in, { roughness: .8 }), 0, 0, .075, p).scale.z = .45; });
     if (w.k === 'fox') ear(q, .5, .5, -.02, (p) => { p.rotation.z = q * -.42; const g2 = paint(lathe([[.3, -.06], [.29, .08], [.2, .34], [.08, .58], [0, .64]], 30, 26), (x, y, z, c) => c.set(w.c).lerp(new T.Color('#5a3427'), step(.36, .46, y))); mk(g2, M('#ffffff', { vertexColors: true, roughness: .78, rim: .42 }), 0, 0, 0, p).scale.z = .55; mk(lathe([[.16, .04], [.16, .1], [.11, .28], [0, .42]], 24, 20), M(w.in, { roughness: .85 }), 0, 0, .1, p).scale.z = .5; });
     if (w.k === 'cat') ear(q, .53, .47, -.02, (p) => { p.rotation.z = q * -.4; mk(lathe([[.33, -.08], [.32, .06], [.22, .28], [.07, .47], [0, .5]], 30, 26), w.e ? M(q < 0 ? w.d : w.e, { roughness: .78, rim: .42 }) : fur, 0, 0, 0, p).scale.z = .52; mk(lathe([[.2, .0], [.19, .08], [.12, .24], [0, .38]], 24, 20), M(w.in, { roughness: .8 }), 0, 0, .105, p).scale.z = .45; });
+    if (w.k === 'lion' || w.k === 'tiger') ear(q, .58, .58, -.05, (p) => { p.rotation.z = q * -.6; egg(p, fur, 0, .1, 0, .22, .2, .13); egg(p, M(w.k === 'tiger' ? '#ffffff' : w.in, { roughness: .8 }), 0, .1, .075, .13, .12, .07); if (w.k === 'tiger') egg(p, M(w.d), 0, .1, -.06, .16, .15, .08); });
+    if (w.k === 'monkey') ear(q, .86, .06, -.08, (p) => { p.rotation.y = q * .6; egg(p, fur, 0, 0, 0, .26, .27, .12); egg(p, M(w.m, { roughness: .8 }), 0, 0, .07, .17, .18, .07); });
+    if (w.k === 'dog') ear(q, .8, .42, -.02, (p) => { p.rotation.set(0, q * .35, q * .3); egg(p, M(w.d, { roughness: .8, rim: .4 }), 0, -.32, 0, .22, .42, .12); });
+    if (w.k === 'giraffe' || w.k === 'sheep') ear(q, .78, w.k === 'sheep' ? .2 : .42, -.12, (p) => { p.rotation.z = q * (w.k === 'sheep' ? .5 : -.25); egg(p, w.k === 'sheep' ? M(w.c, { roughness: .8 }) : fur, q * .16, 0, 0, .27, .11, .09); egg(p, M(w.in, { roughness: .8 }), q * .17, 0, .05, .18, .06, .05); });
+    if (w.k === 'zebra') ear(q, .42, .62, -.05, (p) => { p.rotation.z = q * -.3; const g2 = paint(lathe([[.17, -.04], [.17, .1], [.12, .34], [.05, .5], [0, .54]], 26, 22), (x, y, z, c) => c.set(w.c).lerp(new T.Color(w.d), step(.36, .44, y))); mk(g2, M('#ffffff', { vertexColors: true, roughness: .78, rim: .42 }), 0, 0, 0, p).scale.z = .55; mk(lathe([[.1, .04], [.1, .1], [.06, .26], [0, .36]], 20, 16), M(w.in, { roughness: .85 }), 0, 0, .06, p).scale.z = .5; });
     if (w.k === 'pig') ear(q, .46, .62, .06, (p) => { p.rotation.set(.35, 0, q * -.5); mk(lathe([[.19, -.06], [.19, .08], [.12, .28], [0, .4]], 28, 24), fur, 0, 0, 0, p).scale.z = .45; mk(lathe([[.11, .02], [.11, .09], [.06, .22], [0, .3]], 22, 18), M(w.in), 0, 0, .06, p).scale.z = .4; });
   }
+  if (w.k === 'lion') {                            // the mane, in two tones, round the back of the head
+    const a = M(w.d, { roughness: .85, rim: .4 }), b2 = M('#e08a3a', { roughness: .85, rim: .4 });
+    for (let i = 0; i < 16; i++) { const t = i / 16 * PI * 2; egg(head, i % 2 ? a : b2, cos(t) * .86, sin(t) * .74 + .02, -.22, .3, .3, .22); }
+    for (let i = 0; i < 3; i++) egg(head, a, (i - 1) * .16, .78, .12, .12, .1, .1);
+  }
+  if (w.k === 'giraffe') for (const q of [-1, 1]) { const o = new T.Group(); o.position.set(q * .26, .66, -.1); o.rotation.z = q * -.18; head.add(o); mk(new T.CylinderGeometry(.05, .065, .3, 14), fur, 0, .15, 0, o); egg(o, M('#a8632a', { roughness: .6 }), 0, .32, 0, .085); }
+  if (w.k === 'zebra') for (let i = 0; i < 6; i++) { const t = .15 + i * .19; egg(head, M(i % 2 ? w.d : '#5a5560', { roughness: .85 }), 0, cos(t) * .86 + .04, sin(t) * -.8 + .5, .07, .13, .1); }
+  if (w.k === 'sheep') { const wl = M(w.d, { roughness: .95, rim: .5 }); for (let i = 0; i < 11; i++) { const t = i / 11 * PI * 2; egg(head, wl, cos(t) * .42, .68 + sin(t) * .1, sin(t) * .34 - .05, .22, .2, .22); } egg(head, wl, 0, .82, 0, .26, .2, .26); for (const q of [-1, 1]) egg(head, wl, q * .74, .4, -.1, .22, .22, .2); }
+  if (w.k === 'monkey') for (let i = 0; i < 3; i++) { const c3 = wire([[(i - 1) * .08, .74, .1], [(i - 1) * .1, .9, .1], [(i - 1) * .14 + .05, .96, .08]], .035, fur, head, 8); }
+  if (w.k === 'dolphin') { mk(puff(shapeFrom(p => { p.moveTo(-.22, 0); p.quadraticCurveTo(.0, .1, .12, .42); p.quadraticCurveTo(.16, .14, .26, 0); p.closePath(); }), .1, .06), fur, -.06, .66, -.3, head).rotation.y = PI / 2 - .75; egg(head, M('#4d7fb0'), 0, .8, .15, .05, .02, .05, true); }
   if (w.k === 'bunny') { const c = M('#ff5f6d', { roughness: .4 }), b = new T.Group(); b.position.set(.42, .66, .2); b.rotation.z = -.35; b.scale.setScalar(1.35); head.add(b); for (const q of [-1, 1]) { const e = egg(b, c, q * .12, 0, 0, .12, .09, .05); e.rotation.z = q * .3; } egg(b, c, 0, 0, .02, .05); }
   if (w.k === 'pig') { const f = new T.Group(); f.position.set(-.4, .64, .36); f.rotation.set(-.35, -.3, .3); head.add(f); for (let i = 0; i < 5; i++) egg(f, WHITE, cos(i * PI * .4) * .1, sin(i * PI * .4) * .1, 0, .07, .07, .035, true); egg(f, M('#ffc93a'), 0, 0, .03, .058, .058, .04, true); }
   if (w.k === 'bear') { const h = new T.Group(); h.position.set(.0, .76, .06); h.rotation.z = -.1; head.add(h); mk(lathe([[0, .26], [.2, .24], [.33, .1], [.36, 0], [.34, -.03]], 40, 30), M('#ff5f52', { roughness: .75 }), 0, 0, 0, h); const v = mk(lathe([[0, .04], [.3, .03], [.42, 0], [.3, -.015], [0, -.01]], 36, 24), M('#e84b40', { roughness: .75 }), 0, .0, .24, h); v.scale.x = .85; egg(h, M('#ffd23f'), 0, .28, 0, .06, .05, .06, true); }
@@ -859,11 +1178,20 @@ function animal(w) {
   return A;
 }
 
+// tails: cat (long, striped), tuft (thin with a dark tip), short (dog), puff (sheep), none (penguin)
+const TAILS = { cat: 7, tiger: 7, lion: 6, giraffe: 6, zebra: 6, dog: 4, sheep: 2, penguin: 0 };
 function kitBody(A, fur) {
-  const b = A.body, w = A.w, paw = M(w.m, { roughness: .8, rim: .3 }); A.legs = []; A.tail = [];
-  mk(lathe([[0, .16], [.28, .18], [.43, .36], [.42, .62], [.32, .9], [.2, 1.08], [0, 1.12]], 40, 36), tint(catBody(w), { roughness: .8, rim: .4 }), 0, 0, 0, b);
-  for (const q of [-1, 1]) { const l = new T.Group(); l.position.set(q * .23, .34, .06); b.add(l); mk(lathe([[0, .12], [.15, .08], [.17, -.12], [.16, -.24], [0, -.24]], 24, 20), fur, 0, 0, 0, l); egg(l, paw, 0, -.22, .07, .19, .12, .24); A.legs.push(l); }
-  let p = b; for (let i = 0; i < 7; i++) { const s = new T.Group(); s.position.set(0, i ? .19 : .34, i ? 0 : -.34); p.add(s); egg(s, i > 4 ? paw : i % 2 && !w.e ? M(w.d, { roughness: .8, rim: .4 }) : fur, 0, .09, 0, .115 - i * .004, .175, .115 - i * .004, true); A.tail.push(s); p = s; }
+  const b = A.body, w = A.w, k = w.k, paw = M(k === 'penguin' ? w.p : k === 'zebra' || k === 'giraffe' ? '#5a4a40' : k === 'sheep' ? '#8a6a5a' : w.m, { roughness: .8, rim: .3 }); A.legs = []; A.tail = [];
+  const coat = k === 'cat' || k === 'tiger' ? catBody(w) : (BODIES[k] || BODIES.plain)(w);
+  mk(lathe([[0, .16], [.28, .18], [.43, .36], [.42, .62], [.32, .9], [.2, 1.08], [0, 1.12]], 40, 36), tint(coat, { roughness: .8, rim: .4 }), 0, 0, 0, b);
+  if (k === 'sheep') { const wl = M(w.d, { roughness: .95, rim: .5 }); for (let i = 0; i < 14; i++) { const t = i / 7 * PI, y = .36 + (i % 7) * .1; egg(b, wl, cos(t) * .36, y, sin(t) * .34 - .04, .17, .16, .17); } }
+  for (const q of [-1, 1]) { const l = new T.Group(); l.position.set(q * .23, .34, .06); b.add(l); mk(lathe([[0, .12], [.15, .08], [.17, -.12], [.16, -.24], [0, -.24]], 24, 20), k === 'sheep' ? M(w.c) : fur, 0, 0, 0, l); egg(l, paw, 0, -.22, .07, .19, .12, .24); A.legs.push(l); }
+  const n = TAILS[k] ?? 7, thin = k === 'lion' || k === 'giraffe' || k === 'zebra';
+  let p = b; for (let i = 0; i < n; i++) {
+    const s = new T.Group(); s.position.set(0, i ? .19 : .34, i ? 0 : -.34); p.add(s); A.tail.push(s); p = s;
+    const tip = thin && i === n - 1, m = tip ? M(k === 'giraffe' ? '#7a4a25' : w.d, { roughness: .9, rim: .4 }) : k === 'sheep' ? M(w.d, { roughness: .95 }) : i > 4 && !thin ? paw : i % 2 && !w.e && (k === 'cat' || k === 'tiger') ? M(w.d, { roughness: .8, rim: .4 }) : fur;
+    const r = tip ? .1 : thin ? .05 : k === 'sheep' ? .14 : .115 - i * .004; egg(s, m, 0, .09, 0, r, tip ? .16 : .175, r, true);
+  }
 }
 
 /* ---------- register, scanner, bag ---------- */
@@ -981,12 +1309,13 @@ function build() {
   sc = new T.Scene(); sc.environment = room(R3); cam = new T.PerspectiveCamera(26, 1, 1, 60);
   const k = lights(sc); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.radius = 5; k.shadow.bias = -.0006; k.shadow.normalBias = .03;
   Object.assign(k.shadow.camera, { left: -5.5, right: 5.5, top: 4.5, bottom: -3.5, near: 2, far: 24 });
-  const back = new T.Mesh(new T.PlaneGeometry(60, 12.5), flat({ color: '#cdeee6' })); back.position.set(0, 3.4, -5.2); sc.add(back);
-  new T.TextureLoader().load('bg.webp', t => { t.encoding = T.sRGBEncoding; t.wrapS = T.MirroredRepeatWrapping; t.repeat.x = 3; t.offset.x = -1; back.material.dispose(); back.material = flat({ map: t }); });
+  const back = new T.Mesh(new T.PlaneGeometry(60, 12.5), flat({ color: '#d9e5f0' })); back.position.set(0, 3.4, -5.2); sc.add(back);
+  new T.TextureLoader().load('bg.webp?v=2', t => { t.encoding = T.sRGBEncoding; t.wrapS = T.MirroredRepeatWrapping; t.repeat.x = 3; t.offset.x = -1; back.material.dispose(); back.material = flat({ map: t }); });
   // counter
-  const top = M('#f6dfbd', { roughness: .5, rim: .05 }), front = M('#ffc247', { roughness: .55, rim: .05 });
+  // sand top, grass-green front (the colours of the reference picture the parent chose)
+  const top = M('#efd8aa', { roughness: .5, rim: .05 }), front = M('#8cc25a', { roughness: .55, rim: .05 });
   mk(rbox(40, .24, 2.3, .11), top, 0, -.12, 0, sc); mk(rbox(40, 12, 2.06, .06), front, 0, -6.2, 0, sc).receiveShadow = false;
-  const st = M('#ffd67a', { roughness: .55, rim: .05 }); for (let i = -22; i <= 22; i++) { const m = mk(rbox(.36, 12, .05, .02, 1), st, i * .86, -6.24, 1.03, sc); m.castShadow = m.receiveShadow = false; }
+  const st = M('#97ca66', { roughness: .55, rim: .05 }); for (let i = -22; i <= 22; i++) { const m = mk(rbox(.36, 12, .05, .02, 1), st, i * .86, -6.24, 1.03, sc); m.castShadow = m.receiveShadow = false; }
   // belt
   mk(rbox(9.2, .1, 1.34, .05), M('#d7dde6', { roughness: .35, metalness: .2 }), -5.02, .02, IZ, sc);
   beltTex = tex(64, 64, (c) => { c.fillStyle = '#56627a'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#4a556b'; c.fillRect(0, 0, 9, 64); c.fillStyle = '#62708a'; c.fillRect(9, 0, 4, 64); }); beltTex.wrapS = beltTex.wrapT = T.RepeatWrapping; beltTex.repeat.set(34, 1);
@@ -1085,7 +1414,7 @@ function walk(to, d, grp, end) {
 }
 function jump(n = 2, h = .28) { const w = who; if (!w) return; stop('jump'); run(n * 330, (_, k) => { w.root.position.y = abs(sin(k * n * PI)) * h * (1 - k * .35); }, { grp: 'jump', end: () => { w.root.position.y = 0; } }); }
 function enter(i) {
-  clear(); const pick = i => i % 3 ? WHO[(i - Math.ceil(i / 3)) % 5] : CATS[i / 3 % 3], get = w => cast[w.id || w.k] || (cast[w.id || w.k] = animal(w)); if (who) sc.remove(who.root);
+  clear(); const pick = i => i % 3 ? LINE[(i - Math.ceil(i / 3)) % LINE.length] : CATS[i / 3 % 3], get = w => cast[w.id || w.k] || (cast[w.id || w.k] = animal(w)); if (who) sc.remove(who.root);
   who = get(pick(i)); bagTint(); stop('next'); wait(3000, () => get(pick(i + 1)), 'next'); wait(4200, () => kitty(i % 3), 'next'); who.sway = 0; who.happy = false; who.pose = POSE.rest; who.root.position.set(-halfW - 1.6, 0, CZ); who.root.rotation.set(0, 0, 0); sc.add(who.root);
   walk(CX, 1250, 'show', () => { pose('wave'); happy(true, 900); talk(700); wait(1000, () => pose('rest'), 'show'); });
 }
@@ -1209,7 +1538,8 @@ function makeHero() {
   hero.pap = new T.Group(); hero.map = new T.CanvasTexture(cnv(4, 4, () => { })); hero.map.encoding = T.sRGBEncoding; hero.map.anisotropy = 4;
   hero.sheet = new T.Mesh(new T.PlaneGeometry(PW, PL, 1, 26), tint(hero.map, { side: T.DoubleSide, roughness: .9, rim: 0, alphaTest: .5, emissive: '#ffffff', emissiveMap: hero.map, emissiveIntensity: .42 })); hero.sheet.castShadow = hero.sheet.receiveShadow = true; hero.sheet.frustumCulled = false; hero.pap.add(hero.sheet);
   const z = shapeFrom(s => { s.moveTo(-PW / 2, -.03); s.lineTo(PW / 2, -.03); for (let i = 0; i <= 22; i++) s.lineTo(PW / 2 - i * PW / 22, i % 2 ? .035 : .012); }); hero.stub = mk(new T.ShapeGeometry(z), WHITE, 0, .895, .09, hero.rd.g); hero.stub.visible = false;
-  const hm = new T.TextureLoader().load('art.webp?v=8'); /* same ?v= as in index.html */ hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1), U = hg.attributes.uv; for (let i = 0; i < 4; i++) U.setXY(i, U.getX(i) / 5, U.getY(i) / 4);
+  // the hand from the picture sheet (cell 15: column 0, row 3). The sheet grows as products are added, so the row size comes from the picture itself
+  const hm = new T.TextureLoader().load('art.webp?v=9', t => { const rows = Math.round(t.image.height / (t.image.width / 5)); t.repeat.set(1 / 5, 1 / rows); t.offset.set(0, 1 - 4 / rows); }); /* same ?v= as in index.html */ hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1);
   hero.point = new T.Mesh(hg, flat({ map: hm, transparent: true, depthTest: false, depthWrite: false, opacity: 0 })); hero.point.renderOrder = 8;
   hero.rd.g.traverse(m => { m.castShadow = false; }); hero.g.add(hero.rd.g, hero.card, hero.point); sc.add(hero.g);
 }
@@ -1370,7 +1700,7 @@ function put(p) {
   const s = slotFor(p), a = p.m.position.clone(), s0 = p.m.scale.x, r0 = p.m.rotation.z, b = V(s.x, s.y, .03); s.by = p; p.st = 'fly'; C.hold = null; const far = min(1, a.distanceTo(b) / .5);
   run(130 + 240 * far, (e, k) => { p.m.position.lerpVectors(a, b, e); p.m.position.z += .16 * far * sin(k * PI); p.m.scale.setScalar(lerp(s0, s.s, e)); p.m.rotation.z = r0 * (1 - e); }, { ease: E.io, grp: 'card', end: () => {
     p.st = 'on'; p.slot = s; s.m.visible = false; C.t = 0; C.on('drop', p.d * p.n, isBill(p.d)); const w = hero.cg.localToWorld(b.clone()); emit('star', 9, w.x, w.y, w.z + .2, 1.5, 1.9, 600, { g: 5, s: .8 });
-    run(260, (_, k) => { hero.cs.tray.position.y = TY - .012 * sin(k * PI); p.m.scale.setScalar(s.s * (1 + .12 * sin(k * PI))); }, { grp: 'card' }); happy(true, 600);
+    run(260, (_, k) => { p.m.scale.setScalar(s.s * (1 + .12 * sin(k * PI))); }, { grp: 'card' }); happy(true, 600);   // the tray itself stays still
     if (C.slots.every(q => q.by && q.by.st === 'on')) { C.st = 'full'; hero.point.material.opacity = 0; C.on('full'); wait(1050, () => C.egg == null ? sum() : steal(sum), 'card'); }
   } });
 }
@@ -1389,7 +1719,7 @@ function steal(then) {
 }
 // all there: the money goes into the drawer, change comes back, the wallet closes
 function sum() {
-  C.st = 'sum'; sign(C.pays, true); C.on('sum'); happy(true, 1600); run(420, (_, k) => { hero.cs.tray.position.y = TY + .05 * abs(sin(k * PI * 2)) * (1 - k); }, { grp: 'card' });
+  C.st = 'sum'; sign(C.pays, true); C.on('sum'); happy(true, 1600);
   wait(C.change.length ? 1900 : 1700, () => { drawer(true); C.on('drawer'); const L = C.ps; L.forEach((p, i) => bank(p, i * 110)); if (!C.change.length) { out(); return; } wait(700 + L.length * 110, back, 'card'); }, 'card');
 }
 function bank(p, delay) {
@@ -1438,7 +1768,7 @@ function cashTick(dt) {
     m.rotation.z = d(m.rotation.z, up ? max(-.4, min(.4, (ox - m.position.x) / max(s, .004) * .3)) : h.r, 10); m.scale.setScalar(d(m.scale.x, h.s * (up ? 1.12 : 1), 12));
     if (up) { const z = slotFor(q); if (z && C.far > 16 && Math.hypot(m.position.x - z.x, m.position.y - z.y) < .17) put(q); }
   }
-  const g = .5 + .5 * sin(clock / 220); for (const z of C.slots) { const on = p && !z.by && z.d === p.d && z.n === p.n; z.m.a.material.opacity = z.by ? .3 : on ? .75 + .25 * g : .6 + .12 * g; z.m.c.material.opacity = on ? .55 : .4; z.m.scale.setScalar(z.s * (on ? 1 + .05 * g : 1)); }
+  for (const z of C.slots) { const on = p && !z.by && z.d === p.d && z.n === p.n; z.m.a.material.opacity = z.by ? .3 : on ? .92 : .66; z.m.c.material.opacity = on ? .55 : .4; z.m.scale.setScalar(z.s); }   // the places on the tray stay still
   if (show && !p) {
     const z = slotFor(show), q = ((C.t - 1600) % 2400) / 2400, e = E.io(min(1, q * 1.5)), y0 = isBill(show.d) ? show.h.y + .06 : show.h.y, b = hero.cg; H.material.opacity = sin(min(1, q * 1.08) * PI) ** .6; H.scale.setScalar(.24 * b.scale.x); H.position.set(b.position.x + lerp(show.h.x, z.x, e) * b.scale.x + .03 * b.scale.x, b.position.y + (lerp(y0, z.y, e) - .1) * b.scale.x, .25);
     if (C.t > 8000 * (C.says + 1) && C.says < 3) { C.says++; C.on('hint'); }
@@ -1472,9 +1802,9 @@ function petHit() { const { k } = pet, R = k.root, y = R.position.y; catJoy(k); 
 
 function makeParty() {
   const g = hero.pg = new T.Group(), o = hero.ps = { lamps: [] }; hero.g.add(g);
-  const sun = tex(1024, 1024, (c) => { c.translate(512, 512); for (let i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#ff9ec4' : '#ffc1da'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 760, i * PI / 12, (i + 1.02) * PI / 12); c.fill(); } const r = c.createRadialGradient(0, 0, 0, 0, 0, 330); r.addColorStop(0, 'rgba(255,250,214,1)'); r.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = r; c.fillRect(-512, -512, 1024, 1024); });
+  const sun = tex(1024, 1024, (c) => { c.translate(512, 512); for (let i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#c4dbf2' : '#d9e7f6'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 760, i * PI / 12, (i + 1.02) * PI / 12); c.fill(); } const r = c.createRadialGradient(0, 0, 0, 0, 0, 330); r.addColorStop(0, 'rgba(246,250,253,1)'); r.addColorStop(1, 'rgba(240,246,252,0)'); c.fillStyle = r; c.fillRect(-512, -512, 1024, 1024); });
   o.sun = new T.Mesh(new T.CircleGeometry(2, 64), flat({ map: sun })); o.sun.position.z = -.36; hero.g.add(o.sun);
-  const f = o.floor = new T.Group(); g.add(f); mk(lathe([[0, 0], [.5, 0], [.53, -.02], [.53, -.07], [.5, -.09], [0, -.09]], 64, 0, true), M('#b78bf5', { roughness: .4 }), 0, 0, 0, f); mk(new T.CircleGeometry(.47, 64).rotateX(-PI / 2), M('#ffe27a', { roughness: .35, rim: 0 }), 0, .002, 0, f); mk(new T.CircleGeometry(.3, 64).rotateX(-PI / 2), M('#fff3c2', { roughness: .35, rim: 0 }), 0, .004, 0, f);
+  const f = o.floor = new T.Group(); g.add(f); mk(lathe([[0, 0], [.5, 0], [.53, -.02], [.53, -.07], [.5, -.09], [0, -.09]], 64, 0, true), M('#a99bf0', { roughness: .4 }), 0, 0, 0, f); mk(new T.CircleGeometry(.47, 64).rotateX(-PI / 2), M('#9fd07a', { roughness: .35, rim: 0 }), 0, .002, 0, f); mk(new T.CircleGeometry(.3, 64).rotateX(-PI / 2), M('#efdcb2', { roughness: .35, rim: 0 }), 0, .004, 0, f);
   for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2, m = new T.Mesh(BALLS, flat({ color: '#ffffff' })); m.scale.setScalar(.018); m.position.set(cos(a) * .532, -.045, sin(a) * .532); f.add(m); o.lamps.push(m); }
   o.sh = [0, 1, 2].map(() => shade(f, .3, .2, .008)); f.traverse(m => { m.castShadow = false; });
 }
@@ -1544,7 +1874,7 @@ function hopOn(o, u) {
   o.yaw += 2 * PI * sstep(a); o.aL = mixA(o.aL, A_YAY, e); o.aR = mixA(o.aR, A_YAY, e); o.lL = lerp(o.lL, -.45, e * air); o.lR = lerp(o.lR, -.45, e * air); o.hx = lerp(o.hx, -.15, e); o.joy = 1;
 }
 function partyOpen(o) {
-  openHero('party', o); if (!hero.pg) makeParty(); const p = hero.ps; hero.pg.visible = p.sun.visible = true; placeHero(); fit(); C.hop = [0, 0, 0]; C.more = [0, 0, 0]; C.cats = [0, 1, 2].map(i => kitty(i));
+  openHero('party', o); if (!hero.pg) makeParty(); const p = hero.ps; hero.pg.visible = p.sun.visible = true; placeHero(); fit(); C.hop = [0, 0, 0]; C.more = [0, 0, 0]; C.cats = nextDancers().map(i => kitty(i));
   // the dance clock: beat 0 is when the song starts (plus a little for the sound to come out). If the song starts late, the clock eases over to it
   const t = performance.now(); C.open = t; C.t0 = C.tq = t + 760; C.hb = -1;
   C.cats.forEach(k => { const R = k.root; R.removeFromParent(); hero.pg.add(R); R.rotation.set(0, 0, 0); R.scale.setScalar(.001); R.position.set(0, -9, 0); k.happy = false; k.pz = null; k.lk = 0; });
@@ -1620,7 +1950,7 @@ window.Shop3D = {
       const c = R3.domElement; c.addEventListener('webglcontextrestored', () => { sc.environment = room(R3); }); box.prepend(c); return true;
     } catch (e) { console.warn('3D off', e); return false; }
   },
-  power, enter, item, receipt, cheer, leave, clear, setBag, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', whoId: () => who ? who.w.id || who.w.k : '',
+  power, enter, item, receipt, cheer, leave, clear, setBag, hello, poke, screen, talk, drawer, coins, fit, spot, cardOpen, cashOpen, partyOpen, partyOut, dancerKind: i => C && C.cats && C.cats[i] ? C.cats[i].w.k : 'cat', cardTouch, cardClose, cat, petHit, isCat: () => !!who && who.w.k === 'cat', whoId: () => who ? who.w.id || who.w.k : '',
   // for tests: where the bag, the customer's head or the register is on screen
   at: k => { const o = k === 'bag' ? bag.b : k === 'cust' ? who && who.head : reg.g; if (!o) return null; const r = el.getBoundingClientRect(), p = o.getWorldPosition(V()).add(V(0, k === 'bag' ? .55 : 0, 0)).project(cam); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; }, cardState: () => C && C.st, snap,
   // where the loose money and its places are on the page, for tests
@@ -1628,6 +1958,6 @@ window.Shop3D = {
   isOpen: () => !!reg.open,
   info: () => ({ ...R3.info.render, pr, slow, programs: R3.info.programs.length }),
   step(ms) { for (let i = 0; i < ms; i += 16) advance(16); draw(); },
-  kit: { T, M, mk, rbox, lathe, egg, wire, puff, star, heart, shapeFrom, rrect, tex, cnv, flat, tint, face, good, note, card, coinMesh, animal, WHO, CATS, kitty, register, room, lights, makeRenderer, GOODS, WHITE, BLACK, V, warp, paint, step, FONT, soft, eye, cheek, tote, bill, coinBig, billMap, coinMap, money, TWD }
+  kit: { LOOK, T, M, mk, rbox, lathe, egg, wire, puff, star, heart, shapeFrom, rrect, tex, cnv, flat, tint, face, good, note, card, coinMesh, animal, WHO, CATS, DANCERS, kitty, register, room, lights, makeRenderer, GOODS, WHITE, BLACK, V, warp, paint, step, FONT, soft, eye, cheek, tote, bill, coinBig, billMap, coinMap, money, TWD }
 };
 })();
