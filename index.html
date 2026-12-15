@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="art.webp?v=9">
+<link rel="preload" as="image" href="art.webp?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -35,7 +35,6 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .wrap{max-width:1240px;margin:0 auto;padding:max(clamp(16px,3vw,36px),calc(env(safe-area-inset-top) + 10px)) max(16px,4vw,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,4vw,env(safe-area-inset-left))}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:18px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 auto 0 0;font-weight:400}
 h2{font-size:26px;line-height:1.1;margin:0;font-weight:400}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-size:15px}
 .dot{width:12px;height:12px;border-radius:50%;background:#e0a33a;flex:none}
@@ -164,16 +163,22 @@ html.lock :is(.setp,.shelfhelp,#homeB){display:none}
    its background reaches up under the status bar and out to exactly the screen's edges (any wider and a phone zooms the page out) */
 html:not(.lock) .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;padding:8px 0}
 html:not(.lock) .top::before{content:"";position:absolute;z-index:-1;top:-400px;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--bg);box-shadow:0 6px 10px -8px #3c556e55}
-.homeb{background:var(--sun);border-color:var(--sun2);color:#3a2600;font-size:16px;white-space:nowrap}
+.homeb{background:var(--sun);border-color:var(--sun2);color:#3a2600;font-size:16px;white-space:nowrap;margin-right:auto}
 .homeb svg{width:20px;height:20px;flex:none}
 /* adding or changing a product is a page of its own, with a back button at the top */
-#pd{display:block;padding:0;background:var(--card);z-index:10}
-#pd .sheet{width:100%;height:100%;max-height:none;border-radius:0;padding:0 max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overscroll-behavior:contain}
-#pd .sheet,#pd .sheet>*{box-sizing:border-box}
-#pd .sheet>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
-#pd .ph{position:sticky;top:0;z-index:3;width:auto;max-width:none;margin:0 calc(-1*max(18px,env(safe-area-inset-left))) 0 calc(-1*max(18px,env(safe-area-inset-left)));padding:calc(env(safe-area-inset-top) + 10px) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--card);border-bottom:2px solid var(--line);justify-content:flex-start;gap:14px}
-#pdX{width:auto;min-height:44px;padding:0 18px 0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:2px;font-size:17px;background:var(--bg);flex:none}
-#pdX svg{width:22px;height:22px}
+.ov.full{display:block;padding:0;background:var(--card);z-index:10;touch-action:pan-y}
+.ov.full .sheet{width:100%;height:100%;max-height:none;border-radius:0;padding:0 max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y}
+.full .sheet :is(p,span,label,h2,h3,b,li,div){overflow-wrap:anywhere}
+html:has(.full:not([hidden])) body{overflow:hidden}
+.full .sheet,.full .sheet>*{box-sizing:border-box}
+.full .sheet>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+.full .ph{position:sticky;top:0;z-index:3;width:auto;max-width:none;margin:0 calc(-1*max(18px,env(safe-area-inset-right))) 0 calc(-1*max(18px,env(safe-area-inset-left)));padding:calc(env(safe-area-inset-top) + 10px) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--card);border-bottom:2px solid var(--line);justify-content:flex-start;gap:14px}
+.full .x{width:auto;min-height:44px;padding:0 18px 0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:2px;font-size:17px;background:var(--bg);flex:none}
+.full .x svg{width:22px;height:22px}
+.gbtns{display:flex;flex-wrap:wrap;gap:10px}.gbtns .go{flex:1 1 200px;display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:10px 18px}.gbtns small{font-size:14px;color:var(--soft)}
+.guide .sheet{gap:18px}.guide .lead{font-size:18px;margin:4px auto 0}.guide section{background:var(--bg);border-radius:18px;padding:14px 18px}
+.guide h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:19px}.guide h3 b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sun);color:#3a2600;font-size:17px;flex:none}
+.guide ol{margin:0;padding-left:1.4em;display:grid;gap:8px}.guide .tip{color:var(--soft);font-size:15px}
 .ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));z-index:9}
 .sheet{width:min(520px,100%);max-height:calc(100% - 8px);overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .sheet.wide{width:min(600px,100%)}
@@ -245,7 +250,7 @@ em.auto{font-style:normal;font-size:12px;background:#e6f2ff;color:#2a6fb0;border
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-size:16px;z-index:11;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 @media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.setp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.main{grid-template-columns:minmax(0,1fr)}.paper{min-height:260px}.lines{flex:none;overflow:visible}}
-@media(max-width:520px){html:not(.lock) h1{display:none}.ptabs{flex:1 1 auto}.homeb{padding:6px 12px;gap:4px}.ptabs button{flex:1 1 0;padding:4px 6px}.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
+@media(max-width:520px){.ptabs{flex:1 1 auto}.homeb{padding:6px 12px;gap:4px}.ptabs button{flex:1 1 0;padding:4px 6px}.pdg{grid-template-columns:120px minmax(0,1fr)}.phbtns .hint{display:none}}
 @media(max-width:420px){.deck{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row}.big{min-height:58px;font-size:20px}.pay{flex:1}.cam svg{width:24px;height:24px}.k{min-height:52px}.money{gap:8px}.mo{font-size:17px}.card{grid-template-columns:44px minmax(0,1fr);padding:10px}.ic{width:44px;height:44px}.cn{font-size:17px}.ln{grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:6px}.th{width:34px;height:34px}}
 /* child lock = picture mode for a toddler who cannot read: one fixed screen, pictures only, a hand points at the next step */
 .lockb{position:relative;overflow:hidden;background:var(--sun);border-color:var(--sun2);color:#3a2600}
@@ -270,7 +275,7 @@ html.lock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 html.lock .wrap{position:absolute;top:0;right:0;bottom:0;left:0;max-width:none;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px)}
 html.lock .top{margin:0;flex:none;justify-content:flex-end}
 html.lock .lockb{min-height:34px;padding:2px 16px;background:var(--card);border-color:var(--line);color:var(--soft)}
-html.lock h1,html.lock #lockT,html.lock .modes,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
+html.lock #lockT,html.lock .modes,html.lock .sh,html.lock .tools,html.lock .store,html.lock .rbtns,html.lock .rh,html.lock .paper,html.lock .drawer,html.lock .camlast,html.lock .dname,html.lock .dsub,html.lock .cur,html.lock .sub,html.lock .cn,html.lock .bc,html.lock .big>svg:first-child,html.lock #camMsg:not(.bad){display:none}
 html.lock .t{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
 html.lock .a3.art{display:block}
 html.lock .main{flex:1;min-height:0;gap:10px}
@@ -347,7 +352,7 @@ html.lock{--h:clamp(150px,25vh,320px)}
 @media(max-height:480px){html.lock .wrap{gap:4px}html.lock .lockb{min-height:28px}}
 /* 3D pictures (art.webp, 5 across, --rows set from the list). Its ?v= changes whenever the picture sheet does, so a page
    never pairs with an older sheet still kept offline; keep it the same here, below, in shop3d.js and in sw.js */
-.a3{display:block;width:100%;height:100%;background:url(art.webp?v=9) calc(var(--x)*25%) calc(var(--y)*100%/(var(--rows,4) - 1))/500% calc(var(--rows,4)*100%) no-repeat}
+.a3{display:block;width:100%;height:100%;background:url(art.webp?v=10) calc(var(--x)*25%) calc(var(--y)*100%/(var(--rows,4) - 1))/500% calc(var(--rows,4)*100%) no-repeat}
 .boot body{visibility:hidden}
 /* the 3D shop fills the top (upright) or the left (sideways); everything else is a cream panel */
 .s3{position:absolute;left:0;top:0;right:0;bottom:0;display:none}
@@ -392,9 +397,8 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
 <body>
 <div class="wrap">
 <header class="top">
-  <h1>小小收銀機</h1>
-  <nav class="modes ptabs" id="tabs" aria-label="家長畫面"><button type="button" data-tab="shelf">貨架</button><button type="button" data-tab="sell">收銀</button><button type="button" data-tab="set">設定</button></nav>
   <button class="chip homeb" id="homeB" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 9.6 10 3l7.5 6.6-1.2 1.3-.8-.7V17a1 1 0 0 1-1 1h-3v-4.5h-3V18h-3a1 1 0 0 1-1-1v-6.8l-.8.7z" fill="currentColor"/></svg>返回主畫面</button>
+  <nav class="modes ptabs" id="tabs" aria-label="家長畫面"><button type="button" data-tab="shelf">貨架</button><button type="button" data-tab="sell">收銀</button><button type="button" data-tab="set">設定</button></nav>
   <button class="chip lockb" id="lock" type="button"><svg viewBox="0 0 20 20" aria-hidden="true" style="position:relative"><rect x="3" y="9" width="14" height="9" rx="2.5" fill="currentColor"/><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span id="lockT">兒童鎖</span></button>
 </header>
 
@@ -478,29 +482,34 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
     <p>掃到商品會念出「蘋果，30 元」。沒有聲音：檢查 iPhone 側邊的靜音開關和音量。</p>
   </article>
   <article class="set">
-    <div class="srow"><h3>掃描槍偵測</h3><div class="seg" id="sGun" role="group" aria-label="這台有沒有掃描槍"><button type="button" data-v="1">有掃描槍</button><button type="button" data-v="0">沒有</button></div></div>
+    <div class="srow"><h3>掃描槍偵測</h3><div class="seg" id="sGun" role="group" aria-label="這台有沒有掃描槍"><button type="button" data-v="1">有</button><button type="button" data-v="0">無</button></div></div>
     <button class="chip" id="chip" type="button"><span class="dot"></span><span id="chipT">點一下畫面，掃描槍才收得到</span></button>
     <p class="gtest" id="gTest">拿掃描槍掃任何條碼試試看，收到會顯示在這裡。</p>
     <ul>
       <li>藍牙掃描槍要設成「HID／鍵盤模式」，在 iPhone 的「設定 › 藍牙」配對。</li>
-      <li>選「有掃描槍」：兒童鎖畫面按「掃描」不會開相機，而是重新接上掃描槍。選「沒有」：「掃描」會開相機。</li>
+      <li>選「有」：兒童畫面按「掃描」不會開相機，而是重新接上掃描槍。選「無」：「掃描」會開相機。</li>
       <li>掃了沒反應：先點一下畫面再掃。還是沒有，就打開「備忘錄」掃一次，有跑出數字或注音符號才是鍵盤模式；什麼都沒有的話，照掃描槍說明書切換到「HID」。</li>
       <li>連著掃描槍時 iPhone 的螢幕鍵盤可能不會出現：多數掃描槍連按兩下按鈕可以叫出鍵盤，或先關掉掃描槍再打字。</li>
     </ul>
   </article>
   <article class="set">
     <div class="srow"><h3>打烊</h3></div>
-    <div class="seg" id="sShut" role="group" aria-label="玩多久打烊"><button type="button" data-v="5">5 分鐘</button><button type="button" data-v="10">10 分鐘</button><button type="button" data-v="15">15 分鐘</button><button type="button" data-v="20">20 分鐘</button><button type="button" data-v="0">不打烊</button></div>
-    <p>兒童鎖畫面玩到設定的時間，就會顯示「關店打烊」並鎖住畫面。按住右上角的鎖 3 秒，重新開店。</p>
+    <div class="seg" id="sShut" role="group" aria-label="玩多久打烊"><button type="button" data-v="5">5 分鐘</button><button type="button" data-v="10">10 分鐘</button><button type="button" data-v="15">15 分鐘</button><button type="button" data-v="20">20 分鐘</button><button type="button" data-v="30">30 分鐘</button><button type="button" data-v="0">不打烊</button></div>
+    <p>兒童畫面玩到設定的時間，就會顯示「關店打烊」並鎖住畫面。按住右上角的鎖 3 秒（兒童鎖關掉時點一下），重新開店。</p>
   </article>
   <article class="set">
-    <div class="srow"><h3>兒童鎖</h3><button class="pri go" id="lockGo" type="button">開啟兒童鎖</button></div>
+    <div class="srow"><h3>兒童鎖</h3><div class="seg" id="sLock" role="group" aria-label="兒童鎖"><button type="button" data-v="1">開</button><button type="button" data-v="0">關</button></div></div>
     <ul>
-      <li>開啟後畫面全部用圖玩，固定成一頁，不會被滑走。每次打開 App 也都是兒童畫面。</li>
-      <li>上方的「返回主畫面」也是開啟兒童鎖。回到家長畫面：按住右上角的鎖 3 秒。</li>
+      <li>開：兒童畫面右上角的鎖要按住 3 秒，才會回到家長畫面，孩子不會不小心跑進來。關：點一下鎖就回來，適合大人陪著玩。</li>
+      <li>兒童畫面全部用圖玩，固定成一頁，不會被滑走。每次打開 App 都是兒童畫面，上方的「返回主畫面」也會回到兒童畫面。</li>
       <li>玩法：掃條碼（或點商品圖片）→ 按鈔票 → 點錢或卡片 → 看到笑臉就完成，客人提著袋子回家，換下一位。點客人、點小錢櫃也有反應。</li>
-      <li>交給孩子前，先按一次掃描，把相機權限按「允許」。要防止孩子回到主畫面，用「引導使用模式」：設定 › 輔助使用 › 引導使用模式，打開收銀機後連按三下側邊按鈕（有主畫面按鈕的機型按主畫面按鈕）。</li>
+      <li>交給孩子前，先按一次掃描，把相機權限按「允許」。不想讓孩子跳到別的 App，看下面「限制畫面」的教學。</li>
     </ul>
+  </article>
+  <article class="set">
+    <div class="srow"><h3>限制畫面</h3></div>
+    <p>讓手機或平板只停在小小收銀機，孩子按主畫面按鈕或往上滑都離不開，也不會跑到別的 App。</p>
+    <div class="gbtns"><button class="sec go" type="button" data-guide="gdI">引導使用模式<small>iPhone／iPad</small></button><button class="sec go" type="button" data-guide="gdA">應用程式固定<small>Android</small></button></div>
   </article>
   <article class="set">
     <div class="srow"><h3>語言</h3><div class="seg" id="sLang" role="group" aria-label="語言"><button type="button" data-v="zh">中文</button><button type="button" data-v="en">English</button></div></div>
@@ -542,7 +551,51 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
     <p class="note2">免費商品資料庫裡沒有的條碼會記在這裡（也會一起存到 GitHub），之後可以請 Claude 幫忙查名字、畫卡通圖。</p>
   </div>
 </div>
-<div class="ov" id="pd" hidden role="dialog" aria-modal="true" aria-labelledby="pdT">
+<div class="ov full guide" id="gdI" hidden role="dialog" aria-modal="true" aria-labelledby="gdIT">
+  <div class="sheet">
+    <div class="ph"><button class="x gdX" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>返回設定</span></button><h2 id="gdIT">引導使用模式</h2></div>
+    <p class="lead">iPhone 和 iPad 內建的功能。開始後畫面只會停在小小收銀機：按主畫面按鈕、往上滑、通知都沒有作用，要輸入密碼才能離開。</p>
+    <section><h3><b>1</b>先打開（只要做一次）</h3><ol>
+      <li>打開「設定」›「輔助使用」›「引導使用模式」，把「引導使用模式」打開。</li>
+      <li>點「密碼設定」›「設定引導使用模式密碼」，輸入一組孩子不知道的密碼。也可以打開 Face ID 或 Touch ID，結束時比較快。</li>
+    </ol></section>
+    <section><h3><b>2</b>每次交給孩子前</h3><ol>
+      <li>打開小小收銀機，按上方的「返回主畫面」，進到兒童畫面。</li>
+      <li>連按三下側邊按鈕。有主畫面按鈕的 iPhone、iPad（下面有圓形按鈕的）：連按三下主畫面按鈕。</li>
+      <li>如果跳出選單，選「引導使用模式」。</li>
+      <li>想讓某個地方按了沒反應，用手指把它圈起來，例如右上角的鎖。</li>
+      <li>點左下角「選項」，可以把側邊按鈕（或「睡眠／喚醒按鈕」）、「音量按鈕」關掉。「觸控」要保持打開，孩子才能玩。</li>
+      <li>點右上角「開始」。</li>
+    </ol></section>
+    <section><h3><b>3</b>玩完了，結束</h3><ol>
+      <li>連按三下側邊按鈕（或主畫面按鈕），輸入密碼，點左上角「結束」。</li>
+      <li>打開了 Face ID 或 Touch ID 的話，連按兩下側邊按鈕（或主畫面按鈕）也可以結束。</li>
+    </ol></section>
+    <p class="tip">連按三下沒反應：回到「設定」›「輔助使用」›「引導使用模式」，確認它是打開的。</p>
+  </div>
+</div>
+<div class="ov full guide" id="gdA" hidden role="dialog" aria-modal="true" aria-labelledby="gdAT">
+  <div class="sheet">
+    <div class="ph"><button class="x gdX" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>返回設定</span></button><h2 id="gdAT">應用程式固定</h2></div>
+    <p class="lead">Android 手機和平板內建的功能。固定後畫面只會停在小小收銀機，不能切到別的 App，要解鎖才能取消。各家名稱不太一樣：Google Pixel 叫「應用程式固定」，三星叫「固定視窗」。</p>
+    <section><h3><b>1</b>先打開（只要做一次）</h3><ol>
+      <li>打開「設定」，在最上面的搜尋欄輸入「固定」，點「應用程式固定」（三星：「固定視窗」）。</li>
+      <li>把它打開，再打開「取消固定前要求輸入 PIN 碼」（三星：「取消固定前要求鎖定方式」），孩子才沒辦法自己取消。</li>
+    </ol></section>
+    <section><h3><b>2</b>每次交給孩子前</h3><ol>
+      <li>打開小小收銀機，按上方的「返回主畫面」，進到兒童畫面。</li>
+      <li>打開「最近使用的應用程式」：從螢幕底部往上滑到一半停住；用三個按鈕的手機，按方形或三條線的按鈕。</li>
+      <li>點小小收銀機那張畫面上方的圖示，選「固定」（三星：「固定這個應用程式」）。</li>
+    </ol></section>
+    <section><h3><b>3</b>玩完了，取消固定</h3><ol>
+      <li>用手勢操作的手機：從螢幕底部往上滑並停住。</li>
+      <li>用三個按鈕的手機：同時按住「返回」和「最近使用的應用程式」按鈕。</li>
+      <li>輸入手機的 PIN 碼、圖形或指紋，就取消了。</li>
+    </ol></section>
+    <p class="tip">找不到「固定」：每家選單位置不一樣，可以在「設定」的搜尋欄輸入「固定」或「螢幕固定」。</p>
+  </div>
+</div>
+<div class="ov full" id="pd" hidden role="dialog" aria-modal="true" aria-labelledby="pdT">
   <form class="sheet wide" id="pdF" novalidate>
     <div class="ph"><button class="x" id="pdX" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pdXT">返回貨架</span></button><h2 id="pdT">登錄商品</h2></div>
     <div class="pdg" id="phRow">
@@ -595,7 +648,7 @@ html.lock.g3 #camDone{background:#86c98f;border-radius:26px;box-shadow:0 6px 0 #
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="three.min.js"></script>
-<script src="shop3d.js?v=12"></script>
+<script src="shop3d.js?v=13"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -720,9 +773,24 @@ function meow(k=1,t0=0,d=.62,f=0,bus=null,vol=.9){
     const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;lp.Q.value=.4;g.connect(lp);lp.connect(bus||c.destination);o.start(t);v.start(t);o.stop(t+d+.03);v.stop(t+d+.03);
   }catch(e){}
 }
-// a tap on a dancer that is not a cat: a short bouncy sound, high for small animals, low for big ones
-const BOING={dog:1.25,penguin:1.4,sheep:1.15,zebra:.95,giraffe:.85,tiger:.8,lion:.72};
-function boing(k){const c=actx();if(!c)return;try{const r=BOING[k]||1,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(330*r,t);o.frequency.exponentialRampToValueAtTime(700*r,t+.09);o.frequency.exponentialRampToValueAtTime(440*r,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.32)}catch(e){}}
+// the other animals' cries are real recordings, one short clip each (voice/animals1.bin, sources in 說明.txt),
+// decoded once after the first touch. The cat keeps its own meow.
+const ANIMALS=['dog','bear','bunny','fox','panda','pig','giraffe','monkey','lion','tiger','zebra','sheep','dolphin','seal','penguin'];
+const ANI={buf:{},load:null,done:false};
+function aniLoad(){if(ANI.done||ANI.load)return ANI.load;const c=actx();if(!c)return null;
+  ANI.load=fetch('voice/animals1.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true),k=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
+    return Promise.all(Object.entries(k).map(([a,[o,l]])=>c.decodeAudioData(b.slice(4+n+o,4+n+o+l)).then(x=>{ANI.buf[a]=x},()=>{})))}).then(()=>{ANI.done=true;ANI.load=null}).catch(()=>{ANI.load=null});return ANI.load}
+const cryMs=k=>ANI.buf[k]?ANI.buf[k].duration*1000:0;
+// for the tests: which animals have a cry, and whether the clips are ready
+function cryKinds(){return ANIMALS}
+function aniInfo(){return{done:ANI.done,keys:Object.keys(ANI.buf),ms:Object.fromEntries(ANIMALS.map(k=>[k,Math.round(cryMs(k))]))}}
+function cry(k,c=actx(),t0=0,out=null,vol=.8){
+  if(k==='cat'){if(c===ac)meow(PUR[Math.random()*3|0],t0);return}
+  if(!c)return;const go=()=>{const b=ANI.buf[k];if(!b)return;try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=vol*1.25;s.connect(g);g.connect(out||c.destination);s.start(c.currentTime+t0)}catch(e){}};
+  if(ANI.buf[k])return go();
+  // not ready yet (the very first touch): play it if it comes within a moment
+  const asked=Date.now(),p=aniLoad();if(p)p.then(()=>{if(Date.now()-asked<700)go()});
+}
 // the dancing cats sing 兩隻老虎: [scale step, beats]
 let song=null;
 const stopSong=()=>{if(song){try{song.gain.value=0;song.disconnect()}catch(e){}song=null}};
@@ -744,14 +812,16 @@ try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
 // speech waits its turn instead of cutting the last sentence off. Lines that come quickly one after another
 // (product names, coins, hints) are marked "skip": of those only the newest one waits, so the voice never falls far behind
 const talkQ=[];let talking=null,talkT=0;
-function say(t,skip){if(!voiceOn)return;if(skip)for(let i=talkQ.length-1;i>=0;i--)if(talkQ[i].skip)talkQ.splice(i,1);talkQ.push({t,skip,at:Date.now()});if(talkQ.length>4)talkQ.splice(0,talkQ.length-4);talkNext()}
+function say(t,skip,pet){if(!voiceOn)return;if(skip)for(let i=talkQ.length-1;i>=0;i--)if(talkQ[i].skip)talkQ.splice(i,1);talkQ.push({t,skip,pet,at:Date.now()});if(talkQ.length>4)talkQ.splice(0,talkQ.length-4);talkNext()}
 function talkNext(){
   if(talking)return;let it;while((it=talkQ.shift())&&Date.now()-it.at>6000);if(!it)return;
   const me={},p=voPlan(it.t),done=()=>{if(talking!==me)return;talking=null;clearTimeout(talkT);setTimeout(talkNext,30)};
   talking=me;talkT=setTimeout(done,1500+it.t.length*300);
   const phone=()=>{const e=lang==='en'&&p&&p.flat().map(x=>x[2]).filter(Boolean).join(' ');if(e)speakEN(e,done);else if(p&&!p.length)done();else speak(it.t,done)};
-  if(p&&p.length)voPlay(p).then(d=>{if(talking!==me)return;clearTimeout(talkT);talkT=setTimeout(done,d*1000+60)},()=>{if(talking===me)phone()});
-  else phone();
+  const fam=()=>{if(p&&p.length)voPlay(p).then(d=>{if(talking!==me)return;clearTimeout(talkT);talkT=setTimeout(done,d*1000+60)},()=>{if(talking===me)phone()});else phone()};
+  const x=it.pet&&PET.keys&&PET.keys[lang+':'+it.t];
+  if(x)petPlay(x,it.pet).then(d=>{if(talking!==me)return;clearTimeout(talkT);talkT=setTimeout(done,d*1000+60)},()=>{if(talking===me)fam()});
+  else fam();
 }
 function speak(t,done){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=1;u.pitch=1;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
 // English, when the recorded voice cannot play yet: the phone reads the English words the pack keeps beside each clip
@@ -769,7 +839,7 @@ let lang=LS.get('kp.lang','zh')==='en'?'en':'zh';
 function voLoad(){if(VO.load||VO.keys)return VO.load;const l=lang;VO.load=fetch(VPACKS[l]).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{if(l!==lang)return;const n=new DataView(b).getUint32(0,true);VO.keys=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));VO.pack=b;VO.base=4+n;VO.load=null}).catch(()=>{if(l===lang)VO.load=null});return VO.load}
 // for the tests, which cannot see inside this block
 function voInfo(){return{lang,keys:VO.keys,goods:PRODUCTS}}
-function uiInfo(){return{tab,mode,locked,items:S.items}}
+function uiInfo(){return{tab,mode,locked,lockOn,shutMin,items:S.items}}
 function setLang(l){lang=l==='en'?'en':'zh';LS.set('kp.lang',lang);hush();VO.keys=VO.pack=VO.load=null;VO.buf.clear();return voLoad()}
 // 135 -> ['135元'], 1230 -> ['1千','230元'], 1015 -> ['1千','零','一15元'], 2000 -> ['2000元']
 // English: 135 -> ['1百','35元'] (one hundred / thirty five dollars), 1230 -> ['1千','2百','30元'], 300 -> ['300元']
@@ -795,8 +865,15 @@ function voPlay(plan){const c=actx();if(!c||c.state!=='running')return Promise.r
     bs.forEach((g,i)=>{if(i)t+=.2;g.forEach((b,j)=>{if(j)t+=.02;const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(t);VO.src.push(s);t+=b.duration})});
     return t-t0+.03})}
 function voStop(){VO.src.forEach(s=>{try{s.stop()}catch(e){}});VO.src.length=0}
+// the animals' own voice (voice/pet1.bin): the chat lines again, made cute and round from the family voice, keyed "zh:哈囉" / "en:哈囉".
+// rate: a big animal talks a little lower, a small one a little higher
+const PET={keys:null,pack:null,base:0,load:null};
+function petLoad(){if(PET.keys||PET.load)return PET.load;PET.load=fetch('voice/pet1.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);PET.keys=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));PET.pack=b;PET.base=4+n;PET.load=null}).catch(()=>{PET.load=null});return PET.load}
+function petPlay(x,rate){const c=actx();if(!c||c.state!=='running')return Promise.reject();
+  return c.decodeAudioData(PET.pack.slice(PET.base+x[0],PET.base+x[0]+x[1])).then(b=>{if(c.state!=='running')throw 0;voStop();const s=c.createBufferSource(),r=typeof rate==='number'?rate:1;s.buffer=b;s.playbackRate.value=r;s.connect(c.destination);s.start(c.currentTime+.03);VO.src.push(s);return b.duration/r+.06})}
+function petInfo(){return{keys:PET.keys}}
 addEventListener('load',()=>setTimeout(voLoad,800));
-function prime(e){actx();if(!VO.keys)voLoad();if(primed)return;const ua=navigator.userActivation;if(ua?!ua.isActive:e&&e.type==='touchend')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function prime(e){actx();if(!VO.keys)voLoad();if(!PET.keys)petLoad();if(!ANI.done)aniLoad();if(primed)return;const ua=navigator.userActivation;if(ua?!ua.isActive:e&&e.type==='touchend')return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function speakItem(it){
   if(it.code&&it.code[0]==='K')return `${it.p}元`;
   if(it.reg||it.demo)return `${it.n}，${it.p}元`;
@@ -1207,7 +1284,7 @@ $('#pad').addEventListener('click',e=>{
 /* ---------- barcode scanner gun (it types like a keyboard) ---------- */
 // scanner mode is the default (this family has a scanner); grown-ups switch it off per device. A new key, so older "no" choices start over
 let buf='',bt=0,gunOn=LS.get('kp.gun2',true);audioMode();
-const gunIn=$('#gunIn'),busy=()=>!$('#ov').hidden||!$('#pd').hidden||!$('#sy').hidden;
+const gunIn=$('#gunIn'),busy=()=>!$('#ov').hidden||!$('#pd').hidden||!$('#sy').hidden||!!document.querySelector('.guide:not([hidden])');
 // with a Zhuyin keyboard the 4 key arrives as "ˋ": then go by where the key sits, not by what it typed
 function keyChar(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return '';
@@ -1619,7 +1696,7 @@ function finish(m){
   show('謝謝光臨',m==='cash'?'找零':'刷卡',m==='cash'?ch:t);
   say(m==='cash'?(ch?`收您${given}元，找您${ch}元，謝謝惠顧`:`收您${given}元，謝謝惠顧`):'刷卡成功，謝謝光臨');
 }
-function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;if(!$('#sy').hidden)hideQR();$('#sy').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null;setTimeout(aim,80)}
+function closeAll(){$('#ov').hidden=true;$('#pd').hidden=true;document.querySelectorAll('.guide').forEach(g=>g.hidden=true);if(!$('#sy').hidden)hideQR();$('#sy').hidden=true;if(ed&&ed.url)URL.revokeObjectURL(ed.url);ed=null;setTimeout(aim,80)}
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!saving&&!locked)closeAll()}));
 
 /* ---------- child lock: the picture mode ---------- */
@@ -1681,7 +1758,8 @@ function bye(){
 function yay(){const k=G&&'f_'+G.whoId();$('#kYay').innerHTML=a3(A3.includes(k)?k:'smile');$('#kYay').hidden=false}
 // tapping a customer: one of these, never the same twice in a row
 const LINES=['哈囉','你好','我要結帳','今天天氣真好'];let lastLine=-1;
-function chat(){let i;do i=Math.random()*LINES.length|0;while(i===lastLine);lastLine=i;say(LINES[i],1)}
+const PETRATE={bear:.94,lion:.94,giraffe:.95,tiger:.96,panda:.96,zebra:.98,pig:.98,bunny:1.06,penguin:1.05,monkey:1.05,fox:1.04,cat0:1.06,cat1:1.06,cat2:1.06};
+function chat(){let i;do i=Math.random()*LINES.length|0;while(i===lastLine);lastLine=i;say(LINES[i],1,G?PETRATE[G.whoId()]||1:1)}
 const greet=()=>{if(G&&G.isCat()){meow(1);later(750,()=>say('歡迎光臨'))}else say('歡迎光臨')};
 // the play clock: time on the child's screen, while it is visible. It paces the dance and closing time
 const DANCE_MS=5*60e3;let playT=0,playAt=0;
@@ -1694,7 +1772,7 @@ function playMs(v){if(v!=null)playT=v;return playT}
 // three animals dance and sing; every tap makes one jump
 function party(then){
   $('#kPay').hidden=$('#kYay').hidden=true;H.classList.add('cp');
-  G.partyOpen({on(e,i){if(e==='music')sing();if(e==='cat'){const k=G.dancerKind?G.dancerKind(i):'cat';if(k==='cat')meow(PUR[i],0,.5);else boing(k)}if(e==='back'){stopSong();H.classList.remove('cp');G.fit();then&&then()}}});
+  G.partyOpen({on(e,i){if(e==='music')sing();if(e==='cat'){const k=G.dancerKind?G.dancerKind(i):'cat';if(k==='cat')meow(PUR[i],0,.5);else cry(k)}if(e==='back'){stopSong();H.classList.remove('cp');G.fit();then&&then()}}});
 }
 // which notes and coins to pay with: the exact amount when that takes five pieces or fewer, otherwise a round amount and change
 const CASH=[1000,500,100,50,10,5,1];
@@ -1723,7 +1801,7 @@ function cashPlay(){
   }});
 }
 // the receipt that comes out of the card reader: pictures of what was bought, then the price
-const artImg=new Image();artImg.src='art.webp?v=9';
+const artImg=new Image();artImg.src='art.webp?v=10';
 async function drawSlip(c){
   const w=c.width,h=c.height,g=c.getContext('2d'),T=total(),F="'Huninn',ui-rounded,'PingFang TC',system-ui,sans-serif",rows=cart.slice(-4).map(x=>({x,it:x.code[0]==='K'?{n:x.n}:lookup(x.code)}));
   const draw=()=>{
@@ -1779,7 +1857,7 @@ $('#s3').addEventListener('pointerdown',e=>{
   if(!G||!locked)return;if(H.classList.contains('cp')){G.cardTouch('down',e.clientX,e.clientY);cardFinger=e.pointerId;return}const k=G.poke(e.clientX,e.clientY);
   if(paid){pop(5);return}
   if(k==='cat'){meow(PUR[G.petHit()]);if(++catHits%5===0)party();return}
-  if(k==='cust'){G.hello();if(G.isCat()){meow(1);later(650,chat)}else chat()}else if(k==='bag'){pop(2);say(`總共是${total()}元`,1)}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
+  if(k==='cust'){G.hello();const a=/^cat/.test(G.whoId())?'cat':G.whoId();if(a==='cat')meow(1);else cry(a);later(a==='cat'?650:cryMs(a)+150,chat)}else if(k==='bag'){pop(2);say(`總共是${total()}元`,1)}else if(k==='reg'){const o=!G.isOpen();G.drawer(o);if(o){ching();G.coins(10)}else click()}else pop(k?2:6);
 });
 $('#cust').addEventListener('click',()=>{if(paid)return;hop();chat()});
 $('#bag').addEventListener('click',()=>{if(paid)return;pop(2);say(`總共是${total()}元`,1)});
@@ -1800,7 +1878,7 @@ function gunShow(){const g=$('#gTest');if(!gunLast){g.textContent='拿掃描槍�
   g.innerHTML=`${gunLast.src==='gun'?'收到掃描槍的條碼':'收到條碼'}：<b>${esc(gunLast.c)}</b>${it&&(it.reg||it.demo)?`（${esc(it.n)}）`:''}`}
 /* ---------- closing time: after the minutes a parent picks, the shop shuts until a parent holds the lock ----------
    Only play on the child's screen counts. Away for two hours or more starts a new day; a shut shop stays shut, even after a restart */
-const SHUTS=[0,5,10,15,20];let shutMin=LS.get('kp.shut',0),shut=LS.get('kp.closed',false),openMs=LS.get('kp.openMs',0),openAt=LS.get('kp.openAt',0);
+const SHUTS=[0,5,10,15,20,30];let shutMin=LS.get('kp.shut',0),shut=LS.get('kp.closed',false),openMs=LS.get('kp.openMs',0),openAt=LS.get('kp.openAt',0);
 function applyShut(){segOn('#sShut',shutMin);const on=shut&&locked;H.classList.toggle('shut',on);$('#shutOv').hidden=!on}
 function reopen(){shut=false;openMs=0;openAt=Date.now();LS.set('kp.closed',false);LS.set('kp.openMs',0);applyShut()}
 function shutTick(dt){
@@ -1813,7 +1891,7 @@ function closeShop(){
   shut=true;LS.set('kp.closed',true);closeCam();stopShow();hush();applyShut();
   tone(784,0,.5,'sine',.16);tone(659,.3,.5,'sine',.16);tone(523,.6,.9,'sine',.16);later(1300,()=>say('打烊了，明天再來喔'));
 }
-segTap('#sShut',v=>{shutMin=SHUTS.includes(+v)?+v:0;LS.set('kp.shut',shutMin);reopen();toast(shutMin?`兒童鎖畫面玩 ${shutMin} 分鐘後打烊。按住右上角的鎖 3 秒，重新開店`:'不打烊：可以一直玩')});
+segTap('#sShut',v=>{shutMin=SHUTS.includes(+v)?+v:0;LS.set('kp.shut',shutMin);reopen();toast(shutMin?`兒童畫面玩 ${shutMin} 分鐘後打烊。${unlockHow()}，重新開店`:'不打烊：可以一直玩')});
 function setLock(on){
   closeCam();closeAll();stopShow();$('#kPay').hidden=true;
   if(paid)newReceipt();
@@ -1830,11 +1908,22 @@ $('#kYay').addEventListener('click',()=>{if(Date.now()-kOpen>3200&&paid)newRecei
 const lockB=$('#lock');
 const endHold=()=>{clearTimeout(holdT);holdT=0;lockB.classList.remove('hold')};
 let justUnlocked=false;
-lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){reopen();setLock(true);say('歡迎光臨')}toast('按住右上角的鎖 3 秒可以解鎖')});
+lockB.addEventListener('click',()=>{if(justUnlocked){justUnlocked=false;return}if(!locked){reopen();setLock(true);say('歡迎光臨')}
+  else if(!lockOn){click();setLock(false);toast('回到家長畫面');return}
+  toast('按住右上角的鎖 3 秒可以解鎖')});
 // back to the child's screen: the button in settings and the one in the grown-ups' top bar
-function goKid(){click();reopen();setLock(true);say('歡迎光臨');toast('按住右上角的鎖 3 秒可以回到家長畫面')}
-$('#lockGo').addEventListener('click',goKid);$('#homeB').addEventListener('click',goKid);
-lockB.addEventListener('pointerdown',()=>{justUnlocked=false;if(!locked)return;endHold();lockB.classList.add('hold');holdT=setTimeout(()=>{endHold();justUnlocked=true;setLock(false);toast('已解鎖')},3000)});
+function goKid(){click();reopen();setLock(true);say('歡迎光臨');toast(unlockHow()+'可以回到家長畫面')}
+$('#homeB').addEventListener('click',goKid);
+// the child lock: on, the lock in the corner needs a 3-second hold to get back here; off, one tap does it (a grown-up playing along)
+let lockOn=LS.get('kp.lockOn',true);
+const unlockHow=()=>lockOn?'按住右上角的鎖 3 秒':'點一下右上角的鎖';
+function applyLockOn(){segOn('#sLock',lockOn?1:0);$('#lock path').setAttribute('d',lockOn?'M6 9V6.5a4 4 0 0 1 8 0V9':'M6 9V6.5a4 4 0 0 1 7.7-1.6');H.classList.toggle('lockoff',!lockOn)}
+segTap('#sLock',v=>{lockOn=v==='1';LS.set('kp.lockOn',lockOn);applyLockOn();toast(lockOn?'兒童鎖開：按住右上角的鎖 3 秒才回到家長畫面':'兒童鎖關：點一下右上角的鎖就回到家長畫面')});
+applyLockOn();
+// how to keep the child inside this app: iPhone/iPad Guided Access, Android app pinning. Each is a page of its own
+document.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click',()=>{click();const g=$('#'+b.dataset.guide);g.hidden=false;g.querySelector('.sheet').scrollTop=0}));
+document.querySelectorAll('.gdX').forEach(b=>b.addEventListener('click',()=>{click();b.closest('.guide').hidden=true}));
+lockB.addEventListener('pointerdown',()=>{justUnlocked=false;if(!locked||!lockOn)return;endHold();lockB.classList.add('hold');holdT=setTimeout(()=>{endHold();justUnlocked=true;setLock(false);toast('已解鎖')},3000)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])lockB.addEventListener(ev,endHold);
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{
@@ -1858,7 +1947,7 @@ for(const ev of ['gesturestart','contextmenu','dragstart'])document.addEventList
 
 /* ---------- start ---------- */
 render();focusChip();show('歡迎光臨，請掃描商品','',0);H.dataset.tab=tab;renderShelf();
-setLock(true);toast('家長：按住右上角的鎖 3 秒，可以登錄商品');
+setLock(true);toast('家長：'+unlockHow()+'，可以登錄商品');
 H.classList.remove('boot');
 initStore().then(()=>{if(syncOn())setTimeout(sync,1200)});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});

@@ -20,8 +20,20 @@
 - 第一次按「相機掃描」時要允許使用相機。
 - 沒有聲音：檢查側邊靜音開關和音量，也確認家長畫面「設定」裡的語音是「開」。
 - 收銀機說的話是預先錄好的人聲，中文和英文各一包，放在 voice 資料夾；語言在「設定」切換。家長自己登錄的商品名稱，中文改用手機內建的語音念，英文只念價錢。
-- 每次打開都是小孩玩的圖示畫面。按住右上角的鎖 3 秒進入家長畫面，上方固定有分頁（貨架、收銀、設定）和「返回主畫面」按鈕。
+- 點客人或跳舞的動物，牠會叫一聲，用的是真實動物的錄音（voice/animals1.bin，每種剪 1 秒左右；小貓是做出來的喵）；客人說話用比較可愛的卡通聲音（voice/pet1.bin）。
+- 每次打開都是小孩玩的圖示畫面。按住右上角的鎖 3 秒進入家長畫面，上方固定有「返回主畫面」按鈕和分頁（貨架、收銀、設定）。
+- 「設定」的兒童鎖選「關」：右上角的鎖點一下就回到家長畫面，適合大人陪著玩。
 - 登錄商品在「貨架」：用掃描槍掃、按「用相機掃」，或按「新增商品」。登錄畫面左上角「返回貨架」回去，按「儲存」也會回到貨架。
-- 不想讓小孩回到主畫面：設定 → 輔助使用 → 引導使用模式，開啟後在收銀機裡連按三下側邊按鈕。
+- 不想讓小孩離開收銀機：家長畫面「設定」→「限制畫面」有教學，iPhone／iPad 用「引導使用模式」，Android 用「應用程式固定」。
 - repo 裡的 products.json 是「多台共享」的商品清單，由收銀機自己寫入，換新版時不要刪掉它。
 - 以後要換新版：上傳新檔案蓋掉舊的。手機連上網路，從多工畫面把收銀機滑掉再重新打開，就會是新版。
+
+動物叫聲的來源（剪短、調整音量後使用）：
+- 免費公用（CC0／公眾領域），不需標示：小狗 LittleBigSounds、兔子 kessir、小豬 qubodup、猴子 Radio_fragola_、獅子 Bidone、小羊 swiftoid、海豚 Forpus_Prod、海豹 florianreichel（以上來自 Freesound）；熊貓 "Giant panda twittering.ogg"（Wikimedia Commons）。
+- 熊："Bear growl.ogg"，作者 Shizhao，CC BY 3.0，Wikimedia Commons。
+- 狐狸："Bellender Fuchs.ogg"，作者 Jugrü，CC BY-SA 3.0，Wikimedia Commons。
+- 長頸鹿："Giraffe snort.oga"，作者 Anton Baotic、Florian Sicks、Angela S. Stoeger，CC BY-SA 4.0，Wikimedia Commons。
+- 斑馬："Grévys zebra (Sound Effects).ogg"，作者 DiegoC472，CC BY-SA 4.0，Wikimedia Commons。
+- 老虎："tiger roards at zoo - edit.wav"，作者 jeremywen，CC BY 4.0，Freesound。
+- 企鵝："African penguins at Boulders Beach"，作者 Vortichez，CC BY 4.0，Freesound。
+- 剪過的 CC BY-SA 片段沿用同樣的授權（CC BY-SA）。

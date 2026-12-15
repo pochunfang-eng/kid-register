@@ -586,12 +586,22 @@ const GOODS = {
     for (const [x, z] of [[.3, .14], [.36, .02], [-.32, .12]]) mk(rbox(.05, .05, .05, .012), M('#ffffff', { roughness: .2 }), x, .025, z, g).rotation.y = x * 3;
     face(g, 0, .28, .245, .85, .24);
   },
+  // the salt shaker's twin: same bottle and holed cap (dark), and a label with a heap of black pepper on it
   pepper(g, o) {
-    const b = bottle(g, o, '#dfe3e8', { roughness: .3 }, [[0, 0], [.2, 0], [.22, .04], [.22, .46], [0, .46]]);
-    studs(g, b.geometry, M('#1a1210', { roughness: .8 }), .014, (i, p) => { const a = i / 45 | 0, j = i % 45; return a < 44 && (a * 7 + j * 5) % 9 === 0 && p.y > .05 && p.y < .44 && !(p.z > .12 && abs(p.x) < .15 && p.y > .16 && p.y < .34); }, [1, 1, .5]);
-    mk(lathe([[0, .46], [.21, .46], [.22, .56], [.17, .72], [.08, .82], [0, .84]], 40, 24), M('#3d3a3a', { roughness: .45 }), 0, 0, 0, g);
-    egg(g, M('#2a2626', { roughness: .45 }), 0, .86, 0, .05);
-    face(g, 0, .25, .236, .8, .22);
+    bottle(g, o, '#f5f7fa', { roughness: .3 }, [[0, 0], [.22, 0], [.24, .03], [.24, .5], [.22, .55], [0, .55]]);
+    const cap = lathe([[0, .75], [.12, .74], [.22, .68], [.25, .6], [.25, .54], [0, .54]], 40, 24);
+    mk(cap, M('#3d3a3a', { roughness: .4 }), 0, 0, 0, g);
+    studs(g, cap, M('#d9d4cc'), .018, (i, p) => { const a = i / 25 | 0, j = i % 25; return a < 40 && p.y > .72 && (a % 8 === 0) && j % 6 === 3; }, [1, 1, .4]);
+    band(g, .24, .19, .155, wrapTex(.24, .19, (c, W, H, u) => {
+      c.fillStyle = '#fff1d6'; c.fillRect(0, 0, W, H); c.fillStyle = '#c0392b'; c.fillRect(0, 0, W, 9); c.fillRect(0, H - 9, W, 9);
+      // the heap: peppercorns piled into a mound at the front (the middle of the picture), a few rolled away
+      const x0 = W / 2, base = H - 16, hw = .1 * u, hh = H - 38; let r = 7, n = 0; const R = () => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+      const corn = (x, y) => { c.fillStyle = ['#1c1512', '#2c211c', '#3a2b23'][(R() * 3) | 0]; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .32, 0, 7); c.fill(); };
+      for (let y = base; y > base - hh; y -= r * 1.45) { const k = (base - y) / hh, w = hw * Math.sqrt(Math.max(0, 1 - k * k)) * (1 - k * .15); for (let x = -w; x <= w; x += r * 1.7) corn(x0 + x + (R() - .5) * 4, y + (R() - .5) * 3); }
+      for (const [dx, dy] of [[-1.35, 0], [1.4, -2], [-1.6, -3], [1.65, 1]]) corn(x0 + dx * hw, base + dy);
+    }));
+    for (const [x, z] of [[.3, .14], [.36, .02], [-.32, .12]]) egg(g, M('#2a201b', { roughness: .6 }), x, .022, z, .021);
+    face(g, 0, .36, .245, .85, .22);
   },
   can(g, o) {
     const sv = M('#c9d1da', { metalness: .6, roughness: .28 });
@@ -1539,7 +1549,7 @@ function makeHero() {
   hero.sheet = new T.Mesh(new T.PlaneGeometry(PW, PL, 1, 26), tint(hero.map, { side: T.DoubleSide, roughness: .9, rim: 0, alphaTest: .5, emissive: '#ffffff', emissiveMap: hero.map, emissiveIntensity: .42 })); hero.sheet.castShadow = hero.sheet.receiveShadow = true; hero.sheet.frustumCulled = false; hero.pap.add(hero.sheet);
   const z = shapeFrom(s => { s.moveTo(-PW / 2, -.03); s.lineTo(PW / 2, -.03); for (let i = 0; i <= 22; i++) s.lineTo(PW / 2 - i * PW / 22, i % 2 ? .035 : .012); }); hero.stub = mk(new T.ShapeGeometry(z), WHITE, 0, .895, .09, hero.rd.g); hero.stub.visible = false;
   // the hand from the picture sheet (cell 15: column 0, row 3). The sheet grows as products are added, so the row size comes from the picture itself
-  const hm = new T.TextureLoader().load('art.webp?v=9', t => { const rows = Math.round(t.image.height / (t.image.width / 5)); t.repeat.set(1 / 5, 1 / rows); t.offset.set(0, 1 - 4 / rows); }); /* same ?v= as in index.html */ hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1);
+  const hm = new T.TextureLoader().load('art.webp?v=10', t => { const rows = Math.round(t.image.height / (t.image.width / 5)); t.repeat.set(1 / 5, 1 / rows); t.offset.set(0, 1 - 4 / rows); }); /* same ?v= as in index.html */ hm.encoding = T.sRGBEncoding; const hg = new T.PlaneGeometry(1, 1);
   hero.point = new T.Mesh(hg, flat({ map: hm, transparent: true, depthTest: false, depthWrite: false, opacity: 0 })); hero.point.renderOrder = 8;
   hero.rd.g.traverse(m => { m.castShadow = false; }); hero.g.add(hero.rd.g, hero.card, hero.point); sc.add(hero.g);
 }
@@ -1673,7 +1683,9 @@ function rows(list, w, one) {
   const z = K.map(p => TWD[p.d].mm / 28 * .2), f = min(one && !B.length ? 1.3 : 1, (w - .02 * (K.length - 1)) / z.reduce((a, b) => a + b, 1e-6)); let x = -(z.reduce((a, b) => a + b * f + .02, -.02)) / 2;
   K.forEach((p, i) => { out.push({ ...p, x: x + z[i] * f / 2, y: B.length ? -.125 : 0, s: .2 * f }); x += z[i] * f + .02; }); return out;
 }
-const TY = .33, WY = -.33, cgAt = (x, y, z) => hero.cg.worldToLocal(V(x, y, z));
+// TZ: money put on the tray lies above its blue rim (which reaches z .072), so the rim never hides it.
+// WB: notes in the wallet lie above the wallet's front (z .12); coins (z .21) on top of them
+const TY = .33, WY = -.33, TZ = .1, WB = .131, cgAt = (x, y, z) => hero.cg.worldToLocal(V(x, y, z));
 function ghost(p) {
   const g = new T.Group(), b = isBill(p.d), w = TWD[p.d].w / 160, geo = b ? new T.PlaneGeometry(w, .4375) : new T.CircleGeometry(TWD[p.d].mm / 56, 40);
   const a = new T.Mesh(geo, flat({ color: '#ffffff', transparent: true, opacity: .75, depthWrite: false })), c = new T.Mesh(geo, flat({ map: b ? billMap(p.d) : coinMap(p.d), transparent: true, opacity: .4, depthWrite: false })); a.scale.setScalar(b ? 1.05 : 1.1); c.position.z = .001; a.renderOrder = 1; c.renderOrder = 2;
@@ -1683,8 +1695,8 @@ function cashOpen(o) {
   openHero('cash', o); if (!hero.cg) makeCash(); const cs = hero.cs, g = hero.cg; g.visible = true;
   for (const p of cs.all || []) g.remove(p.m); cs.gh.clear(); cs.paw.visible = false; cs.sign.scale.setScalar(1); placeHero(); fit(); sign(o.total);
   C.slots = rows(o.pay, .88, true).map(p => { const m = ghost(p); cs.gh.add(m); return { ...p, m, y: p.y + TY }; });
-  const B = rows(o.pay, .76).filter(p => isBill(p.d)), K = rows(o.pay.filter(p => !isBill(p.d)), .74); B.forEach((p, i) => { const q = i - (B.length - 1) / 2; p.s = .56; p.x = q * min(.2, .5 / B.length); p.y = WY + .215 - abs(q) * .012; p.z = .006 + i * .01; p.r = -q * .06; });
-  K.forEach((p, i) => { p.y = WY - .06 + (i % 2 ? .012 : -.008); p.z = .15; p.r = (i % 3 - 1) * .3; });
+  const B = rows(o.pay, .76).filter(p => isBill(p.d)), K = rows(o.pay.filter(p => !isBill(p.d)), .74); B.forEach((p, i) => { const q = i - (B.length - 1) / 2; p.s = .56; p.x = q * min(.2, .5 / B.length); p.y = WY + .215 - abs(q) * .012; p.z = WB + i * .01; p.r = -q * .06; });
+  K.forEach((p, i) => { p.y = WY - .06 + (i % 2 ? .012 : -.008); p.z = .21; p.r = (i % 3 - 1) * .3; });
   C.ps = [...B, ...K].map(h => { const m = money(h.d, h.n); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); m.visible = false; g.add(m); return { d: h.d, n: h.n, h, m, st: 'in', p: V(h.x, h.y, h.z) }; }); cs.all = [...C.ps];
   const a = cgAt(CX + .5, .9, -.6), w = cs.wal, t = cs.tray; pose('hold'); wait(500, () => pose('rest'), 'card');
   run(700, e => { if (C) { C.z = e; aim(); } }, { ease: E.io, grp: 'card' });
@@ -1697,7 +1709,7 @@ function cashOpen(o) {
 function flap(k) { const f = hero.cs.flap; f.rotation.x = PI * (1 - k) * .985; f.position.set(0, .175, lerp(.135, -.06, k)); }
 const slotFor = p => C.slots.filter(s => !s.by && s.d === p.d && s.n === p.n).sort((a, b) => Math.hypot(a.x - p.p.x, a.y - p.p.y) - Math.hypot(b.x - p.p.x, b.y - p.p.y))[0];
 function put(p) {
-  const s = slotFor(p), a = p.m.position.clone(), s0 = p.m.scale.x, r0 = p.m.rotation.z, b = V(s.x, s.y, .03); s.by = p; p.st = 'fly'; C.hold = null; const far = min(1, a.distanceTo(b) / .5);
+  const s = slotFor(p), a = p.m.position.clone(), s0 = p.m.scale.x, r0 = p.m.rotation.z, b = V(s.x, s.y, TZ); s.by = p; p.st = 'fly'; C.hold = null; const far = min(1, a.distanceTo(b) / .5);
   run(130 + 240 * far, (e, k) => { p.m.position.lerpVectors(a, b, e); p.m.position.z += .16 * far * sin(k * PI); p.m.scale.setScalar(lerp(s0, s.s, e)); p.m.rotation.z = r0 * (1 - e); }, { ease: E.io, grp: 'card', end: () => {
     p.st = 'on'; p.slot = s; s.m.visible = false; C.t = 0; C.on('drop', p.d * p.n, isBill(p.d)); const w = hero.cg.localToWorld(b.clone()); emit('star', 9, w.x, w.y, w.z + .2, 1.5, 1.9, 600, { g: 5, s: .8 });
     run(260, (_, k) => { p.m.scale.setScalar(s.s * (1 + .12 * sin(k * PI))); }, { grp: 'card' }); happy(true, 600);   // the tray itself stays still
@@ -1729,7 +1741,7 @@ function bank(p, delay) {
 function back() {
   const L = rows(C.change, .88, true), a = cgAt(1.16, .42, .42); C.on('change', C.pays - C.total); sign(C.pays - C.total);
   L.forEach((h, i) => {
-    const m = money(h.d, h.n), b = V(h.x, h.y + TY, .03), w = isBill(h.d) ? V(0, WY - .05, .01) : V(h.x * .8, WY - .06, .15); m.visible = false; hero.cg.add(m); hero.cs.all.push({ m }); m.traverse(q => { if (q.isMesh) q.castShadow = true; });
+    const m = money(h.d, h.n), b = V(h.x, h.y + TY, TZ), w = isBill(h.d) ? V(0, WY - .05, .01) : V(h.x * .8, WY - .06, .15); m.visible = false; hero.cg.add(m); hero.cs.all.push({ m }); m.traverse(q => { if (q.isMesh) q.castShadow = true; });
     run(460, (e, k) => { m.visible = true; m.position.lerpVectors(a, b, e); m.position.y += .14 * sin(k * PI); m.position.z += .12 * sin(k * PI); m.scale.setScalar(lerp(h.s * .5, h.s, e)); }, { delay: 300 + i * 260, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
     run(420, (e, k) => { m.position.lerpVectors(b, w, e); m.position.z += .16 * sin(k * PI); m.scale.setScalar(lerp(h.s, min(h.s, isBill(h.d) ? .5 : .16), e)); }, { delay: 2300 + L.length * 260 + i * 160, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
   });
@@ -1746,7 +1758,7 @@ function out() {
 function pickCash(x, y) {
   const L = C.ps.filter(p => p.st === 'in'); if (!L.length) return null;
   if (y > .08) { const s = C.slots.filter(q => !q.by).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; return s && L.find(p => p.d === s.d && p.n === s.n); }
-  const far = p => { const b = isBill(p.d), m = p.m.position; return b ? Math.hypot(max(0, abs(x - m.x) - p.h.s * .16), max(0, m.y - .06 - y, y - m.y - .14)) - p.h.z * .5 : Math.hypot(x - m.x, y - m.y) - .05; };
+  const far = p => { const b = isBill(p.d), m = p.m.position; return b ? Math.hypot(max(0, abs(x - m.x) - p.h.s * .16), max(0, m.y - .06 - y, y - m.y - .14)) - (p.h.z - WB) * .5 : Math.hypot(x - m.x, y - m.y) - .05; };
   return L.sort((a, b) => far(a) - far(b))[0];
 }
 function cashTouch(type, x, y) {
