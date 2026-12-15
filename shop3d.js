@@ -1686,6 +1686,10 @@ function rows(list, w, one) {
 // TZ: money put on the tray lies above its blue rim (which reaches z .072), so the rim never hides it.
 // WB: notes in the wallet lie above the wallet's front (z .12); coins (z .21) on top of them
 const TY = .33, WY = -.33, TZ = .1, WB = .131, cgAt = (x, y, z) => hero.cg.worldToLocal(V(x, y, z));
+// money flying to or from the drawer stays in front of the tray's rim while any of it is over the tray;
+// only once it is off the tray may it sink back (into the drawer). Before, a note going to the drawer slid under the rim.
+// a note tipping back (rotation.x) dips its top edge by sin(tilt) of its half height, so that is added on top.
+const overTray = (m, b) => { const p = m.position, s = m.scale.x, hw = .5 * s, hh = (b ? .22 : .5) * s, o = Math.hypot(max(0, abs(p.x) - .52 - hw), max(0, abs(p.y - TY) - .29 - hh)); p.z = max(p.z, TZ + abs(sin(m.rotation.x)) * hh - o * 3); };
 function ghost(p) {
   const g = new T.Group(), b = isBill(p.d), w = TWD[p.d].w / 160, geo = b ? new T.PlaneGeometry(w, .4375) : new T.CircleGeometry(TWD[p.d].mm / 56, 40);
   const a = new T.Mesh(geo, flat({ color: '#ffffff', transparent: true, opacity: .75, depthWrite: false })), c = new T.Mesh(geo, flat({ map: b ? billMap(p.d) : coinMap(p.d), transparent: true, opacity: .4, depthWrite: false })); a.scale.setScalar(b ? 1.05 : 1.1); c.position.z = .001; a.renderOrder = 1; c.renderOrder = 2;
@@ -1736,14 +1740,14 @@ function sum() {
 }
 function bank(p, delay) {
   const a = p.m.position.clone(), b = cgAt(1.16, .42, .42), s = p.m.scale.x;
-  run(520, (e, k) => { p.m.position.lerpVectors(a, b, e); p.m.position.y += .16 * sin(k * PI); p.m.position.z += .2 * sin(k * PI); p.m.rotation.x = -1.1 * e; p.m.scale.setScalar(s * lerp(1, isBill(p.d) ? .55 : .6, e)); }, { delay, ease: E.io, grp: 'card', end: () => { p.m.visible = false; C.on('tink'); } });
+  run(520, (e, k) => { p.m.position.lerpVectors(a, b, e); p.m.position.y += .16 * sin(k * PI); p.m.position.z += .2 * sin(k * PI); p.m.rotation.x = -1.1 * e; p.m.scale.setScalar(s * lerp(1, isBill(p.d) ? .55 : .6, e)); overTray(p.m, isBill(p.d)); }, { delay, ease: E.io, grp: 'card', end: () => { p.m.visible = false; C.on('tink'); } });
 }
 function back() {
   const L = rows(C.change, .88, true), a = cgAt(1.16, .42, .42); C.on('change', C.pays - C.total); sign(C.pays - C.total);
   L.forEach((h, i) => {
     const m = money(h.d, h.n), b = V(h.x, h.y + TY, TZ), w = isBill(h.d) ? V(0, WY - .05, .01) : V(h.x * .8, WY - .06, .15); m.visible = false; hero.cg.add(m); hero.cs.all.push({ m }); m.traverse(q => { if (q.isMesh) q.castShadow = true; });
-    run(460, (e, k) => { m.visible = true; m.position.lerpVectors(a, b, e); m.position.y += .14 * sin(k * PI); m.position.z += .12 * sin(k * PI); m.scale.setScalar(lerp(h.s * .5, h.s, e)); }, { delay: 300 + i * 260, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
-    run(420, (e, k) => { m.position.lerpVectors(b, w, e); m.position.z += .16 * sin(k * PI); m.scale.setScalar(lerp(h.s, min(h.s, isBill(h.d) ? .5 : .16), e)); }, { delay: 2300 + L.length * 260 + i * 160, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
+    run(460, (e, k) => { m.visible = true; m.position.lerpVectors(a, b, e); m.position.y += .14 * sin(k * PI); m.position.z += .12 * sin(k * PI); m.scale.setScalar(lerp(h.s * .5, h.s, e)); overTray(m, isBill(h.d)); }, { delay: 300 + i * 260, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
+    run(420, (e, k) => { m.position.lerpVectors(b, w, e); m.position.z += .16 * sin(k * PI); m.scale.setScalar(lerp(h.s, min(h.s, isBill(h.d) ? .5 : .16), e)); overTray(m, isBill(h.d)); }, { delay: 2300 + L.length * 260 + i * 160, ease: E.io, grp: 'card', end: () => C.on(isBill(h.d) ? 'paper' : 'tink') });
   });
   wait(2800 + L.length * 420, out, 'card');
 }
